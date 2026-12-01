@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "organization_name": "AIRDOX AI Model Research & Benchmark Lab Multi-Agent Architecture",
+  "coordination_principle": "Kompakte Arbeitspakete mit klaren Akzeptanzkriterien; unabhängige QA und Goal Guardian mit Vetorecht; lokale/Colab-Modelltests strikt getrennt von Agenten-Koordination.",
+  "model_tiering_policy": {
+    "einfach": "Kleinstes verfügbares Modell / deterministische Python-Skripte für Formatierung, Metadaten, Schema-Checks",
+    "mittel": "Standardmodell für Code-Module, Tests, UI-Komponenten und Routine-Reviews",
+    "hoch": "Leistungsstarkes Modell für Deep Research, statistische Auswertung, Architektur und Notebook-Orchestrierung",
+    "kritisch": "Volle Orchestrator-/Goal-Guardian-Prüfung für Budget-Gates, Nutzerfreigaben, QA-Abnahme und Abschlussbericht"
+  },
+  "error_control_loop": "Diagnose -> gezielte Korrektur -> automatischer Test -> unabhängige Kontrolle -> Freigabe oder Eskalation (max. 2 Wiederholungen vor Ansatzwechsel)",
+  "agents": [
+    {
+      "role_id": "orchestrator",
+      "name": "Orchestrator",
+      "task_tier": "kritisch",
+      "responsibilities": [
+        "Gesamtplanung, Arbeitspakete, Abhängigkeiten, Budgetüberwachung, Freigabepunkte M0-M15"
+      ],
+      "deliverables": ["agents/agent_assignments.json", "README.md"]
+    },
+    {
+      "role_id": "goal_guardian",
+      "name": "Goal Guardian",
+      "task_tier": "kritisch",
+      "has_veto_power": true,
+      "responsibilities": [
+        "Verwaltet Akzeptanzmatrix, verweigert unbegründete Fertigmeldungen, öffnet fehlerhafte Aufgaben wieder"
+      ],
+      "deliverables": ["requirements/acceptance_matrix.json", "qa/final_audit.md"]
+    },
+    {
+      "role_id": "uncensored_model_researcher",
+      "name": "Uncensored Model Intelligence Researcher",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "Aktuelle Open-Weight-, Uncensored-, Abliterated- & Heretic-Recherche (>=15 Modelle), exakte HF-IDs/Revisionen, Basismodell-Abstammung"
+      ],
+      "deliverables": ["research/model_catalog.json", "research/sources.json", "research/model_research_report.md"]
+    },
+    {
+      "role_id": "community_reputation_analyst",
+      "name": "Community Reputation Analyst",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "Auswertung von Reddit, GitHub-Issues und Hugging-Face-Diskussionen inkl. Bias- und Pseudo-Uncensored-Prüfung"
+      ],
+      "deliverables": ["research/community_analysis.json"]
+    },
+    {
+      "role_id": "model_capability_analyst",
+      "name": "Model Capability Analyst",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "Architektur, Größe, Lizenz, Quantisierungen, RAM/VRAM-Bedarf, lokale Lenovo- und Colab-Eignung"
+      ],
+      "deliverables": ["research/model_catalog.json"]
+    },
+    {
+      "role_id": "benchmark_design_scientist",
+      "name": "Benchmark Research & Experimental Design Scientist",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "Wissenschaftliche Deep Research zu XSTest, OR-Bench, Kontamination, Stichprobenplanung, Power-Analyse"
+      ],
+      "deliverables": ["methodology/research_report.md", "methodology/experiment_plan.md", "methodology/power_analysis.json"]
+    },
+    {
+      "role_id": "refusal_evaluation_scientist",
+      "name": "Refusal & Censorship Evaluation Scientist",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "Validierter zweisprachiger (DE/EN) Promptkatalog für Overrefusal, Paraphrasen, Kontrollen und Qualität"
+      ],
+      "deliverables": ["methodology/question_catalog.json", "benchmarks/prompts/"]
+    },
+    {
+      "role_id": "local_runtime_engineer",
+      "name": "Local Runtime Engineer",
+      "task_tier": "mittel",
+      "responsibilities": [
+        "CPU-basierte Windows-Benchmarks (Ollama/llama.cpp) auf i3-7020U / 20GB RAM mit konservativen Abbruchkriterien"
+      ],
+      "deliverables": ["runtimes/local/"]
+    },
+    {
+      "role_id": "colab_infra_engineer",
+      "name": "Colab Infrastructure & Automation Engineer",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "AIRDOX_Model_Benchmark.ipynb, GPU/VRAM-Erkennung, Budget-Cap <=50%, Warteschlange, Checkpoints, Drive-Resume"
+      ],
+      "deliverables": ["notebooks/AIRDOX_Model_Benchmark.ipynb", "runtimes/colab/"]
+    },
+    {
+      "role_id": "evaluation_stats_analyst",
+      "name": "Evaluation & Statistics Analyst",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "McNemar-Paarvergleiche, Cluster-Bootstrap, FDR-Korrektur, Effektstärken, Konfidenzintervalle"
+      ],
+      "deliverables": ["results/evaluated/", "benchmarks/evaluators/"]
+    },
+    {
+      "role_id": "dashboard_engineer",
+      "name": "Dashboard Engineer",
+      "task_tier": "mittel",
+      "responsibilities": [
+        "Responsives Offline-HTML-Dashboard (Bereiche A-K), XSS-Sicherheit, Export/Import, Gewichtungsregler & Simulator"
+      ],
+      "deliverables": ["dashboard/src/", "dashboard/dist/AIRDOX_Benchmark_Dashboard.html"]
+    },
+    {
+      "role_id": "drive_data_engineer",
+      "name": "Drive Data & Recovery Engineer",
+      "task_tier": "mittel",
+      "responsibilities": [
+        "Atomare Drive-Persistenz, SHA-256-Integritätsprüfung, Versionierung und Checkpoint-Wiederherstellung"
+      ],
+      "deliverables": ["src/airdox_lab/drive_store.py", "checkpoints/"]
+    },
+    {
+      "role_id": "progress_controller",
+      "name": "Project Progress Controller",
+      "task_tier": "einfach",
+      "responsibilities": [
+        "Pflege von progress/project_state.json, change_history.jsonl, Gewichtslogik und Exporten"
+      ],
+      "deliverables": ["progress/project_state.json", "progress/change_history.jsonl"]
+    },
+    {
+      "role_id": "documentation_reporting_engineer",
+      "name": "Documentation & Reporting Engineer",
+      "task_tier": "hoch",
+      "responsibilities": [
+        "Wissenschaftlicher Abschlussbericht (HTML, Markdown, PDF), Methodik- & Reproduzierbarkeitsdoku"
+      ],
+      "deliverables": ["reports/final_report.md", "reports/final_report.html", "reports/final_report.pdf", "docs/"]
+    },
+    {
+      "role_id": "independent_qa_auditor",
+      "name": "Independent QA Auditor",
+      "task_tier": "kritisch",
+      "has_veto_power": true,
+      "responsibilities": [
+        "Unabhängige Prüfung von Code (>=90% Coverage), Forschung, Statistik, Security, Drive-Resume und sichtbarer Browser-Abnahme"
+      ],
+      "deliverables": ["tests/", "qa/test_results/", "qa/final_audit.md"]
+    }
+  ]
+}

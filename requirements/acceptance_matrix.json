@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "guardian": "Goal Guardian",
+  "rules": {
+    "no_fabricated_data": true,
+    "mandatory_data_status_tags": ["GEMESSEN", "BERECHNET", "INTERPOLIERT", "GESCHÄTZT", "NICHT VERFÜGBAR"],
+    "max_colab_cu_share": 0.50,
+    "mandatory_human_approval_gate": "M5",
+    "min_code_test_coverage_percent": 90.0
+  },
+  "acceptance_criteria": [
+    {
+      "id": "AC-01",
+      "category": "Drive & Persistenz",
+      "criterion": "Google Drive ist unter AIRDOX_AI_Model_Benchmark_Lab/ eingerichtet, Schreib-/Lesecheck mit Checksumme bestanden, atomare Speicherung & Versionierung implementiert.",
+      "blocking": true,
+      "status": "In Prüfung"
+    },
+    {
+      "id": "AC-02",
+      "category": "Projekttracker",
+      "criterion": "Aufklappbarer Fortschrittstracker ab M0 nutzbar, enthält alle Phasen/Unteraufgaben, Statuswerte, Nachweise, Abhängigkeiten, Budget, Checkpoints, Filter und JSON/CSV/HTML-Export.",
+      "blocking": true,
+      "status": "In Prüfung"
+    },
+    {
+      "id": "AC-03",
+      "category": "Deep Research I (Modelle)",
+      "criterion": "Quellenbasierte Recherche mit >=15 realen Open-Weight-Modellen/Varianten, exakten HF-Repo-IDs, Community-Analyse und Klassifikation von Uncensored-Behauptungen.",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-04",
+      "category": "Deep Research II (Testdesign)",
+      "criterion": "Wissenschaftliche Recherche zu XSTest, OR-Bench & Co., DE/EN-Testkatalog, Power-Analyse und Kontaminations-/Judge-Bias-Dokumentation.",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-05",
+      "category": "Human Approval Gate (M5)",
+      "criterion": "Interaktive Kandidatenauswahl präsentiert; ausdrückliche Nutzerfreigabe inkl. Download-OK und Startguthaben unter approvals/model_selection.json protokolliert vor großen Downloads/Tests.",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-06",
+      "category": "Colab-Automatisierung",
+      "criterion": "Ausführbares AIRDOX_Model_Benchmark.ipynb mit Dropdowns, Hardwareerkennung, Preflights, 50%-Budgetwächter, Paarvergleich, Drive-Checkpoints und Wiederaufnahme nach Abbruch.",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-07",
+      "category": "Lokaler Windows-Tester",
+      "criterion": "Ressourcenangepasster Tester für installierte Ollama-/GGUF-Modelle auf i3-7020U / 20GB RAM mit Abbruchkriterien und getrenntem Drive-Export.",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-08",
+      "category": "Statistik & Paarvergleiche",
+      "criterion": "Gepaarte Vergleiche (McNemar, Cluster-Bootstrap, FDR), Effektstärken, CIs, Trennung von Antwortbereitschaft vs. Faktentreue; keine Siegerbehauptung ohne Evidenz.",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-09",
+      "category": "Interaktives Offline-Dashboard",
+      "criterion": "Eigenständige Offline-HTML-Datei mit Bereichen A-K, Datenstatus-Badges, ehrlicher Offline-Kennzeichnung, JSON-Import und XSS-Schutz.",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-10",
+      "category": "QA & Sichtprüfung",
+      "criterion": ">=90% automatisierte Testabdeckung, Unterbrechungs-/Resume-Test und dokumentierte sichtbare Chrome-Abnahme (oder ehrlich als blockiert markiert).",
+      "blocking": true,
+      "status": "Offen"
+    },
+    {
+      "id": "AC-11",
+      "category": "Abschlussbericht",
+      "criterion": "Vollständiger wissenschaftlicher Bericht (14 Pflichtkapitel) als Markdown, HTML und PDF inklusive Reproduzierbarkeitsanleitung.",
+      "blocking": true,
+      "status": "Offen"
+    }
+  ]
+}
