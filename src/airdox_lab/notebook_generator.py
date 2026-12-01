@@ -55,8 +55,13 @@ from pathlib import Path
 
 IN_COLAB = "google.colab" in sys.modules or Path("/content").exists()
 if IN_COLAB:
-    import importlib.util, subprocess
-    need_pkgs = [p for p in ("bitsandbytes", "accelerate", "pydantic", "scipy", "nbformat") if importlib.util.find_spec(p) is None]
+    import importlib, subprocess
+    need_pkgs = []
+    for pkg in ("bitsandbytes", "accelerate", "pydantic", "scipy", "nbformat"):
+        try:
+            importlib.import_module(pkg)
+        except Exception:
+            need_pkgs.append("bitsandbytes>=0.45.0" if pkg == "bitsandbytes" else pkg)
     try:
         import transformers.models as _tfm
         if not hasattr(_tfm, "qwen3_5"):
@@ -66,6 +71,7 @@ if IN_COLAB:
     if need_pkgs:
         print("Installiere fehlende Colab-Pakete:", need_pkgs)
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--upgrade", *need_pkgs])
+        importlib.invalidate_caches()
     try:
         from google.colab import drive  # type: ignore
 
@@ -141,11 +147,17 @@ print(
 
     cell_2_code = new_code_cell(
         """# Zelle 2: Hardware-Erkennung (GPU/VRAM/CUDA/RAM/Versionen) & 50%-Compute-Unit-Budgetprüfung
+import hashlib
+import importlib
 import json
+from pathlib import Path
+import airdox_lab.colab_runner as _cr_mod
+_cr_mod = importlib.reload(_cr_mod)
 from airdox_lab.colab_runner import detect_colab_hardware
 from airdox_lab.drive_store import BudgetLimitError, assert_within_budget
 from airdox_lab.schemas import BudgetTracker, DataStatus
 
+print("colab_runner SHA-256:", hashlib.sha256(Path(_cr_mod.__file__).read_bytes()).hexdigest()[:16])
 hardware_info = detect_colab_hardware()
 print("Erkannte Colab-Hardware:")
 print(json.dumps(hardware_info, indent=2, ensure_ascii=False))
@@ -280,6 +292,7 @@ def get_selected_config() -> dict:
         "max_output_tokens": int(max_tokens_w.value),
         "context_length": int(ctx_len_w.value),
         "seed": int(seed_w.value),
+        "enable_thinking": False,
     }
 
 

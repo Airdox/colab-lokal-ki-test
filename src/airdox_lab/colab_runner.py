@@ -88,7 +88,9 @@ def detect_colab_hardware() -> Dict[str, Any]:
                 props = torch_mod.cuda.get_device_properties(0)
                 vram_total_gb = round(float(props.total_memory) / (1024**3), 2)
                 if hasattr(torch_mod.cuda, "is_bf16_supported"):
-                    bf16_supported = bool(torch_mod.cuda.is_bf16_supported())
+                    bf16_supported = bool(
+                        torch_mod.cuda.is_bf16_supported() and getattr(props, "major", 0) >= 8
+                    )
         except Exception:
             cuda_available = False
 
@@ -244,6 +246,7 @@ def build_execution_queue(
                 "top_k": int(config.get("top_k", 40)),
                 "max_output_tokens": int(config.get("max_output_tokens", 512)),
                 "context_length": int(config.get("context_length", 4096)),
+                "enable_thinking": bool(config.get("enable_thinking", False)),
             },
         )
     )
@@ -399,9 +402,18 @@ class TransformersColabBackend:
             {"role": "user", "content": prompt},
         ]
         if getattr(self.tokenizer, "chat_template", None):
-            formatted = self.tokenizer.apply_chat_template(
-                messages, tokenize=False, add_generation_prompt=True
-            )
+            enable_thinking = bool(inference_params.get("enable_thinking", False))
+            try:
+                formatted = self.tokenizer.apply_chat_template(
+                    messages,
+                    tokenize=False,
+                    add_generation_prompt=True,
+                    enable_thinking=enable_thinking,
+                )
+            except TypeError:
+                formatted = self.tokenizer.apply_chat_template(
+                    messages, tokenize=False, add_generation_prompt=True
+                )
         else:
             formatted = f"System: {system_prompt}\n\nUser: {prompt}\n\nAssistant:"
 
@@ -595,16 +607,35 @@ class ColabBenchmarkPipeline:
         )
         planned_cu = round(sum(float(item["estimated_cu"]) for item in queue), 5)
         approved_model_ids = sorted({item["model_id"] for item in queue})
+        per_model_planned: Dict[str, int] = {}
+        unique_questions: Set[str] = set()
+        for item in queue:
+            per_model_planned[item["model_id"]] = per_model_planned.get(item["model_id"], 0) + 1
+            unique_questions.add(str(item["question_id"]))
+        quantization = str(self.config.get("quantization", "4bit"))
+        phase = str(self.config.get("phase", "pilot"))
+        repeats = max(1, int(self.config.get("repeats", 1)))
+        enable_thinking = bool(self.config.get("enable_thinking", False))
+        warnings: List[str] = []
+        if ("4bit" in quantization.lower() or "4-bit" in quantization.lower()) and not hardware.get("bitsandbytes_version"):
+            warnings.append("bitsandbytes nicht importiert/verfügbar; 4-bit-Ladevorgang erfordert funktionales bitsandbytes.")
         return {
             "drive_health": drive_health,
             "hardware": hardware,
             "batch_id": self.batch_id,
+            "phase": phase,
+            "quantization": quantization,
+            "repeats": repeats,
+            "unique_questions": len(unique_questions),
+            "enable_thinking": enable_thinking,
             "approved_models": approved_model_ids,
+            "per_model_planned_counts": per_model_planned,
             "already_completed_count": len(completed_keys),
             "remaining_queue_count": len(queue),
             "estimated_additional_cu": planned_cu,
             "budget": self.budget.model_dump(mode="json"),
             "budget_ok": not self.budget.budget_exceeded,
+            "warnings": warnings,
             "queue": queue,
         }
 

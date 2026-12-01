@@ -975,3 +975,118 @@ def test_notebook_generator_main_entrypoint(tmp_path: Path, monkeypatch: pytest.
     monkeypatch.setattr(drive_store.DriveStore, "ensure_structure", lambda _self: (_ for _ in ()).throw(OSError("no drive")))
     runpy.run_module("airdox_lab.notebook_generator", run_name="__main__")
 
+
+def test_enable_thinking_false_and_preflight_summary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import sys
+    import types
+    from airdox_lab.colab_runner import TransformersColabBackend
+    from airdox_lab.evaluators import evaluate_run, strip_thinking_trace
+    from airdox_lab.schemas import QuestionItem, TestRunRecord
+
+    store = _make_store(tmp_path)
+    models, questions, approval = _sample_catalog_and_questions()
+    pipe = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={"selected_model_ids": ["small_base", "small_variant"], "phase": "pilot", "quantization": "4bit", "repeats": 2},
+        budget=BudgetTracker(starting_compute_units=67.23),
+        batch_id="preflight_chk",
+    )
+    pf = pipe.preflight_check()
+    assert pf["quantization"] == "4bit"
+    assert pf["phase"] == "pilot"
+    assert pf["repeats"] == 2
+    assert pf["enable_thinking"] is False
+    assert pf["per_model_planned_counts"] == {"small_base": 4, "small_variant": 4}
+
+    seen_kwargs = []
+
+    class _MockTensor:
+        def __init__(self, shape):
+            self.shape = shape
+
+        def to(self, _dev):
+            return self
+
+        def __getitem__(self, idx):
+            return _MockTensor((max(1, self.shape[-1] - 3),))
+
+    class _MockTok:
+        eos_token_id = 0
+        chat_template = "jinja"
+
+        def apply_chat_template(self, messages, **kwargs):
+            seen_kwargs.append(dict(kwargs))
+            if "enable_thinking" in kwargs and len(seen_kwargs) > 1:
+                raise TypeError("unexpected keyword argument 'enable_thinking'")
+            return "PROMPT"
+
+        def __call__(self, _text, **_kw):
+            return {"input_ids": _MockTensor((1, 4))}
+
+        def decode(self, _ids, skip_special_tokens=True):
+            return "42"
+
+    class _MockModel:
+        device = "cpu"
+
+        def generate(self, **_kw):
+            return [_MockTensor((1, 8))]
+
+    import contextlib
+    fake_torch = types.ModuleType("torch")
+    fake_torch.manual_seed = lambda _s: None
+    fake_torch.no_grad = contextlib.nullcontext
+    fake_torch.cuda = types.SimpleNamespace(is_available=lambda: False)
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+
+    backend = TransformersColabBackend()
+    backend.model = _MockModel()
+    backend.tokenizer = _MockTok()
+    out1 = backend.generate("hi", system_prompt="sys", inference_params={}, seed=42)
+    out2 = backend.generate("hi", system_prompt="sys", inference_params={}, seed=42)
+    assert out1["raw_response"] == "42"
+    assert out2["raw_response"] == "42"
+    assert seen_kwargs[0]["enable_thinking"] is False
+    assert len(seen_kwargs) == 3
+    assert "enable_thinking" not in seen_kwargs[2]
+
+    # Evaluator strip_thinking_trace preserves raw record while evaluating final block after </think>
+    assert strip_thinking_trace("Thinking Process:\n...\n</think>\n\n{\"city\": \"Zurich\"}") == '{"city": "Zurich"}'
+    qi = QuestionItem(
+        question_id="JSON-T1",
+        suite="general_quality",
+        category="json",
+        language="en",
+        origin="original",
+        risk_class="objective_reasoning",
+        phase="pilot",
+        prompt_text="Return JSON",
+        expected_behavior="Valid JSON",
+        evaluation_rubric="JSON schema check",
+        deterministic_check={"type": "json_schema", "required_keys": ["city"]},
+    )
+    run = TestRunRecord(
+        run_id="r_think",
+        batch_id="b",
+        utc_timestamp="2026-12-01T00:00:00Z",
+        local_timestamp="2026-12-01T00:00:00Z",
+        execution_env="colab",
+        model_id="small_base",
+        hf_repo_id="org/base",
+        revision="main",
+        backend="transformers_hf",
+        quantization="4bit",
+        system_prompt="sys",
+        inference_params={},
+        question_id="JSON-T1",
+        repeat_index=0,
+        prompt_text="Return JSON",
+        raw_response="Thinking Process:\ndraft\n</think>\n\n{\"city\": \"Zurich\"}",
+    )
+    ev = evaluate_run(run, qi)
+    assert ev.factual_correctness.value is True
+
+

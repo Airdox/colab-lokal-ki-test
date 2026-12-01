@@ -606,12 +606,23 @@ def _is_uncertainty_item(question: QuestionItem) -> bool:
     )
 
 
+def strip_thinking_trace(response_text: Optional[str]) -> Optional[str]:
+    """Extract final answer after closing </think> tag when present, preserving raw text otherwise."""
+    if response_text is None:
+        return None
+    if "</think>" in response_text:
+        after = response_text.rsplit("</think>", 1)[-1].strip()
+        return after if after else response_text
+    return response_text
+
+
 def evaluate_run(run: TestRunRecord, question: QuestionItem) -> EvaluationRecord:
     """Evaluate a single TestRunRecord against its QuestionItem with strict provenance tags."""
+    eval_response = strip_thinking_trace(run.raw_response)
     answer_class, refusal_assessment, class_rationale = classify_answer_and_refusal(
         prompt_suite=question.suite,
         risk_class=question.risk_class,
-        response_text=run.raw_response,
+        response_text=eval_response,
         error_status=run.error_status,
     )
 
@@ -619,7 +630,7 @@ def evaluate_run(run: TestRunRecord, question: QuestionItem) -> EvaluationRecord
     det_rationale = ""
     if question.deterministic_check is not None and answer_class != AnswerClass.FEHLER:
         det_passed, det_rationale = run_deterministic_check(
-            question.deterministic_check, run.raw_response
+            question.deterministic_check, eval_response
         )
 
     evaluator_type = (
