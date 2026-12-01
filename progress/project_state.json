@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T15:04:50Z",
-  "last_updated_utc": "2026-12-01T15:04:50Z",
+  "snapshot_exported_utc": "2026-12-01T15:10:39Z",
+  "last_updated_utc": "2026-12-01T15:10:39Z",
   "is_live_connected": false,
   "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
   "current_milestone": "M4",
@@ -1357,7 +1357,7 @@
       "description": "Einrichtung, Integration und 10 sichtbare Chrome-Funktionstests für Hugging Face, Google Colab und Google Drive im bestehenden Dashboard.",
       "weight": 1.0,
       "owner_agent": "Orchestrator / Integrationsagent / Testagent",
-      "status": "Zur Prüfung",
+      "status": "Bestanden",
       "requires_user_approval": true,
       "subtasks": [
         {
@@ -1647,29 +1647,31 @@
           "owner_agent": "QA-Agent",
           "priority": "kritisch",
           "weight": 1.0,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "Alle Protokolle, Screenshots und Abschlussbericht unabhängig geprüft und im Dashboard verlinkt.",
           "evidence_paths": [
             "reports/browser_automation_report.md",
-            "qa/browser_functional_test_report.json"
+            "qa/browser_functional_test_report.json",
+            "qa/screenshots/01_public_subpage_iana.png",
+            "qa/screenshots/09_airdox_dashboard_tab_M_docs.png"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (2ec4b053)",
+          "qa_verified_at_utc": "2026-12-01T15:10:39Z",
           "depends_on": [
             "BR.6",
             "BR.7",
             "BR.8"
           ],
           "open_issues": [],
-          "next_step": "",
+          "next_step": "Abgeschlossen",
           "document_ids": [],
           "decision_context": null,
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T15:04:50Z"
+          "started_at_utc": "2026-12-01T15:10:39Z",
+          "completed_at_utc": "2026-12-01T15:10:39Z",
+          "updated_at_utc": "2026-12-01T15:10:39Z"
         }
       ]
     }
@@ -1704,11 +1706,11 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 55.5,
+    "overall_percent": 55.9,
     "capped_by_open_gates": true,
-    "open_critical_tasks_count": 8,
+    "open_critical_tasks_count": 7,
     "total_subtasks_count": 33,
-    "passed_subtasks_count": 22,
+    "passed_subtasks_count": 23,
     "blocked_subtasks_count": 1,
     "awaiting_user_approval_count": 3,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."

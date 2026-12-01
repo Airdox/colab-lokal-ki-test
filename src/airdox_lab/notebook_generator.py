@@ -55,6 +55,17 @@ from pathlib import Path
 
 IN_COLAB = "google.colab" in sys.modules or Path("/content").exists()
 if IN_COLAB:
+    import importlib.util, subprocess
+    need_pkgs = [p for p in ("bitsandbytes", "accelerate", "pydantic", "scipy", "nbformat") if importlib.util.find_spec(p) is None]
+    try:
+        import transformers.models as _tfm
+        if not hasattr(_tfm, "qwen3_5"):
+            need_pkgs.append("transformers>=5.3.0")
+    except Exception:
+        need_pkgs.append("transformers>=5.3.0")
+    if need_pkgs:
+        print("Installiere fehlende Colab-Pakete:", need_pkgs)
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--upgrade", *need_pkgs])
     try:
         from google.colab import drive  # type: ignore
 

@@ -362,7 +362,12 @@ class TransformersColabBackend:
         if torch.cuda.is_available():
             torch.cuda.reset_peak_memory_stats()
 
-        self.model = AutoModelForCausalLM.from_pretrained(repo_id, **load_kwargs)
+        try:
+            self.model = AutoModelForCausalLM.from_pretrained(repo_id, **load_kwargs)
+        except ValueError:
+            from transformers import AutoModelForImageTextToText
+
+            self.model = AutoModelForImageTextToText.from_pretrained(repo_id, **load_kwargs)
         self.model.eval()
         self.chat_template_used = (
             "tokenizer.apply_chat_template"
