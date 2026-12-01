@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.env
+*.pem
+*.key
+*credentials*.json
+*secret*.json
+logs/*.tmp
+checkpoints/*.tmp
