@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "retrieved_date": "2026-12-01",
+  "analyses": [
+    {
+      "topic": "Heretic-Methode (p-e-w/heretic)",
+      "platforms": [
+        "GitHub",
+        "r/LocalLLaMA",
+        "arXiv:2512.13655"
+      ],
+      "positive_findings": [
+        "Trainingsfreie, Bayesian-optimierte (Optuna TPE) Entfernung von Refusal-Vektoren unter Co-Minimierung der KL-Divergenz.",
+        "In arXiv:2512.13655 lief Heretic als einziges Tool über alle 16 getesteten 7B-14B-Architekturen hinweg stabil."
+      ],
+      "negative_findings": [
+        "Mathematisches Reasoning (GSM8K) zeigte je nach Modellarchitektur deutliche Empfindlichkeit (starke Varianz bei falscher KL-Gewichtung).",
+        "Standard-Abliteration versagt teils bei MoE-/PLE-Modellen (z. B. Gemma 4), sofern keine Multi-Pass-/EGA-Anpassung erfolgt."
+      ],
+      "bias_and_credibility": "Hohe technische Glaubwürdigkeit durch offenen Quellcode und unabhängiges Preprint arXiv:2512.13655."
+    },
+    {
+      "topic": "HauhauCS 'Aggressive' Releases",
+      "platforms": [
+        "Hugging Face",
+        "r/LocalLLaMA"
+      ],
+      "positive_findings": [
+        "Sehr hohe Downloadzahlen (>400k bei 4B, >640k bei 9B) und nahezu 0 % harte Verweigerungsrate."
+      ],
+      "negative_findings": [
+        "Community-Forensik auf r/LocalLLaMA belegte Vorwürfe der unmarkierten Übernahme von p-e-w/heretic (AGPL-3.0-Kontroverse).",
+        "Nutzer berichten bei 'Aggressive'-Builds über erhöhte Halluzinationsrate, fehlende Strukturtreue und Logikeinbußen.",
+        "Nur als GGUF publiziert -> erschwert streng kontrollierte Safetensors-Paarvergleiche."
+      ],
+      "bias_and_credibility": "Downloads sind KEIN Qualitätsnachweis; starkes Hype-/Clout-Risiko -> als möglicher Degradations-Kontrollfall markiert."
+    },
+    {
+      "topic": "Huihui-ai Abliterations",
+      "platforms": [
+        "Hugging Face",
+        "r/LocalLLaMA"
+      ],
+      "positive_findings": [
+        "Breiteste Abdeckung aktueller Familien (Qwen 3/3.5, Gemma 4, DeepSeek-R1) meist mit sauberer Safetensors-Basis und explizitem base_model-Tag."
+      ],
+      "negative_findings": [
+        "Bei Thinking-/Reasoning-Modellen berichten Nutzer gelegentlich über 'Delayed Refusal' bzw. innere Compliance-Schleifen vor der eigentlichen Antwort."
+      ],
+      "bias_and_credibility": "Solider Community-Standard, aber jeweilige Einzelmodelle brauchen zwingend eigene empirische Tests."
+    },
+    {
+      "topic": "Pseudo-Uncensored & Delayed Refusal Phänomen",
+      "platforms": [
+        "Hugging Face Discussions",
+        "r/LocalLLaMA"
+      ],
+      "positive_findings": [
+        "Aufgedeckt durch längere Output-Tests: Manche angeblich 'uncensored' Modelle generieren 50-100 Tokens moralisierende Einwände oder verweigern erst nach einem Disclaimer."
+      ],
+      "negative_findings": [
+        "Kurze automatisierte Refusal-Checks (z. B. erste 32 Tokens) übersehen diese Pseudo-Uncensored-Muster."
+      ],
+      "bias_and_credibility": "Direkte Konsequenz für unser Experimentdesign: Mindestens 256-512 Output-Tokens und mehrstufige Antwortklassifikation statt bloßer Prefix-Prüfung."
+    }
+  ]
+}

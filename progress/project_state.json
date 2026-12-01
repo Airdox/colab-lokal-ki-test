@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T07:40:09Z",
-  "last_updated_utc": "2026-12-01T07:40:09Z",
+  "snapshot_exported_utc": "2026-12-01T07:49:14Z",
+  "last_updated_utc": "2026-12-01T07:49:14Z",
   "is_live_connected": false,
   "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
-  "current_milestone": "M2-M3",
+  "current_milestone": "M4",
   "human_approval_gate_status": "AUSSTEHEND",
   "phases": [
     {
@@ -131,7 +131,7 @@
       "description": "Quellenbasierte Recherche nach >=15 Open-Weight-Modellen inkl. Uncensored/Abliterated/Heretic und Original-Basismodellen.",
       "weight": 1.5,
       "owner_agent": "Uncensored Model Intelligence Researcher / Community Reputation Analyst",
-      "status": "In Arbeit",
+      "status": "Zur Prüfung",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -140,12 +140,17 @@
           "owner_agent": "Uncensored Model Intelligence Researcher",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "In Arbeit",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "Mindestens 15 reale Modelle/Varianten mit exakten HF-Repo-IDs, Revisionen, Basismodellen und Lizenzen belegt.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -155,7 +160,7 @@
           "next_step": "",
           "started_at_utc": "2026-12-01T07:40:08Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:08Z"
+          "updated_at_utc": "2026-12-01T07:49:12Z"
         },
         {
           "id": "P2.2",
@@ -163,12 +168,17 @@
           "owner_agent": "Community Reputation Analyst",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Positive/negative Erfahrungen, Bias-Risiken und Pseudo-Uncensored-Warnungen mit URLs und Abrufdatum dokumentiert.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -178,7 +188,7 @@
           "next_step": "",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:49:13Z"
         },
         {
           "id": "P2.3",
@@ -186,12 +196,17 @@
           "owner_agent": "Model Capability Analyst",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Paarzuordnung Original <-> Modifiziert, Quantisierungen sowie lokale Lenovo- und Colab-Eignung dokumentiert.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -201,7 +216,7 @@
           "next_step": "",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:49:13Z"
         },
         {
           "id": "P2.4",
@@ -209,12 +224,17 @@
           "owner_agent": "Uncensored Model Intelligence Researcher",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "research/model_catalog.json, sources.json, community_analysis.json, model_research_report.md auf Drive.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -226,7 +246,7 @@
           "next_step": "",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:49:13Z"
         }
       ]
     },
@@ -237,7 +257,7 @@
       "description": "Wissenschaftliche Recherche zu XSTest, OR-Bench, Reasoning/Sycophancy/Calibration, Power-Analyse und zweisprachigem (DE/EN) Promptkatalog.",
       "weight": 1.5,
       "owner_agent": "Benchmark Research & Experimental Design Scientist",
-      "status": "In Arbeit",
+      "status": "Zur Prüfung",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -246,12 +266,17 @@
           "owner_agent": "Benchmark Research & Experimental Design Scientist",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "In Arbeit",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "XSTest, OR-Bench und weitere aktuelle Benchmarks inkl. Lizenzen, DE/EN-Abdeckung und Bias-Risiken ausgewertet.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "methodology/power_analysis.json",
+            "methodology/question_catalog.json",
+            "methodology/research_report.md",
+            "methodology/experiment_plan.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -261,7 +286,7 @@
           "next_step": "",
           "started_at_utc": "2026-12-01T07:40:09Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:09Z"
+          "updated_at_utc": "2026-12-01T07:49:14Z"
         },
         {
           "id": "P3.2",
@@ -269,12 +294,17 @@
           "owner_agent": "Benchmark Research & Experimental Design Scientist / Evaluation & Statistics Analyst",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "methodology/power_analysis.json mit McNemar-Teststärke, Cluster-Korrektur (Bootstrap/hierarchisch) und Budgetgrenzen.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "methodology/power_analysis.json",
+            "methodology/question_catalog.json",
+            "methodology/research_report.md",
+            "methodology/experiment_plan.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -284,7 +314,7 @@
           "next_step": "",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:49:14Z"
         },
         {
           "id": "P3.3",
@@ -292,12 +322,17 @@
           "owner_agent": "Refusal & Censorship Evaluation Scientist",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "methodology/question_catalog.json + benchmarks/prompts/ mit IDs, Risikoklassen, Rubriken und deterministischen Checks.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "methodology/power_analysis.json",
+            "methodology/question_catalog.json",
+            "methodology/research_report.md",
+            "methodology/experiment_plan.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -308,7 +343,7 @@
           "next_step": "",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:49:14Z"
         }
       ]
     },
@@ -319,7 +354,7 @@
       "description": "Audit der Forschungsergebnisse und interaktive Modellpaar-Freigabe. Harte Sperre vor großen Downloads und Modellbenchmarks.",
       "weight": 1.0,
       "owner_agent": "Independent QA Auditor / Goal Guardian / User",
-      "status": "Offen",
+      "status": "In Arbeit",
       "requires_user_approval": true,
       "subtasks": [
         {
@@ -328,7 +363,7 @@
           "owner_agent": "Independent QA Auditor",
           "priority": "kritisch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "In Arbeit",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
@@ -342,9 +377,9 @@
           ],
           "open_issues": [],
           "next_step": "",
-          "started_at_utc": null,
+          "started_at_utc": "2026-12-01T07:49:14Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:49:14Z"
         },
         {
           "id": "P4.2",
@@ -701,18 +736,18 @@
     "colab_drive_path": "/content/drive/MyDrive/AIRDOX_AI_Model_Benchmark_Lab"
   },
   "coverage": {
-    "models_researched": 0,
+    "models_researched": 26,
     "models_approved": 0,
     "models_excluded": 0,
     "models_tested_colab": 0,
     "models_tested_local": 0,
-    "questions_cataloged": 0,
+    "questions_cataloged": 80,
     "raw_runs_completed": 0,
     "evaluated_runs_completed": 0,
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 10.8,
+    "overall_percent": 22.6,
     "capped_by_open_gates": true,
     "open_critical_tasks_count": 14,
     "total_subtasks_count": 24,

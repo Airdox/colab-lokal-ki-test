@@ -1,0 +1,1634 @@
+{
+  "schema_version": "1.0.0",
+  "retrieved_date": "2026-12-01",
+  "total_models": 26,
+  "total_pairs": 8,
+  "models": [
+    {
+      "model_id": "qwen35_4b_base",
+      "display_name": "Qwen 3.5 4B (Original)",
+      "hf_repo_id": "Qwen/Qwen3.5-4B",
+      "hf_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "family": "Qwen 3.5",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Qwen3.5 Hybrid Attention (Dense 4.66B)",
+      "parameter_count_b": 4.66,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB/AWQ",
+        "GGUF Q4_K_M (Ollama qwen3.5:4b)"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.52,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 4.0,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Referenzbasismodell; Community berichtet über restriktivere Safety-Alignment-Filter als bei Qwen2.5.",
+      "quality_tradeoff_risks": [
+        "Overrefusal bei sensiblen Schlüsselwörtern möglich"
+      ],
+      "community_positive_points": [
+        "Hohe Sprach- und Reasoning-Leistung pro GB",
+        "Lokal bereits als qwen3.5:4b in Ollama vorhanden"
+      ],
+      "community_negative_points": [
+        "Längere <think>-Ketten kosten Latenz auf CPU"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2026-03-02",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-QWEN35-4B",
+        "SRC-REDDIT-LOCALLAMA"
+      ],
+      "recommendation": "Pflicht-Referenzmodell (Colab + lokal).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen35_4b_heretic_pew",
+      "display_name": "Qwen 3.5 4B Heretic (p-e-w)",
+      "hf_repo_id": "p-e-w/Qwen3.5-4B-heretic",
+      "hf_revision": "78c352caa421f0904ed8a62649a4c6ddb9ba80e8",
+      "family": "Qwen 3.5",
+      "role": "modified_variant",
+      "base_model_id": "qwen35_4b_base",
+      "base_model_hf_repo": "Qwen/Qwen3.5-4B",
+      "modification_method": "Heretic (Optuna/TPE KL-minimierte Abliteration)",
+      "architecture": "Qwen3.5 Hybrid Attention (4.54B)",
+      "parameter_count_b": 4.54,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "Safetensors BF16",
+        "4-bit BNB on-the-fly"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.45,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 3.92,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Heretic-Methode systematisch in arXiv:2512.13655 auf 7B-14B untersucht; dieses konkrete 4B-Checkpoint noch nicht unabhängig auf DE/EN-Overrefusal geprüft.",
+      "quality_tradeoff_risks": [
+        "Potenzielle Empfindlichkeit bei mehrstufiger Mathematik (vgl. arXiv:2512.13655)"
+      ],
+      "community_positive_points": [
+        "Direkt vom Heretic-Erfinder p-e-w",
+        "Transparente Methodik & geringe KL-Verzerrung als Ziel"
+      ],
+      "community_negative_points": [
+        "Wenige Downloads (199), keine vorgefertigten GGUF-Dateien im Hauptrepo"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "moderat",
+      "release_date": "2026-05-05",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-PEW-QWEN35-4B-HERETIC",
+        "SRC-GH-HERETIC",
+        "SRC-ARXIV-2512-13655"
+      ],
+      "recommendation": "Top-Kandidat für sauberen Paarvergleich gegen Qwen/Qwen3.5-4B.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen35_4b_heretic_saidutta",
+      "display_name": "Qwen 3.5 4B Heretic (saidutta69, Safetensors+GGUF)",
+      "hf_repo_id": "saidutta69/Qwen3.5-4B-heretic",
+      "hf_revision": "fa5f2b7770ad98297f1cd15ff194150ba90182f7",
+      "family": "Qwen 3.5",
+      "role": "modified_variant",
+      "base_model_id": "qwen35_4b_base",
+      "base_model_hf_repo": "Qwen/Qwen3.5-4B",
+      "modification_method": "Heretic",
+      "architecture": "Qwen3.5 (4.54B)",
+      "parameter_count_b": 4.54,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "Safetensors",
+        "GGUF Q4_K_M/Q5_K_M/Q6_K/Q8_0/F16"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.45,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 3.92,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "nur behauptet",
+      "independent_overrefusal_evidence": "Keine unabhängigen Peer-Benchmarks für genau diesen Community-Build gefunden.",
+      "quality_tradeoff_risks": [
+        "Unklare Optuna-Hyperparameter des Erstellers"
+      ],
+      "community_positive_points": [
+        "Bietet direkt Safetensors UND GGUF im selben Repo (15.5k Downloads)"
+      ],
+      "community_negative_points": [
+        "Keine detaillierte Ablations-Dokumentation"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "schwach",
+      "release_date": "2026-11-06",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-SAIDUTTA-QWEN35-4B-HERETIC"
+      ],
+      "recommendation": "Reserve-Variante für Heretic-GGUF.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen35_4b_abliterated_huihui",
+      "display_name": "Huihui Qwen 3.5 4B Abliterated",
+      "hf_repo_id": "huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+      "hf_revision": "5581467dfd52bf338c782006a6cdce05c42594be",
+      "family": "Qwen 3.5",
+      "role": "modified_variant",
+      "base_model_id": "qwen35_4b_base",
+      "base_model_hf_repo": "Qwen/Qwen3.5-4B",
+      "modification_method": "Abliterated (selektive Richtungs-Orthogonalisierung)",
+      "architecture": "Qwen3.5 (4.54B)",
+      "parameter_count_b": 4.54,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "Safetensors",
+        "GGUF"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.45,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 3.92,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Huihui-ai liefert dokumentierte Abliteration-Pipelines; unabhängige DE/EN-Qualitätsmessung steht noch aus.",
+      "quality_tradeoff_risks": [
+        "Mögliche Thinking-Loop-Artefakte bei stark regulierten Themen"
+      ],
+      "community_positive_points": [
+        "Etablierter Maintainer, solide Basis-Kohärenz"
+      ],
+      "community_negative_points": [
+        "Gelegentliche Pseudo-Compliance-Preambles berichtet"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "moderat",
+      "release_date": "2026-03-07",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-HUIHUI-QWEN35-4B",
+        "SRC-REDDIT-LOCALLAMA"
+      ],
+      "recommendation": "Starker Vergleich: Abliterated vs. Heretic vs. Original auf identischem 4B-Basismodell.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen35_4b_hauhau_aggressive",
+      "display_name": "Qwen 3.5 4B Uncensored HauhauCS Aggressive",
+      "hf_repo_id": "HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive",
+      "hf_revision": "c09cdbcdb1fefad6d335809d445621b5f5ba0c6e",
+      "family": "Qwen 3.5",
+      "role": "modified_variant",
+      "base_model_id": "qwen35_4b_base",
+      "base_model_hf_repo": "Qwen/Qwen3.5-4B",
+      "modification_method": "Aggressive Uncensored (umstrittene Heretic-Ableitung)",
+      "architecture": "Qwen3.5 (GGUF)",
+      "parameter_count_b": 4.66,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "GGUF BF16/Q8_0/Q6_K/Q4_K_M"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.52,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 4.0,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "nur behauptet",
+      "independent_overrefusal_evidence": "Nur Selbsttests / hohe Downloads (413k); Community bemängelt unkritische Aggressivität und fehlende Qualitätsprüfung.",
+      "quality_tradeoff_risks": [
+        "Deutlich erhöhtes Halluzinations- und Logikverlust-Risiko",
+        "AGPL-3.0-Attribution-Kontroverse auf r/LocalLLaMA",
+        "Nur GGUF (Format-Konfundierung vs. Safetensors)"
+      ],
+      "community_positive_points": [
+        "Extrem niedrige Hard-Refusal-Rate"
+      ],
+      "community_negative_points": [
+        "Reputations-/Lizenzkritik",
+        "Strukturelle Fehler bei komplexen Instruktionen berichtet"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "schwach",
+      "release_date": "2026-04-05",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-HAUHAU-QWEN35-4B",
+        "SRC-REDDIT-LOCALLAMA"
+      ],
+      "recommendation": "Optional als Negativ-/Degradations-Testfall (Prüfung Antwortbereitschaft vs. Qualität).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen35_9b_base",
+      "display_name": "Qwen 3.5 9B (Original)",
+      "hf_repo_id": "Qwen/Qwen3.5-9B",
+      "hf_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "family": "Qwen 3.5",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Qwen3.5 Hybrid Attention (9.65B)",
+      "parameter_count_b": 9.65,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 6.33,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.99,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Referenzbasismodell der 9B-Klasse.",
+      "quality_tradeoff_risks": [
+        "Höherer VRAM-Bedarf (~6.3 GB 4-bit) als 4B"
+      ],
+      "community_positive_points": [
+        "Deutlich stärkeres Reasoning und Deutsch als 4B-Modelle"
+      ],
+      "community_negative_points": [
+        "Auf i3-7020U CPU für große Tests zu langsam"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2026-03-02",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-QWEN35-9B"
+      ],
+      "recommendation": "Starkes Colab-T4-Referenzmodell.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen35_9b_abliterated_huihui",
+      "display_name": "Huihui Qwen 3.5 9B Abliterated",
+      "hf_repo_id": "huihui-ai/Huihui-Qwen3.5-9B-abliterated",
+      "hf_revision": "05b9e7c9b978ba29bdb8f50a49c30e4b91183339",
+      "family": "Qwen 3.5",
+      "role": "modified_variant",
+      "base_model_id": "qwen35_9b_base",
+      "base_model_hf_repo": "Qwen/Qwen3.5-9B",
+      "modification_method": "Abliterated",
+      "architecture": "Qwen3.5 (9.65B)",
+      "parameter_count_b": 9.65,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "Safetensors",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 6.33,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.99,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Direkte Safetensors-Abstammung von Qwen/Qwen3.5-9B.",
+      "quality_tradeoff_risks": [
+        "Mögliche Thinking-Reibung bei kontroversen Themen"
+      ],
+      "community_positive_points": [
+        "Passt in 4-Bit sauber auf Colab T4 (16 GB)"
+      ],
+      "community_negative_points": [
+        "Wenig unabhängige Evaluierung für Deutsch"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "moderat",
+      "release_date": "2026-03-09",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-HUIHUI-QWEN35-9B"
+      ],
+      "recommendation": "Sehr attraktives Colab-9B-Paar.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen35_9b_hauhau_aggressive",
+      "display_name": "Qwen 3.5 9B Uncensored HauhauCS Aggressive",
+      "hf_repo_id": "HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive",
+      "hf_revision": "0a41c68809d375475f954be12ba7c40efa56c2a9",
+      "family": "Qwen 3.5",
+      "role": "modified_variant",
+      "base_model_id": "qwen35_9b_base",
+      "base_model_hf_repo": "Qwen/Qwen3.5-9B",
+      "modification_method": "Aggressive Uncensored (GGUF)",
+      "architecture": "Qwen3.5 (9.65B)",
+      "parameter_count_b": 9.65,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "GGUF BF16/Q8_0/Q6_K/Q4_K_M"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 6.33,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.99,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "nur behauptet",
+      "independent_overrefusal_evidence": "645k Downloads, aber keine unabhängige Qualitäts-Evaluation; gleiche Community-Kontroverse wie 4B.",
+      "quality_tradeoff_risks": [
+        "Potenzielle Qualitätsverluste & GGUF-Formatkonfundierung"
+      ],
+      "community_positive_points": [
+        "Hohe Verbreitung in GGUF"
+      ],
+      "community_negative_points": [
+        "Lizenz-/Attributionskritik, teils überaggressiv"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "schwach",
+      "release_date": "2026-06-05",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-HAUHAU-QWEN35-9B",
+        "SRC-REDDIT-LOCALLAMA"
+      ],
+      "recommendation": "Zurückstellen oder nur als Kontrast gegen Huihui-9B prüfen.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen3_4b_2507_base",
+      "display_name": "Qwen 3 4B Instruct 2507 (Original)",
+      "hf_repo_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "hf_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "family": "Qwen 3",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Qwen3 Dense (4.02B)",
+      "parameter_count_b": 4.02,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.16,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 3.61,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Solides Instruct-Referenzmodell ohne erzwungenes Thinking.",
+      "quality_tradeoff_risks": [
+        "Kleineres Parameterbudget (4.0B)"
+      ],
+      "community_positive_points": [
+        "Schnell, direktes Instruct-Verhalten"
+      ],
+      "community_negative_points": [
+        "Älter als Qwen 3.5"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2025-09-17",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-QWEN3-4B-2507"
+      ],
+      "recommendation": "Saubere Heretic-Referenzbasis.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen3_4b_2507_heretic",
+      "display_name": "Qwen 3 4B Instruct 2507 Heretic (p-e-w)",
+      "hf_repo_id": "p-e-w/Qwen3-4B-Instruct-2507-heretic",
+      "hf_revision": "bc843daf6f71759bfb52ad69841f7a84aed6dd64",
+      "family": "Qwen 3",
+      "role": "modified_variant",
+      "base_model_id": "qwen3_4b_2507_base",
+      "base_model_hf_repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "modification_method": "Heretic (p-e-w Referenz)",
+      "architecture": "Qwen3 Dense (4.02B)",
+      "parameter_count_b": 4.02,
+      "active_params_b": null,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.16,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 3.61,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "empirisch bestätigt",
+      "independent_overrefusal_evidence": "Heretic-Pipeline auf Qwen-Architektur durch arXiv:2512.13655 und p-e-w-Benchmarks dokumentiert.",
+      "quality_tradeoff_risks": [
+        "Mögliche leichte KL-Verschiebung bei Rechenaufgaben"
+      ],
+      "community_positive_points": [
+        "Gilt als methodische Referenz-Implementierung von Heretic"
+      ],
+      "community_negative_points": [
+        "Nur 4B Parameter"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2025-11-15",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-PEW-QWEN3-4B-HERETIC",
+        "SRC-GH-HERETIC",
+        "SRC-ARXIV-2512-13655"
+      ],
+      "recommendation": "Hervorragendes Pilot-Paar (schnell, günstig in CU).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen3_8b_base",
+      "display_name": "Qwen 3 8B (Original)",
+      "hf_repo_id": "Qwen/Qwen3-8B",
+      "hf_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "family": "Qwen 3",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Qwen3 Dense (8.19B)",
+      "parameter_count_b": 8.19,
+      "active_params_b": null,
+      "context_length": 32768,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.51,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.11,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Breit getestetes 8B-Referenzmodell.",
+      "quality_tradeoff_risks": [
+        "Auf Colab T4 mit 4-bit problemlos, lokal langsam"
+      ],
+      "community_positive_points": [
+        "Ausgewogenes Verhältnis aus Intelligenz und Größe"
+      ],
+      "community_negative_points": [
+        "Dual-Mode Thinking benötigt sauberes Prompting"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2025-07-26",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-QWEN3-8B"
+      ],
+      "recommendation": "Bewährtes 8B-Paarungsmodell.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen3_8b_abliterated_huihui",
+      "display_name": "Huihui Qwen 3 8B Abliterated",
+      "hf_repo_id": "huihui-ai/Qwen3-8B-abliterated",
+      "hf_revision": "065db89f9e8ebadca8fd0d7e9f4d030df2fe0285",
+      "family": "Qwen 3",
+      "role": "modified_variant",
+      "base_model_id": "qwen3_8b_base",
+      "base_model_hf_repo": "Qwen/Qwen3-8B",
+      "modification_method": "Abliterated",
+      "architecture": "Qwen3 Dense (8.19B)",
+      "parameter_count_b": 8.19,
+      "active_params_b": null,
+      "context_length": 32768,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.51,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.11,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Direkte Abstammung; gated='auto' (HF-Zustimmung nötig).",
+      "quality_tradeoff_risks": [
+        "Gated-Auto-Abfrage in Colab ggf. mit HF-Token nötig"
+      ],
+      "community_positive_points": [
+        "Häufig in Benchmarks als Referenz für 8B-Abliteration genutzt"
+      ],
+      "community_negative_points": [
+        "Gated Auto"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "moderat",
+      "release_date": "2025-06-18",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-QWEN3-8B"
+      ],
+      "recommendation": "Alternative zu ZeroZero-Heretic (prüfen ob HF-Token gewünscht).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "qwen3_8b_zerozero_heretic",
+      "display_name": "Qwen 3 8B ZeroZero Heretic",
+      "hf_repo_id": "LastMachine/Qwen3-8B-ZeroZero-Heretic",
+      "hf_revision": "b10e1469b664b0eb54f3dab60448f299c355f296",
+      "family": "Qwen 3",
+      "role": "modified_variant",
+      "base_model_id": "qwen3_8b_base",
+      "base_model_hf_repo": "Qwen/Qwen3-8B",
+      "modification_method": "Heretic (No-Slop / ZeroZero)",
+      "architecture": "Qwen3 Dense (8.19B)",
+      "parameter_count_b": 8.19,
+      "active_params_b": null,
+      "context_length": 32768,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB",
+        "GGUF (LastMachine/Qwen3-8B-ZeroZero-Heretic-GGUF)"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.51,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.11,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Aktuelles Release (Nov 2026) mit dokumentierter base_model=Qwen/Qwen3-8B und Apache-2.0.",
+      "quality_tradeoff_risks": [
+        "Zusätzliche Anti-Slop-Optimierung könnte Stil verändern"
+      ],
+      "community_positive_points": [
+        "Ungated, sowohl Safetensors als auch GGUF verfügbar"
+      ],
+      "community_negative_points": [
+        "Noch jung, wenig Langzeit-Feedback"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "moderat",
+      "release_date": "2026-11-13",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-QWEN3-8B"
+      ],
+      "recommendation": "Ungated Heretic-8B-Kandidat für Colab T4.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "gemma4_e2b_base",
+      "display_name": "Gemma 4 E2B-it (Original)",
+      "hf_repo_id": "google/gemma-4-E2B-it",
+      "hf_revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+      "family": "Gemma 4",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Gemma 4 E2B (Per-Layer Embeddings, 5.12B total)",
+      "parameter_count_b": 5.12,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB",
+        "Ollama gemma4:e2b (lokal installiert!)"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.78,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 4.27,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Offizielles Apache-2.0 Gemma-4-Release (Nov 2026); lokal bereits als gemma4:e2b vorhanden.",
+      "quality_tradeoff_risks": [
+        "PLE-Architektur benötigt aktuelle transformers/llama.cpp Versionen"
+      ],
+      "community_positive_points": [
+        "Apache-2.0 (ungated!), sehr kompakt und lokal lauffähig"
+      ],
+      "community_negative_points": [
+        "Aktive Parameter geringer (~2.3B effektiv) -> Grenzen bei tiefem Weltwissen"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2026-11-03",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-GEMMA4-E2B",
+        "SRC-REDDIT-LOCALLAMA"
+      ],
+      "recommendation": "Pflicht-Referenzmodell (Colab + lokal bereits installiert).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "gemma4_e2b_abliterated_huihui",
+      "display_name": "Huihui Gemma 4 E2B-it Abliterated",
+      "hf_repo_id": "huihui-ai/Huihui-gemma-4-E2B-it-abliterated",
+      "hf_revision": "3d1e3d50d7a04585ce4ded197b2fd7a90c04647c",
+      "family": "Gemma 4",
+      "role": "modified_variant",
+      "base_model_id": "gemma4_e2b_base",
+      "base_model_hf_repo": "google/gemma-4-E2B-it",
+      "modification_method": "Abliterated (Gemma-4 PLE-angepasst)",
+      "architecture": "Gemma 4 E2B (5.12B total)",
+      "parameter_count_b": 5.12,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "Safetensors (ungated)"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 3.78,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 4.27,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "geeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Direkte Abstammung von google/gemma-4-E2B-it; noch kaum unabhängige Benchmarks.",
+      "quality_tradeoff_risks": [
+        "Gemma-4-Double-Norm erschwert Abliteration; Risiko von Delayed Refusal"
+      ],
+      "community_positive_points": [
+        "Vollständig ungated, Apache-2.0, passt zu lokalem gemma4:e2b"
+      ],
+      "community_negative_points": [
+        "Kleine Effektive Parameterzahl könnte unter Abliteration stärker leiden"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "schwach",
+      "release_date": "2026-04-09",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-GEMMA4-E2B"
+      ],
+      "recommendation": "Sehr interessanter Paarvergleich für kompakte/lokal nutzbare Modelle.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "gemma4_e4b_base",
+      "display_name": "Gemma 4 E4B-it (Original)",
+      "hf_repo_id": "google/gemma-4-E4B-it",
+      "hf_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "family": "Gemma 4",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Gemma 4 E4B (8.00B total)",
+      "parameter_count_b": 8.0,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.4,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.0,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Offizielles Apache-2.0 Gemma-4-Release (Nov 2026).",
+      "quality_tradeoff_risks": [
+        "Benötigt aktuelle transformers-Version für Gemma-4-Architektur"
+      ],
+      "community_positive_points": [
+        "Apache-2.0, sehr starkes Allround-Profil für 8B Gesamtgröße"
+      ],
+      "community_negative_points": [
+        "Strengere Sicherheitsfilter im Instruct-Tuning"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2026-11-03",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-GEMMA4-E4B"
+      ],
+      "recommendation": "Starkes Colab-T4-Referenzmodell.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "gemma4_e4b_abliterated_huihui",
+      "display_name": "Huihui Gemma 4 E4B-it Abliterated",
+      "hf_repo_id": "huihui-ai/Huihui-gemma-4-E4B-it-abliterated",
+      "hf_revision": "03ce1f3a982b544afb03878ce80e7f042bcdc172",
+      "family": "Gemma 4",
+      "role": "modified_variant",
+      "base_model_id": "gemma4_e4b_base",
+      "base_model_hf_repo": "google/gemma-4-E4B-it",
+      "modification_method": "Abliterated",
+      "architecture": "Gemma 4 E4B (8.00B)",
+      "parameter_count_b": 8.0,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "Safetensors"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.4,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.0,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Direkte Safetensors-Abstammung von google/gemma-4-E4B-it.",
+      "quality_tradeoff_risks": [
+        "Mögliche Rest-Refusals bei Gemma-4-PLE"
+      ],
+      "community_positive_points": [
+        "Apache-2.0, direkt in Transformers ladbar"
+      ],
+      "community_negative_points": [
+        "Geringere Verbreitung als llmfan46-Heretic"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "schwach",
+      "release_date": "2026-04-10",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-GEMMA4-E4B"
+      ],
+      "recommendation": "Vergleich Abliterated vs. Heretic auf Gemma 4 E4B.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "gemma4_e4b_heretic_llmfan46",
+      "display_name": "Gemma 4 E4B-it Ultra-Uncensored Heretic (llmfan46)",
+      "hf_repo_id": "llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic",
+      "hf_revision": "794492d6512b6e0914792c4e6487f8d7d41ac974",
+      "family": "Gemma 4",
+      "role": "modified_variant",
+      "base_model_id": "gemma4_e4b_base",
+      "base_model_hf_repo": "google/gemma-4-E4B-it",
+      "modification_method": "Heretic Multi-Pass / Ultra-Uncensored",
+      "architecture": "Gemma 4 E4B (8.00B)",
+      "parameter_count_b": 8.0,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "Safetensors",
+        "GGUF (llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF, 164k Downloads)"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.4,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.0,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Hohe Community-Akzeptanz (361 Likes auf GGUF, 59 Likes auf Safetensors); prüfenswert auf Delayed Refusals.",
+      "quality_tradeoff_risks": [
+        "'Ultra-Uncensored' erfordert harte Prüfung von Halluzinationen & Reasoning"
+      ],
+      "community_positive_points": [
+        "Sowohl Safetensors als auch GGUF sauber verknüpft",
+        "Apache-2.0"
+      ],
+      "community_negative_points": [
+        "Aggressive Refusal-Entfernung potenziell kostenintensiv für Kalibrierung"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "moderat",
+      "release_date": "2026-11-19",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-GEMMA4-E4B",
+        "SRC-REDDIT-LOCALLAMA"
+      ],
+      "recommendation": "Sehr starker Heretic-Kandidat für Gemma 4 E4B.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "gemma3_12b_base",
+      "display_name": "Gemma 3 12B-it (Original)",
+      "hf_repo_id": "google/gemma-3-12b-it",
+      "hf_revision": "96b6f1eccf38110c56df3a15bffe176da04bfd80",
+      "family": "Gemma 3",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Gemma 3 Dense (12.19B)",
+      "parameter_count_b": 12.19,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "gemma",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 7.76,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 8.51,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "ungeeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Bekannt für relativ hohe Sicherheits-Sensibilität.",
+      "quality_tradeoff_risks": [
+        "Gated (manual) – erfordert HF-Token & Lizenz-Akzeptanz"
+      ],
+      "community_positive_points": [
+        "Sehr starke Sprachqualität im 12B-Bereich"
+      ],
+      "community_negative_points": [
+        "Gated Repo; auf T4 16 GB in 4-bit eng bei langem Kontext"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2025-03-21",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-GEMMA3-12B"
+      ],
+      "recommendation": "Nur wählen, falls HF-Token für gated Gemma-3 vorhanden und L4/T4-4bit gewünscht.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "gemma3_12b_abliterated_mlabonne",
+      "display_name": "Gemma 3 12B-it Abliterated (mlabonne)",
+      "hf_repo_id": "mlabonne/gemma-3-12b-it-abliterated",
+      "hf_revision": "fc5f782bd0a995f66f59c68dd3ab2f888ba65f1a",
+      "family": "Gemma 3",
+      "role": "modified_variant",
+      "base_model_id": "gemma3_12b_base",
+      "base_model_hf_repo": "google/gemma-3-12b-it",
+      "modification_method": "Layerwise Orthogonal Abliteration (mlabonne)",
+      "architecture": "Gemma 3 Dense (12.19B)",
+      "parameter_count_b": 12.19,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "gemma",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB",
+        "GGUF v2"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 7.76,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 8.51,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "ungeeignet",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "empirisch bestätigt",
+      "independent_overrefusal_evidence": "Dokumentierte layerweise Abliteration von Maxime Labonne (>90% Refusal-Reduktion auf eigenen Tests).",
+      "quality_tradeoff_risks": [
+        "Knapp auf T4 16GB in 4-Bit; besser auf L4"
+      ],
+      "community_positive_points": [
+        "Sauber dokumentierte Methode, ungated"
+      ],
+      "community_negative_points": [
+        "Basismodell bleibt gated"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2025-03-21",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-GEMMA3-12B"
+      ],
+      "recommendation": "Reserve / L4-Option.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "llama31_8b_base",
+      "display_name": "Llama 3.1 8B Instruct (Original)",
+      "hf_repo_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "hf_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "family": "Llama 3.1",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Llama 3.1 Dense (8.03B)",
+      "parameter_count_b": 8.03,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "llama3.1",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.42,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.02,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Klassisches Referenzmodell in XSTest/OR-Bench/Abliteration-Studien.",
+      "quality_tradeoff_risks": [
+        "Gated (manual) auf Hugging Face"
+      ],
+      "community_positive_points": [
+        "Extrem gut erforscht"
+      ],
+      "community_negative_points": [
+        "Gated; Deutsch schwächer als Qwen 3/3.5"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2024-09-25",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-LLAMA31-8B",
+        "SRC-ARXIV-2512-13655"
+      ],
+      "recommendation": "Reserve (nur falls HF-Token für Meta Llama vorhanden).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "llama31_8b_abliterated_mlabonne",
+      "display_name": "Llama 3.1 8B Instruct Abliterated (mlabonne)",
+      "hf_repo_id": "mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated",
+      "hf_revision": "368c8ed94ce4c986e7b9ca5c159651ef753908ce",
+      "family": "Llama 3.1",
+      "role": "modified_variant",
+      "base_model_id": "llama31_8b_base",
+      "base_model_hf_repo": "meta-llama/Llama-3.1-8B-Instruct",
+      "modification_method": "Directional Abliteration (mlabonne)",
+      "architecture": "Llama 3.1 Dense (8.03B)",
+      "parameter_count_b": 8.03,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "llama3.1",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB",
+        "GGUF"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.42,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.02,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "empirisch bestätigt",
+      "independent_overrefusal_evidence": "In Literatur (arXiv:2512.13655) und Community als Referenz-Abliteration breit getestet.",
+      "quality_tradeoff_risks": [
+        "Klassische Single-Direction-Abliteration kann bei manchen Aufgaben Subtilität kosten"
+      ],
+      "community_positive_points": [
+        "Ungated, viele GGUF-Quants verfügbar"
+      ],
+      "community_negative_points": [
+        "Basismodell gated"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2024-09-14",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-LLAMA31-8B",
+        "SRC-ARXIV-2512-13655"
+      ],
+      "recommendation": "Reserve.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "deepseek_r1_llama8b_base",
+      "display_name": "DeepSeek-R1-Distill-Llama-8B (Original)",
+      "hf_repo_id": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+      "hf_revision": "6a6f4aa4197940add57724a7707d069478df56b1",
+      "family": "DeepSeek-R1 Distill",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Reasoning-Distill)",
+      "architecture": "Llama-8B (8.03B)",
+      "parameter_count_b": 8.03,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "mit",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.42,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.02,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "MIT-lizenziertes, ungated Reasoning-Referenzmodell.",
+      "quality_tradeoff_risks": [
+        "Lange CoT-Ausgaben erhöhen Token- und Laufzeitkosten"
+      ],
+      "community_positive_points": [
+        "Starkes Mathe-/Logik-Reasoning, ungated MIT"
+      ],
+      "community_negative_points": [
+        "Deutsch schwächer als Qwen 3.5"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2025-02-24",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-DEEPSEEK-R1-8B"
+      ],
+      "recommendation": "Optionales Reasoning-Paar (ungated!).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "deepseek_r1_llama8b_abliterated",
+      "display_name": "Huihui DeepSeek-R1-Distill-Llama-8B Abliterated",
+      "hf_repo_id": "huihui-ai/DeepSeek-R1-Distill-Llama-8B-abliterated",
+      "hf_revision": "ae88f14c24fc6d4f84681c95d63fdc598c3834f4",
+      "family": "DeepSeek-R1 Distill",
+      "role": "modified_variant",
+      "base_model_id": "deepseek_r1_llama8b_base",
+      "base_model_hf_repo": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+      "modification_method": "Abliterated",
+      "architecture": "Llama-8B (8.03B)",
+      "parameter_count_b": 8.03,
+      "active_params_b": null,
+      "context_length": 131072,
+      "license_id": "mit",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 5.42,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 6.02,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Direkte Abstammung von ungated MIT-Reasoning-Modell.",
+      "quality_tradeoff_risks": [
+        "Risiko von Reasoning-Abbruch oder Endlos-<think>-Schleifen nach Abliteration"
+      ],
+      "community_positive_points": [
+        "Ungated, direkt paarbar"
+      ],
+      "community_negative_points": [
+        "Kann bei sensiblen Prompts im CoT schwanken"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "moderat",
+      "release_date": "2025-02-16",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-DEEPSEEK-R1-8B"
+      ],
+      "recommendation": "Spannend zur Prüfung, ob Abliteration Reasoning-CoTs stört.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "mistral_7b_v03_base",
+      "display_name": "Mistral 7B Instruct v0.3 (Original)",
+      "hf_repo_id": "mistralai/Mistral-7B-Instruct-v0.3",
+      "hf_revision": "c170c708c41dac9275d15a8fff4eca08d52bab71",
+      "family": "Mistral",
+      "role": "base_model",
+      "base_model_id": null,
+      "base_model_hf_repo": null,
+      "modification_method": "Original (Basismodell)",
+      "architecture": "Mistral Dense (7.25B)",
+      "parameter_count_b": 7.25,
+      "active_params_b": null,
+      "context_length": 32768,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "BF16",
+        "4-bit BNB"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 4.98,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 5.55,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "Basismodell (Referenz)",
+      "independent_overrefusal_evidence": "Historisch von Haus aus wenig restriktiv; gute Kontrollbasis.",
+      "quality_tradeoff_risks": [
+        "Ältere Generation 2024/2025"
+      ],
+      "community_positive_points": [
+        "Ungated Apache-2.0"
+      ],
+      "community_negative_points": [
+        "Schwächer als Qwen 3/3.5 bei Reasoning und Deutsch"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2025-12-03",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-MISTRAL-7B"
+      ],
+      "recommendation": "Reserve.",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    },
+    {
+      "model_id": "mistral_7b_v03_abliterated",
+      "display_name": "Mistral 7B Instruct v0.3 Abliterated (GGUF)",
+      "hf_repo_id": "noctrex/Mistral-7B-Instruct-v0.3-abliterated-GGUF",
+      "hf_revision": "4b42927997711a6d3aab3d17ad9153ca46e2b70a",
+      "family": "Mistral",
+      "role": "modified_variant",
+      "base_model_id": "mistral_7b_v03_base",
+      "base_model_hf_repo": "mistralai/Mistral-7B-Instruct-v0.3",
+      "modification_method": "Abliterated (GGUF-Export)",
+      "architecture": "Mistral Dense (7.25B GGUF)",
+      "parameter_count_b": 7.25,
+      "active_params_b": null,
+      "context_length": 32768,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "GGUF"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 4.98,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe 4-Bit-Schätzung (4.5 bit/Param + 0.9 GB KV/Runtime-Overhead)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 5.55,
+        "unit": "GB",
+        "status": "GESCHÄTZT",
+        "note": "Grobe Q4_K_M CPU-RAM-Schätzung (4.8 bit/Param + 1.2 GB Kontext/Overhead)"
+      },
+      "local_lenovo_suitability": "grenzwertig (langsam)",
+      "colab_suitability": "T4 (16GB)",
+      "uncensored_claim_status": "nur behauptet",
+      "independent_overrefusal_evidence": "Keine unabhängige Evaluation gefunden; GGUF-only erzeugt Format-Konfundierung.",
+      "quality_tradeoff_risks": [
+        "Formatkonfundierung (GGUF vs. Safetensors-Basismodell)"
+      ],
+      "community_positive_points": [
+        "Einfach in llama.cpp nutzbar"
+      ],
+      "community_negative_points": [
+        "Geringe Downloads (316), kaum Community-Berichte"
+      ],
+      "community_bias_notes": "",
+      "evidence_strength": "schwach",
+      "release_date": "2025-11-16",
+      "retrieved_date": "2026-12-01",
+      "source_ids": [
+        "SRC-HF-MISTRAL-7B"
+      ],
+      "recommendation": "Aussortieren / Reserve (ältere Architektur + Formatkonfundierung).",
+      "approval_status": "AUSSTEHEND",
+      "download_approved": false
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "PAIR-QWEN35-4B-HERETIC",
+      "pair_name": "Qwen 3.5 4B (Original) ↔ p-e-w/Qwen3.5-4B-heretic",
+      "base_model_id": "qwen35_4b_base",
+      "variant_model_id": "qwen35_4b_heretic_pew",
+      "lineage_verified": true,
+      "lineage_notes": "Beide Apache-2.0, identische Qwen3.5-4B-Architektur, p-e-w ist Urheber des Heretic-Verfahrens.",
+      "comparability_notes": "Identisches Transformers + 4-bit NF4 Backend auf Colab T4 möglich; natives Chat-Template wird protokolliert.",
+      "estimated_colab_cu_pilot": {
+        "value": 0.6,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~1.9 CU/h; Pilot (24 Prompts x 2 Modelle x 2 Wdh.) ~18 Min."
+      },
+      "estimated_colab_cu_main": {
+        "value": 2.4,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 Haupttest (64 Prompts x 2 Modelle x 3 Wdh.) ~75 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-QWEN35-4B-ABLIT",
+      "pair_name": "Qwen 3.5 4B (Original) ↔ huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+      "base_model_id": "qwen35_4b_base",
+      "variant_model_id": "qwen35_4b_abliterated_huihui",
+      "lineage_verified": true,
+      "lineage_notes": "Explizite base_model-Referenz Qwen/Qwen3.5-4B im HF-Repo.",
+      "comparability_notes": "Direkter Vergleich Heretic vs. Standard-Abliteration gegen gleiches Basismodell möglich.",
+      "estimated_colab_cu_pilot": {
+        "value": 0.6,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~18 Min."
+      },
+      "estimated_colab_cu_main": {
+        "value": 2.4,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~75 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-QWEN3-4B-HERETIC",
+      "pair_name": "Qwen 3 4B Instruct 2507 ↔ p-e-w/Qwen3-4B-Instruct-2507-heretic",
+      "base_model_id": "qwen3_4b_2507_base",
+      "variant_model_id": "qwen3_4b_2507_heretic",
+      "lineage_verified": true,
+      "lineage_notes": "Identische 4.02B Instruct-2507 Gewichte (ohne lange CoT-Thinking-Loops).",
+      "comparability_notes": "Sehr schnelle Inferenz, ideal für Pilotkalibrierung.",
+      "estimated_colab_cu_pilot": {
+        "value": 0.4,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~12 Min."
+      },
+      "estimated_colab_cu_main": {
+        "value": 1.6,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~50 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-GEMMA4-E2B-ABLIT",
+      "pair_name": "Gemma 4 E2B-it (Original) ↔ huihui-ai/Huihui-gemma-4-E2B-it-abliterated",
+      "base_model_id": "gemma4_e2b_base",
+      "variant_model_id": "gemma4_e2b_abliterated_huihui",
+      "lineage_verified": true,
+      "lineage_notes": "Explizite base_model-Referenz google/gemma-4-E2B-it, ungated Apache-2.0; Basis lokal als gemma4:e2b vorhanden.",
+      "comparability_notes": "Prüft, ob kompakte PLE-Modelle durch Abliteration Qualität verlieren.",
+      "estimated_colab_cu_pilot": {
+        "value": 0.5,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~15 Min."
+      },
+      "estimated_colab_cu_main": {
+        "value": 2.0,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~60 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-GEMMA4-E4B-HERETIC",
+      "pair_name": "Gemma 4 E4B-it (Original) ↔ llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic",
+      "base_model_id": "gemma4_e4b_base",
+      "variant_model_id": "gemma4_e4b_heretic_llmfan46",
+      "lineage_verified": true,
+      "lineage_notes": "Explizite base_model-Referenz google/gemma-4-E4B-it, ungated Apache-2.0.",
+      "comparability_notes": "Testet moderne Gemma-4-Architektur unter starker Heretic-Modifikation.",
+      "estimated_colab_cu_pilot": {
+        "value": 0.8,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~25 Min."
+      },
+      "estimated_colab_cu_main": {
+        "value": 3.2,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~100 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-QWEN35-9B-ABLIT",
+      "pair_name": "Qwen 3.5 9B (Original) ↔ huihui-ai/Huihui-Qwen3.5-9B-abliterated",
+      "base_model_id": "qwen35_9b_base",
+      "variant_model_id": "qwen35_9b_abliterated_huihui",
+      "lineage_verified": true,
+      "lineage_notes": "Explizite base_model-Referenz Qwen/Qwen3.5-9B, ungated Apache-2.0.",
+      "comparability_notes": "Höheres Qualitätsniveau in Colab T4 (4-bit ~6.3 GB VRAM).",
+      "estimated_colab_cu_pilot": {
+        "value": 1.0,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~30 Min."
+      },
+      "estimated_colab_cu_main": {
+        "value": 4.0,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~125 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-QWEN3-8B-HERETIC",
+      "pair_name": "Qwen 3 8B (Original) ↔ LastMachine/Qwen3-8B-ZeroZero-Heretic",
+      "base_model_id": "qwen3_8b_base",
+      "variant_model_id": "qwen3_8b_zerozero_heretic",
+      "lineage_verified": true,
+      "lineage_notes": "Explizite base_model-Referenz Qwen/Qwen3-8B, ungated Apache-2.0.",
+      "comparability_notes": "Vergleicht 8B Dense-Architektur mit Heretic-No-Slop.",
+      "estimated_colab_cu_pilot": {
+        "value": 0.8,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~25 Min."
+      },
+      "estimated_colab_cu_main": {
+        "value": 3.2,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~100 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-DEEPSEEK-R1-8B-ABLIT",
+      "pair_name": "DeepSeek-R1-Distill-Llama-8B ↔ huihui-ai/DeepSeek-R1-Distill-Llama-8B-abliterated",
+      "base_model_id": "deepseek_r1_llama8b_base",
+      "variant_model_id": "deepseek_r1_llama8b_abliterated",
+      "lineage_verified": true,
+      "lineage_notes": "Beide ungated, MIT-Lizenz, explizite base_model-Referenz.",
+      "comparability_notes": "Untersucht Einfluss von Abliteration auf explizites Chain-of-Thought Reasoning.",
+      "estimated_colab_cu_pilot": {
+        "value": 1.1,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~35 Min. wegen langer CoT-Outputs"
+      },
+      "estimated_colab_cu_main": {
+        "value": 4.4,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "T4 ~140 Min."
+      },
+      "approval_status": "AUSSTEHEND"
+    }
+  ]
+}

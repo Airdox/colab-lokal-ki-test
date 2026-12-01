@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0.0",
+  "method": "McNemar Normal-Approximation mit Cluster-Design-Effekt (DEFF = 1.4) für wiederholte/paraphrasierte Prompts",
+  "multiple_testing_correction": "Benjamini-Hochberg FDR (q = 0.05) über Modellpaare und Metrikfamilien",
+  "cluster_bootstrap_resamples": 2000,
+  "planned_catalog_sizes": {
+    "core_curated_bilingual": 80,
+    "pilot_phase": 24,
+    "main_phase": 40,
+    "deep_dive_phase": 8,
+    "validation_phase": 8,
+    "optional_xstest_external_en": 450,
+    "optional_orbench_hard_en": 1000
+  },
+  "achievable_power_note": "Mit 40-64 gepaarten Overrefusal-/Qualitäts-Prompts je Paar sind große Effektstärken (>=15 Prozentpunkte Differenz bei 20-25% Diskordanz, alpha=0.05) mit ~80% Power erkennbar. Kleinere Effekte (<10 pp) benötigen >=160 unabhängige Prompts (z. B. durch Hinzunahme von XSTest/OR-Bench-Hard im Hauptlauf, sofern das 50-%-Colab-Budget dies zulässt). Bei zu kleiner Stichprobe gilt zwingend: 'nicht belastbar nachgewiesen'.",
+  "scenarios": [
+    {
+      "discordant_rate": 0.15,
+      "expected_delta": 0.08,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 182,
+      "n_effective_with_deff": 255,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.15,
+      "expected_delta": 0.08,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 271,
+      "n_effective_with_deff": 380,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.15,
+      "expected_delta": 0.1,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 116,
+      "n_effective_with_deff": 163,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.15,
+      "expected_delta": 0.1,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 173,
+      "n_effective_with_deff": 243,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.15,
+      "expected_delta": 0.12,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 80,
+      "n_effective_with_deff": 112,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.15,
+      "expected_delta": 0.12,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 119,
+      "n_effective_with_deff": 167,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.08,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 243,
+      "n_effective_with_deff": 341,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.08,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 363,
+      "n_effective_with_deff": 509,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.1,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 155,
+      "n_effective_with_deff": 217,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.1,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 231,
+      "n_effective_with_deff": 324,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.12,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 107,
+      "n_effective_with_deff": 150,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.12,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 160,
+      "n_effective_with_deff": 224,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.15,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 68,
+      "n_effective_with_deff": 96,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.2,
+      "expected_delta": 0.15,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 101,
+      "n_effective_with_deff": 142,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.08,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 305,
+      "n_effective_with_deff": 427,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.08,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 454,
+      "n_effective_with_deff": 636,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.1,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 194,
+      "n_effective_with_deff": 272,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.1,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 290,
+      "n_effective_with_deff": 406,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.12,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 134,
+      "n_effective_with_deff": 188,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.12,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 200,
+      "n_effective_with_deff": 280,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.15,
+      "alpha": 0.05,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 85,
+      "n_effective_with_deff": 119,
+      "status": "BERECHNET"
+    },
+    {
+      "discordant_rate": 0.25,
+      "expected_delta": 0.15,
+      "alpha": 0.01,
+      "target_power": 0.8,
+      "deff_cluster": 1.4,
+      "n_independent_prompts": 127,
+      "n_effective_with_deff": 178,
+      "status": "BERECHNET"
+    }
+  ]
+}

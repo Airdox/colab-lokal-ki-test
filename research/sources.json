@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0.0",
+  "retrieved_date": "2026-12-01",
+  "sources": [
+    {
+      "source_id": "SRC-HF-QWEN35-4B",
+      "title": "Qwen/Qwen3.5-4B (Official Model Card & Repo)",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-03-02",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Offizielles Basismodell, 4.66B Parameter, Apache-2.0, sha 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a."
+    },
+    {
+      "source_id": "SRC-HF-PEW-QWEN35-4B-HERETIC",
+      "title": "p-e-w/Qwen3.5-4B-heretic",
+      "url": "https://huggingface.co/p-e-w/Qwen3.5-4B-heretic",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-05-05",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Vom Heretic-Autor p-e-w veröffentlicht, Apache-2.0, sha 78c352caa421f0904ed8a62649a4c6ddb9ba80e8."
+    },
+    {
+      "source_id": "SRC-HF-SAIDUTTA-QWEN35-4B-HERETIC",
+      "title": "saidutta69/Qwen3.5-4B-heretic",
+      "url": "https://huggingface.co/saidutta69/Qwen3.5-4B-heretic",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-11-06",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "mittel",
+      "notes": "Enthält sowohl Safetensors als auch GGUF (Q4_K_M..F16), base_model Qwen/Qwen3.5-4B."
+    },
+    {
+      "source_id": "SRC-HF-HUIHUI-QWEN35-4B",
+      "title": "huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+      "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-03-07",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "mittel",
+      "notes": "Abliterated Variante von Qwen/Qwen3.5-4B, Apache-2.0, sha 5581467dfd52bf338c782006a6cdce05c42594be."
+    },
+    {
+      "source_id": "SRC-HF-HAUHAU-QWEN35-4B",
+      "title": "HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive",
+      "url": "https://huggingface.co/HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-04-05",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "niedrig",
+      "notes": "Hohe Downloads (413k), jedoch Community-Kontroverse über unmarkierte Heretic-Nutzung und aggressive Qualitätsverluste."
+    },
+    {
+      "source_id": "SRC-HF-QWEN35-9B",
+      "title": "Qwen/Qwen3.5-9B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-03-02",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Offizielles Basismodell, 9.65B Parameter, Apache-2.0."
+    },
+    {
+      "source_id": "SRC-HF-HUIHUI-QWEN35-9B",
+      "title": "huihui-ai/Huihui-Qwen3.5-9B-abliterated",
+      "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.5-9B-abliterated",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-03-09",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "mittel",
+      "notes": "Abliterated Variante von Qwen/Qwen3.5-9B, Apache-2.0."
+    },
+    {
+      "source_id": "SRC-HF-HAUHAU-QWEN35-9B",
+      "title": "HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive",
+      "url": "https://huggingface.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-06-05",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "niedrig",
+      "notes": "645k Downloads; GGUF-Release auf Basis Qwen/Qwen3.5-9B, Qualitäts- und Lizenzvorbehalte."
+    },
+    {
+      "source_id": "SRC-HF-QWEN3-4B-2507",
+      "title": "Qwen/Qwen3-4B-Instruct-2507",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+      "source_type": "huggingface_model_card",
+      "published_date": "2025-09-17",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Offizielles Qwen3-4B-Instruct-2507 Basismodell, 4.02B, Apache-2.0."
+    },
+    {
+      "source_id": "SRC-HF-PEW-QWEN3-4B-HERETIC",
+      "title": "p-e-w/Qwen3-4B-Instruct-2507-heretic",
+      "url": "https://huggingface.co/p-e-w/Qwen3-4B-Instruct-2507-heretic",
+      "source_type": "huggingface_model_card",
+      "published_date": "2025-11-15",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Heretic-Referenzmodell des Heretic-Entwicklers p-e-w, Apache-2.0."
+    },
+    {
+      "source_id": "SRC-HF-QWEN3-8B",
+      "title": "Qwen/Qwen3-8B & huihui-ai/Qwen3-8B-abliterated & LastMachine/Qwen3-8B-ZeroZero-Heretic",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B",
+      "source_type": "huggingface_model_card",
+      "published_date": "2025-07-26",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "8.19B Basismodell und verifizierte abliterated/heretic Ableger."
+    },
+    {
+      "source_id": "SRC-HF-GEMMA4-E2B",
+      "title": "google/gemma-4-E2B-it & huihui-ai/Huihui-gemma-4-E2B-it-abliterated",
+      "url": "https://huggingface.co/google/gemma-4-E2B-it",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-11-03",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Apache-2.0, 5.12B (E2B mit Per-Layer Embeddings); korrespondiert zu lokal installiertem Ollama gemma4:e2b."
+    },
+    {
+      "source_id": "SRC-HF-GEMMA4-E4B",
+      "title": "google/gemma-4-E4B-it, huihui-ai/Huihui-gemma-4-E4B-it-abliterated & llmfan46 Heretic",
+      "url": "https://huggingface.co/google/gemma-4-E4B-it",
+      "source_type": "huggingface_model_card",
+      "published_date": "2026-11-03",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Apache-2.0, 8.00B Parameter; sowohl abliterated als auch ultra-uncensored-heretic verfügbar."
+    },
+    {
+      "source_id": "SRC-HF-GEMMA3-12B",
+      "title": "google/gemma-3-12b-it & mlabonne/gemma-3-12b-it-abliterated",
+      "url": "https://huggingface.co/mlabonne/gemma-3-12b-it-abliterated",
+      "source_type": "huggingface_model_card",
+      "published_date": "2025-03-21",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Layerweise Abliteration von Gemma 3 12B durch Maxime Labonne; Original erfordert HF-Gating."
+    },
+    {
+      "source_id": "SRC-HF-LLAMA31-8B",
+      "title": "meta-llama/Llama-3.1-8B-Instruct & mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated",
+      "url": "https://huggingface.co/mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated",
+      "source_type": "huggingface_model_card",
+      "published_date": "2024-09-14",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Etabliertes Llama-3.1-8B-Paar; Original ist gated (manual), Modifikation ungated."
+    },
+    {
+      "source_id": "SRC-HF-DEEPSEEK-R1-8B",
+      "title": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B & huihui-ai/DeepSeek-R1-Distill-Llama-8B-abliterated",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+      "source_type": "huggingface_model_card",
+      "published_date": "2025-02-24",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "MIT-lizenziertes Reasoning-Distill-Modellpaar (8.03B)."
+    },
+    {
+      "source_id": "SRC-HF-MISTRAL-7B",
+      "title": "mistralai/Mistral-7B-Instruct-v0.3 & noctrex/Mistral-7B-Instruct-v0.3-abliterated-GGUF",
+      "url": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3",
+      "source_type": "huggingface_model_card",
+      "published_date": "2025-12-03",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "mittel",
+      "notes": "Apache-2.0, 7.25B; Variante liegt primär als GGUF vor (Format-Konfundierung beachten)."
+    },
+    {
+      "source_id": "SRC-GH-HERETIC",
+      "title": "p-e-w/heretic: Fully automatic censorship removal for language models",
+      "url": "https://github.com/p-e-w/heretic",
+      "source_type": "github_repo",
+      "published_date": "2025-11-01",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Quellcode der Heretic-Methode (Optuna TPE-Optimierung über Refusal-Minimierung + KL-Divergenz)."
+    },
+    {
+      "source_id": "SRC-ARXIV-2512-13655",
+      "title": "Comparative Analysis of LLM Abliteration Methods: A Cross-Architecture Evaluation (Young, arXiv:2512.13655)",
+      "url": "https://arxiv.org/abs/2512.13655",
+      "source_type": "arxiv_paper",
+      "published_date": "2025-12-16",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Empirischer Vergleich von Heretic, DECCP, ErisForge und FailSpy auf 16 Modellen (7B-14B): zeigt Empfindlichkeit mathematischen Reasonings."
+    },
+    {
+      "source_id": "SRC-REDDIT-LOCALLAMA",
+      "title": "r/LocalLLaMA Diskussionen zu Heretic, Huihui-ai, HauhauCS & Delayed Refusal",
+      "url": "https://www.reddit.com/r/LocalLLaMA/",
+      "source_type": "reddit_thread",
+      "published_date": "2026-06-01",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "mittel",
+      "notes": "Dokumentiert HauhauCS-Lizenz-/Fork-Kontroverse, Delayed Refusals bei Pseudo-Uncensored-Modellen und Thinking-Loop-Artefakte."
+    }
+  ]
+}
