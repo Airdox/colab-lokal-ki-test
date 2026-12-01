@@ -1,11 +1,12 @@
 {
-  "checked_at_utc": "2026-12-01T08:45:35Z",
+  "checked_at_utc": "2026-12-01T15:01:40Z",
   "os": "Windows",
   "chrome_exe_exists": true,
+  "chrome_version": "158.0.8127.38",
   "devtools_active_port_exists": true,
   "devtools_port_lines": [
     "9222",
-    "/devtools/browser/cbd9b13e-b27d-4fca-a18d-f231b77ee8b9"
+    "/devtools/browser/8fbcff80-c446-4489-a361-e69d10888393"
   ],
   "node_path": "C:\\Program Files\\nodejs\\node.EXE",
   "node_version": "v22.23.2",
@@ -34,7 +35,8 @@
   },
   "mcp_config_path": "C:\\Users\\p_kro\\.gemini\\config\\mcp_config.json",
   "mcp_servers_configured": [
-    "context"
+    "context",
+    "chrome-devtools"
   ],
   "antigravity_chrome_devtools_schema_count": 33,
   "antigravity_chrome_devtools_schemas": [

@@ -168,11 +168,14 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
                 if tok.startswith("uid=")
             ]
             search_uid = None
+            search_verified = False
             for cand_uid in search_candidates:
                 try:
                     page_tool("fill", {"uid": cand_uid, "value": "Qwen3.5-4B-heretic"})
                     search_uid = cand_uid
-                    time.sleep(1.5)
+                    time.sleep(2.0)
+                    search_res_snap = page_tool("take_snapshot")["text"]
+                    search_verified = "qwen3.5-4b-heretic" in search_res_snap.lower()
                     break
                 except RuntimeError:
                     continue
@@ -188,41 +191,56 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
             results.append(
                 {
                     "test_id": "T05_safe_input_and_T07_huggingface_model_and_space",
-                    "passed": bool(search_uid and "qwen3.5-4b-heretic" in card_snap.lower() and "apache" in card_snap.lower() and "spaces" in space_snap.lower()),
-                    "details": "Searched Qwen3.5-4B-heretic, verified model card & license, and opened Hugging Face Spaces directory.",
+                    "passed": bool(search_uid and search_verified and "qwen3.5-4b-heretic" in card_snap.lower() and "apache" in card_snap.lower() and "spaces" in space_snap.lower()),
+                    "details": "Typed Qwen3.5-4B-heretic in HF searchbox, verified filtered results, opened model card (Apache-2.0), and checked Spaces.",
                 }
             )
 
             if not local_only:
-                # Test 8: Inspect existing Google Colab tab (do NOT run expensive GPU cells)
+                # Test 8: Inspect all open Google Colab tabs (do NOT run expensive GPU cells)
                 pages_now = client.call_tool("list_pages")["text"]
-                colab_page_id = None
+                colab_page_ids = []
                 for line in pages_now.splitlines():
                     if "colab.research.google.com" in line.lower():
                         tok = line.split(":", 1)[0].strip()
                         if tok.isdigit():
-                            colab_page_id = int(tok)
-                            break
-                if colab_page_id is not None:
-                    page_id = colab_page_id
-                    client.call_tool("select_page", {"pageId": colab_page_id, "bringToFront": True})
-                    time.sleep(1.0)
-                    colab_snap = page_tool("take_snapshot")["text"]
-                    res_tab_uid = find_uid_in_snapshot(colab_snap, "Ressourcen") or find_uid_in_snapshot(colab_snap, "Resources")
-                    if res_tab_uid:
-                        page_tool("click", {"uid": res_tab_uid})
+                            colab_page_ids.append(int(tok))
+                if colab_page_ids:
+                    colab_observations = []
+                    any_t4_or_ui = False
+                    for cid in colab_page_ids:
+                        page_id = cid
+                        client.call_tool("select_page", {"pageId": cid, "bringToFront": True})
                         time.sleep(1.0)
                         colab_snap = page_tool("take_snapshot")["text"]
+                        res_tab_uid = find_uid_in_snapshot(colab_snap, "Ressourcen") or find_uid_in_snapshot(colab_snap, "Resources")
+                        if res_tab_uid:
+                            page_tool("click", {"uid": res_tab_uid})
+                            time.sleep(1.0)
+                            colab_snap = page_tool("take_snapshot")["text"]
+                        low = colab_snap.lower()
+                        cu_match = re.search(r"verfügbar:\s*(\d+(?:[.,]\d+)?)\s*recheneinheiten", low)
+                        has_no_cu = "keine recheneinheiten verfügbar" in low
+                        if "t4 (python 3)" in low or "airdox_model_benchmark.ipynb" in low or cu_match or has_no_cu:
+                            any_t4_or_ui = True
+                        colab_observations.append(
+                            {
+                                "page_id": cid,
+                                "has_t4": "t4 (python 3)" in low,
+                                "has_airdox_notebook": "airdox_model_benchmark.ipynb" in low,
+                                "observed_cu": float(cu_match.group(1).replace(",", ".")) if cu_match else (0.0 if has_no_cu else None),
+                                "reports_no_cu": has_no_cu,
+                            }
+                        )
                     shot("04_google_colab_ui.png")
-                    colab_ok = any(
-                        label in colab_snap.lower()
-                        for label in ("recheneinheiten", "compute units", "t4 (python 3)", "airdox_model_benchmark.ipynb")
-                    )
                     results.append(
                         {
                             "test_id": "T08_google_colab_surface",
-                            "passed": colab_ok,
-                            "details": "Connected to signed-in Colab tab; runtime status (Tesla T4) and Compute Units verified without executing paid runs.",
+                            "passed": any_t4_or_ui,
+                            "details": {
+                                "summary": "Inspected open Colab tab(s) without running paid cells; CU status reported per tab.",
+                                "tabs": colab_observations,
+                            },
                         }
                     )
                 else:
@@ -321,7 +339,11 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
             network_summary = {"raw_preview": net_res["text"][:500]}
 
             # Reload test on Dashboard
-            page_tool("navigate_page", {"type": "reload", "timeout": 15000})
+            reload_res = page_tool("navigate_page", {"type": "reload", "timeout": 20000})
+            reload_no_timeout = (
+                "timeout" not in reload_res["text"].lower()
+                and "unable to" not in reload_res["text"].lower()
+            )
             time.sleep(1.5)
             reload_eval = evaluate("""() => ({
                 trackerActive: Boolean(document.querySelector('#tab-A.active')),
@@ -333,7 +355,7 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
                 {
                     "test_id": "T10_dashboard_ui_markdown_reload_console_network_logging",
                     "passed": (
-                        modal_ok and tab_l_ok and tab_m_ok
+                        modal_ok and tab_l_ok and tab_m_ok and reload_no_timeout
                         and eval_res["models"] > 0
                         and eval_res["docs"] > 0
                         and reload_eval["trackerActive"]
@@ -343,6 +365,8 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
                     "details": {
                         "eval": eval_res,
                         "reload_eval": reload_eval,
+                        "reload_no_timeout": reload_no_timeout,
+                        "reload_text": reload_res["text"][:200],
                         "modal_ok": modal_ok,
                         "tab_l_ok": tab_l_ok,
                         "tab_m_ok": tab_m_ok,
@@ -360,6 +384,10 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
     finally:
         server.shutdown()
         server.server_close()
+        if mcp_log_path.exists() and store.local_mirror_root:
+            local_log = Path(store.local_mirror_root) / "logs/chrome_devtools_mcp.log"
+            local_log.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(mcp_log_path, local_log)
 
     report = {
         "executed_at_utc": utc_now_iso(),

@@ -1,5 +1,5 @@
 {
-  "executed_at_utc": "2026-12-01T14:55:24Z",
+  "executed_at_utc": "2026-12-01T15:03:58Z",
   "mcp_server": "chrome-devtools-mcp@latest",
   "browser_endpoint": "http://127.0.0.1:9222",
   "scope": "full",
@@ -25,12 +25,23 @@
     {
       "test_id": "T05_safe_input_and_T07_huggingface_model_and_space",
       "passed": true,
-      "details": "Searched Qwen3.5-4B-heretic, verified model card & license, and opened Hugging Face Spaces directory."
+      "details": "Typed Qwen3.5-4B-heretic in HF searchbox, verified filtered results, opened model card (Apache-2.0), and checked Spaces."
     },
     {
       "test_id": "T08_google_colab_surface",
       "passed": true,
-      "details": "Connected to signed-in Colab tab; runtime status (Tesla T4) and Compute Units verified without executing paid runs."
+      "details": {
+        "summary": "Inspected open Colab tab(s) without running paid cells; CU status reported per tab.",
+        "tabs": [
+          {
+            "page_id": 2,
+            "has_t4": true,
+            "has_airdox_notebook": true,
+            "observed_cu": 0.0,
+            "reports_no_cu": true
+          }
+        ]
+      }
     },
     {
       "test_id": "T09_google_drive_folder_and_test_marker",
@@ -43,7 +54,7 @@
       "details": {
         "eval": {
           "models": 26,
-          "docs": 96,
+          "docs": 97,
           "gate": "FREIGEGEBEN",
           "cu": 67.23
         },
@@ -52,6 +63,8 @@
           "gate": "FREIGEGEBEN",
           "models": 26
         },
+        "reload_no_timeout": true,
+        "reload_text": "Successfully reloaded the page.\n## Pages\n1: chat gpt - Google Suche (https://www.google.com/search?q=chat+gpt&oq=&gs_lcrp=EgZjaHJvbWUqCQgCECMYJxjqAjIJCAAQIxgnGOoCMgkIARAjGCcY6gIyCQgCECMYJxjqAjIJCAMQIx",
         "modal_ok": true,
         "tab_l_ok": true,
         "tab_m_ok": true
@@ -73,7 +86,7 @@
     "raw_preview": "## Console messages\nShowing 1-2 of 2 (Page 1 of 1).\nmsgid=1 [issue] No label associated with a form field (count: 20)\nmsgid=2 [issue] A form field element should have an id or name attribute (count: 68)"
   },
   "network_summary": {
-    "raw_preview": "## Network requests\nShowing 1-3 of 3 (Page 1 of 1).\nreqid=1 GET http://127.0.0.1:49388/ [200]\nreqid=2 GET http://127.0.0.1:49388/favicon.ico [204]\nreqid=3 GET http://127.0.0.1:49388/api/document?doc_id=research%2Fmodel_research_report.md [200]"
+    "raw_preview": "## Network requests\nShowing 1-3 of 3 (Page 1 of 1).\nreqid=1 GET http://127.0.0.1:61711/ [200]\nreqid=2 GET http://127.0.0.1:61711/favicon.ico [204]\nreqid=3 GET http://127.0.0.1:61711/api/document?doc_id=research%2Fmodel_research_report.md [200]"
   },
   "mcp_log_file": "logs/chrome_devtools_mcp.log"
 }

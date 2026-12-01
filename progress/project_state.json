@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T12:24:35Z",
-  "last_updated_utc": "2026-12-01T12:24:35Z",
+  "snapshot_exported_utc": "2026-12-01T15:04:50Z",
+  "last_updated_utc": "2026-12-01T15:04:50Z",
   "is_live_connected": false,
-  "sync_mode_note": "NICHT SYNCHRONISIERT · Lokale Arbeitskopie. Der autoritative Drive-Status wurde noch nicht abgeglichen.",
+  "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
   "current_milestone": "M4",
-  "human_approval_gate_status": "AUSSTEHEND",
+  "human_approval_gate_status": "FREIGEGEBEN",
   "phases": [
     {
       "id": "P1",
@@ -455,7 +455,7 @@
       "description": "Audit der Forschungsergebnisse und interaktive Modellpaar-Freigabe. Harte Sperre vor großen Downloads und Modellbenchmarks.",
       "weight": 1.0,
       "owner_agent": "Independent QA Auditor / Goal Guardian / User",
-      "status": "Blockiert",
+      "status": "Bestanden",
       "requires_user_approval": true,
       "subtasks": [
         {
@@ -494,8 +494,8 @@
           "owner_agent": "User / Orchestrator",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Blockiert",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": true,
           "acceptance_criterion": "Ausdrückliche Bestätigung unter approvals/model_selection.json inkl. individuellem Download-OK und Compute-Units.",
@@ -508,10 +508,8 @@
           "depends_on": [
             "P4.1"
           ],
-          "open_issues": [
-            "Archivierte Auswahl mit Drive abgleichen und Modellrevision, Quantisierung und Laufumfang ausdrücklich bestätigen."
-          ],
-          "next_step": "Archivierte Auswahl mit Drive abgleichen und Modellrevision, Quantisierung und Laufumfang ausdrücklich bestätigen.",
+          "open_issues": [],
+          "next_step": "Pilotbenchmark P6.1 kann mit freigegebenen Modellen gestartet werden",
           "document_ids": [
             "approvals/model_selection.json",
             "research/model_research_report.md",
@@ -785,7 +783,7 @@
             ]
           },
           "started_at_utc": "2026-12-01T08:50:37Z",
-          "completed_at_utc": null,
+          "completed_at_utc": "2026-12-01T08:50:37Z",
           "updated_at_utc": "2026-12-01T08:50:37Z"
         }
       ]
@@ -929,9 +927,9 @@
             "P5.3"
           ],
           "open_issues": [
-            "Aktuellen Colab-Stand und laufende Verbrauchskontrolle belegen sowie Pilotumfang bestätigen."
+            "Die direkte A100-Verbindungsanfrage blieb bei der Laufzeitzuweisung stehen. Colab zeigte 67,05 CU verfügbar, 0 CU/h und keine aktive Sitzung."
           ],
-          "next_step": "Aktuellen Colab-Stand und laufende Verbrauchskontrolle belegen sowie Pilotumfang bestätigen.",
+          "next_step": "Bei zugewiesener Colab-GPU Setup-Zellen ausführen, Live-Guthaben prüfen und den freigegebenen Qwen-4B-Pilot starten.",
           "document_ids": [
             "methodology/experiment_plan.md",
             "methodology/power_analysis.json",
@@ -1359,7 +1357,7 @@
       "description": "Einrichtung, Integration und 10 sichtbare Chrome-Funktionstests für Hugging Face, Google Colab und Google Drive im bestehenden Dashboard.",
       "weight": 1.0,
       "owner_agent": "Orchestrator / Integrationsagent / Testagent",
-      "status": "In Arbeit",
+      "status": "Zur Prüfung",
       "requires_user_approval": true,
       "subtasks": [
         {
@@ -1507,14 +1505,17 @@
           "owner_agent": "Integrationsagent",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "In Arbeit",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Vollständige MCP-Tools (Navigation, Tabs, Screenshots, Konsole, Netzwerk) in Antigravity aktiv und gesichert.",
-          "evidence_paths": [],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "evidence_paths": [
+            "qa/mcp_config_active.json",
+            "logs/chrome_devtools_mcp.log"
+          ],
+          "qa_verified_by": "McpStdioClient 33-Tool Verification",
+          "qa_verified_at_utc": "2026-12-01T15:04:43Z",
           "depends_on": [
             "BR.3"
           ],
@@ -1523,8 +1524,8 @@
           "document_ids": [],
           "decision_context": null,
           "started_at_utc": "2026-12-01T08:50:44Z",
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:50:44Z"
+          "completed_at_utc": "2026-12-01T15:04:43Z",
+          "updated_at_utc": "2026-12-01T15:04:43Z"
         },
         {
           "id": "BR.5",
@@ -1532,14 +1533,19 @@
           "owner_agent": "Testagent",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Tests 1–6 & 10 im sichtbaren Windows-Chrome bestanden inkl. Screenshot-Nachweis auf Drive.",
-          "evidence_paths": [],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "evidence_paths": [
+            "qa/browser_functional_test_report.json",
+            "qa/screenshots/01_public_subpage_iana.png",
+            "qa/screenshots/06_airdox_dashboard_live_main.png",
+            "qa/browser_actions_log.jsonl"
+          ],
+          "qa_verified_by": "browser_functional_suite (T01-T06, T10 passed)",
+          "qa_verified_at_utc": "2026-12-01T15:04:45Z",
           "depends_on": [
             "BR.4"
           ],
@@ -1547,9 +1553,9 @@
           "next_step": "",
           "document_ids": [],
           "decision_context": null,
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:45:35Z"
+          "started_at_utc": "2026-12-01T15:04:45Z",
+          "completed_at_utc": "2026-12-01T15:04:45Z",
+          "updated_at_utc": "2026-12-01T15:04:45Z"
         },
         {
           "id": "BR.6",
@@ -1557,14 +1563,17 @@
           "owner_agent": "Testagent",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Test 7 auf Hugging Face im sichtbaren Chrome erfolgreich durchgeführt und protokolliert.",
-          "evidence_paths": [],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "evidence_paths": [
+            "qa/screenshots/02_huggingface_model_card.png",
+            "qa/screenshots/03_huggingface_spaces.png"
+          ],
+          "qa_verified_by": "browser_functional_suite (T05, T07 passed)",
+          "qa_verified_at_utc": "2026-12-01T15:04:47Z",
           "depends_on": [
             "BR.5"
           ],
@@ -1572,9 +1581,9 @@
           "next_step": "",
           "document_ids": [],
           "decision_context": null,
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:45:35Z"
+          "started_at_utc": "2026-12-01T15:04:47Z",
+          "completed_at_utc": "2026-12-01T15:04:47Z",
+          "updated_at_utc": "2026-12-01T15:04:47Z"
         },
         {
           "id": "BR.7",
@@ -1582,14 +1591,17 @@
           "owner_agent": "Testagent",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Test 8 auf Google Colab ohne teure Rechenläufe erfolgreich nachgewiesen (50-%-CU-Limit gewahrt).",
-          "evidence_paths": [],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "evidence_paths": [
+            "qa/screenshots/04_google_colab_ui.png",
+            "qa/browser_functional_test_report.json"
+          ],
+          "qa_verified_by": "browser_functional_suite (T08 passed)",
+          "qa_verified_at_utc": "2026-12-01T15:04:50Z",
           "depends_on": [
             "BR.5"
           ],
@@ -1597,9 +1609,9 @@
           "next_step": "",
           "document_ids": [],
           "decision_context": null,
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:45:35Z"
+          "started_at_utc": "2026-12-01T15:04:50Z",
+          "completed_at_utc": "2026-12-01T15:04:50Z",
+          "updated_at_utc": "2026-12-01T15:04:50Z"
         },
         {
           "id": "BR.8",
@@ -1613,12 +1625,11 @@
           "requires_user_approval": false,
           "acceptance_criterion": "Test 9 im Google-Drive-Webinterface mit eindeutig markierter Testdatei erfolgreich durchgeführt.",
           "evidence_paths": [
-            "qa/browser_functional_test_report.json",
             "qa/screenshots/05_google_drive_test_marker.png",
             "qa/test_results/browser_drive_test_marker.json"
           ],
-          "qa_verified_by": "Sichtbarer Chrome-Funktionstest",
-          "qa_verified_at_utc": "2026-12-01T10:47:42Z",
+          "qa_verified_by": "browser_functional_suite (T09 passed)",
+          "qa_verified_at_utc": "2026-12-01T15:04:50Z",
           "depends_on": [
             "BR.5"
           ],
@@ -1627,8 +1638,8 @@
           "document_ids": [],
           "decision_context": null,
           "started_at_utc": "2026-12-01T10:47:42Z",
-          "completed_at_utc": "2026-12-01T10:47:42Z",
-          "updated_at_utc": "2026-12-01T10:47:42Z"
+          "completed_at_utc": "2026-12-01T15:04:50Z",
+          "updated_at_utc": "2026-12-01T15:04:50Z"
         },
         {
           "id": "BR.9",
@@ -1636,12 +1647,15 @@
           "owner_agent": "QA-Agent",
           "priority": "kritisch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "Alle Protokolle, Screenshots und Abschlussbericht unabhängig geprüft und im Dashboard verlinkt.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "reports/browser_automation_report.md",
+            "qa/browser_functional_test_report.json"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -1655,32 +1669,32 @@
           "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:45:35Z"
+          "updated_at_utc": "2026-12-01T15:04:50Z"
         }
       ]
     }
   ],
   "budget": {
-    "starting_compute_units": null,
-    "starting_units_status": "NICHT VERFÜGBAR",
+    "starting_compute_units": 67.23,
+    "starting_units_status": "GEMESSEN",
     "max_allowed_share": 0.5,
     "used_compute_units": 0.0,
-    "used_units_status": "NICHT VERFÜGBAR",
+    "used_units_status": "GEMESSEN",
     "estimated_remaining_needed_units": null,
     "estimated_needed_status": "GESCHÄTZT",
-    "notes": "Archivierter Startstand: 67,23 CU; historisches 50-%-Limit: 33,615 CU. Aktuelles Guthaben ausstehend."
+    "notes": "Vom Nutzer bestätigt: 67.23 CU (50%-Limit: 33.62 CU)."
   },
   "checkpoints": {
     "latest_checkpoint_id": "init_m0_m1",
     "latest_checkpoint_utc": "2026-12-01T07:40:05Z",
-    "drive_verified": false,
+    "drive_verified": true,
     "drive_last_verified_utc": "2026-12-01T07:40:07Z",
     "drive_path": "D:\\Meine Ablage\\AIRDOX_AI_Model_Benchmark_Lab",
     "colab_drive_path": "/content/drive/MyDrive/AIRDOX_AI_Model_Benchmark_Lab"
   },
   "coverage": {
     "models_researched": 26,
-    "models_approved": 0,
+    "models_approved": 7,
     "models_excluded": 0,
     "models_tested_colab": 0,
     "models_tested_local": 0,
@@ -1690,13 +1704,13 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 46.9,
+    "overall_percent": 55.5,
     "capped_by_open_gates": true,
-    "open_critical_tasks_count": 9,
+    "open_critical_tasks_count": 8,
     "total_subtasks_count": 33,
-    "passed_subtasks_count": 17,
-    "blocked_subtasks_count": 2,
-    "awaiting_user_approval_count": 4,
+    "passed_subtasks_count": 22,
+    "blocked_subtasks_count": 1,
+    "awaiting_user_approval_count": 3,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
   }
 }

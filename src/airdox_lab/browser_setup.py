@@ -35,6 +35,21 @@ def collect_phase1_system_check() -> Dict[str, Any]:
     node_path = shutil.which("node")
     npx_path = shutil.which("npx")
     node_ver = None
+    chrome_ver = None
+    if chrome_exe.exists():
+        try:
+            chrome_ver = subprocess.check_output(
+                [
+                    "powershell",
+                    "-NoProfile",
+                    "-Command",
+                    f"(Get-Item '{chrome_exe}').VersionInfo.ProductVersion",
+                ],
+                text=True,
+                timeout=5,
+            ).strip()
+        except Exception:
+            chrome_ver = None
     if node_path:
         try:
             node_ver = subprocess.check_output([node_path, "--version"], text=True, timeout=5).strip()
@@ -54,6 +69,7 @@ def collect_phase1_system_check() -> Dict[str, Any]:
         "checked_at_utc": utc_now_iso(),
         "os": "Windows",
         "chrome_exe_exists": chrome_exe.exists(),
+        "chrome_version": chrome_ver,
         "devtools_active_port_exists": dev_port_file.exists(),
         "devtools_port_lines": dev_port_file.read_text(encoding="utf-8").splitlines() if dev_port_file.exists() else [],
         "node_path": node_path,

@@ -1,560 +1,2091 @@
-2026-12-01T10:11:40.505Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
-2026-12-01T10:11:40.681Z mcp:log Chrome DevTools MCP Server connected
-2026-12-01T10:11:40.798Z mcp:log list_pages request: {}
-2026-12-01T10:11:40.799Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/e5fd8edb-c675-4aa9-a06d-9a519a014590"}
-2026-12-01T10:11:45.115Z mcp:log Connected Puppeteer
-2026-12-01T10:11:45.437Z mcp:log list_pages browser: resolved
-2026-12-01T10:11:45.439Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:45.488Z mcp:log No DevTools page detected
-2026-12-01T10:11:45.507Z mcp:log list_pages request: {}
-2026-12-01T10:11:45.508Z mcp:log list_pages browser: resolved
-2026-12-01T10:11:45.508Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:45.510Z mcp:log No DevTools page detected
-2026-12-01T10:11:45.516Z mcp:log new_page request: {
+2026-12-01T08:51:34.431Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T08:51:34.974Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T08:51:34.989Z mcp:log Sending 1 event(s) to Clearcut
+2026-12-01T08:51:35.087Z mcp:log Sending 1 event(s) to Clearcut
+2026-12-01T08:53:06.656Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T08:53:06.875Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T08:53:06.881Z mcp:log Sending 1 event(s) to Clearcut
+2026-12-01T08:53:07.139Z mcp:log list_pages request: {}
+2026-12-01T08:53:07.141Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserURL":"http://127.0.0.1:9222/"}
+2026-12-01T08:53:07.161Z mcp:log list_pages error: Error: Could not connect to Chrome. Check if Chrome is running.
+    at #connect (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:448:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async #initBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:251:20)
+    ... 2 lines matching cause stack trace ...
+    at async McpContext.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/McpContext.js:294:25) {
+  [cause]: Error: Failed to fetch browser webSocket URL from http://127.0.0.1:9222/json/version: HTTP Not Found
+      at Sge (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:99:716)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async yge (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:98:153528)
+      at async y4 (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:98:153004)
+      at async #connect (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:436:31)
+      at async #initBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:251:20)
+      at async #ensureBrowserLocked (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:204:17)
+      at async BrowserManager.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:173:20)
+      at async McpContext.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/McpContext.js:294:25)
+} Error: Could not connect to Chrome. Check if Chrome is running.
+    at #connect (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:448:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async #initBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:251:20)
+    at async #ensureBrowserLocked (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:204:17)
+    at async BrowserManager.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:173:20)
+    at async McpContext.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/McpContext.js:294:25)
+2026-12-01T08:53:07.195Z mcp:log Shutting down (stdin end)
+2026-12-01T08:53:07.442Z mcp:log Watchdog started {
+  "pid": 15000,
+  "parentPid": 12832,
+  "version": "1.14.0",
+  "osType": 1
+}
+2026-12-01T08:53:07.449Z mcp:log Enqueing telemetry event {
+  "tool_invocation": {
+    "tool_name": "list_pages",
+    "success": false,
+    "latency_ms": 50,
+    "context": {
+      "is_devtools_open": false
+    }
+  },
+  "mcp_client": 3,
+  "raw_mcp_client_info": {
+    "raw_client_name": "airdox-browser-suite"
+  },
+  "session_id": "2c1aa22d-2f49-4e2e-8031-13fea7ee48c0",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T08:53:07.449Z mcp:log Scheduling flush in 900000
+2026-12-01T08:53:07.455Z mcp:log Parent death detected (stdin end). Sending shutdown event...
+2026-12-01T08:53:07.455Z mcp:log Enqueing telemetry event {
+  "server_shutdown": {},
+  "session_id": "2c1aa22d-2f49-4e2e-8031-13fea7ee48c0",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T08:53:07.456Z mcp:log Sending 2 event(s) to Clearcut
+2026-12-01T09:54:21.151Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T09:54:21.391Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T09:54:21.397Z mcp:log Sending 1 event(s) to Clearcut
+2026-12-01T09:54:21.584Z mcp:log list_pages request: {}
+2026-12-01T09:54:21.587Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserURL":"http://127.0.0.1:9222/"}
+2026-12-01T09:54:21.611Z mcp:log list_pages error: Error: Could not connect to Chrome. Check if Chrome is running.
+    at #connect (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:448:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async #initBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:251:20)
+    ... 2 lines matching cause stack trace ...
+    at async McpContext.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/McpContext.js:294:25) {
+  [cause]: Error: Failed to fetch browser webSocket URL from http://127.0.0.1:9222/json/version: HTTP Not Found
+      at Sge (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:99:716)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async yge (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:98:153528)
+      at async y4 (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:98:153004)
+      at async #connect (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:436:31)
+      at async #initBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:251:20)
+      at async #ensureBrowserLocked (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:204:17)
+      at async BrowserManager.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:173:20)
+      at async McpContext.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/McpContext.js:294:25)
+} Error: Could not connect to Chrome. Check if Chrome is running.
+    at #connect (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:448:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async #initBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:251:20)
+    at async #ensureBrowserLocked (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:204:17)
+    at async BrowserManager.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/BrowserManager.js:173:20)
+    at async McpContext.ensureBrowser (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/McpContext.js:294:25)
+2026-12-01T09:54:21.666Z mcp:log Shutting down (stdin end)
+2026-12-01T09:54:21.896Z mcp:log Watchdog started {
+  "pid": 25200,
+  "parentPid": 22516,
+  "version": "1.14.0",
+  "osType": 1
+}
+2026-12-01T09:54:21.905Z mcp:log Enqueing telemetry event {
+  "tool_invocation": {
+    "tool_name": "list_pages",
+    "success": false,
+    "latency_ms": 50,
+    "context": {
+      "is_devtools_open": false
+    }
+  },
+  "mcp_client": 3,
+  "raw_mcp_client_info": {
+    "raw_client_name": "airdox-browser-suite"
+  },
+  "session_id": "50beba3c-06a8-4bd1-ad4b-6affd3abee21",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T09:54:21.906Z mcp:log Scheduling flush in 900000
+2026-12-01T09:54:21.909Z mcp:log Parent death detected (stdin end). Sending shutdown event...
+2026-12-01T09:54:21.909Z mcp:log Enqueing telemetry event {
+  "server_shutdown": {},
+  "session_id": "50beba3c-06a8-4bd1-ad4b-6affd3abee21",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T09:54:21.910Z mcp:log Sending 2 event(s) to Clearcut
+2026-12-01T09:54:22.548Z mcp:log Final flush completed
+2026-12-01T09:54:22.549Z mcp:log Shutdown event sent. Exiting.
+2026-12-01T10:01:10.507Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T10:01:10.780Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T10:01:10.790Z mcp:log Sending 1 event(s) to Clearcut
+2026-12-01T10:01:11.122Z mcp:log list_pages request: {}
+2026-12-01T10:01:11.126Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/cbd9b13e-b27d-4fca-a18d-f231b77ee8b9"}
+2026-12-01T10:01:14.277Z mcp:log Connected Puppeteer
+2026-12-01T10:01:14.547Z mcp:log list_pages browser: resolved
+2026-12-01T10:01:14.549Z mcp:log Getting DevTools UI data
+2026-12-01T10:01:14.589Z mcp:log No DevTools page detected
+2026-12-01T10:01:14.792Z mcp:log new_page request: {
   "url": "https://example.org",
   "timeout": 20000
 }
-2026-12-01T10:11:45.517Z mcp:log new_page browser: resolved
-2026-12-01T10:11:47.561Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:47.563Z mcp:log No DevTools page detected
-2026-12-01T10:11:47.569Z mcp:log list_pages request: {}
-2026-12-01T10:11:47.569Z mcp:log list_pages browser: resolved
-2026-12-01T10:11:47.569Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:47.570Z mcp:log No DevTools page detected
-2026-12-01T10:11:47.578Z mcp:log take_snapshot request: {
-  "pageId": 3
+2026-12-01T10:01:14.793Z mcp:log new_page browser: resolved
+2026-12-01T10:01:15.409Z mcp:log Watchdog started {
+  "pid": 19420,
+  "parentPid": 9868,
+  "version": "1.14.0",
+  "osType": 1
 }
-2026-12-01T10:11:47.578Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:11:47.579Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:47.580Z mcp:log No DevTools page detected
-2026-12-01T10:11:47.604Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:47.605Z mcp:log No DevTools page detected
-2026-12-01T10:11:47.612Z mcp:log click request: {
-  "pageId": 3,
+2026-12-01T10:01:15.420Z mcp:log Enqueing telemetry event {
+  "tool_invocation": {
+    "tool_name": "list_pages",
+    "success": true,
+    "latency_ms": 5000,
+    "context": {
+      "is_devtools_open": false,
+      "is_localhost": false
+    }
+  },
+  "mcp_client": 3,
+  "raw_mcp_client_info": {
+    "raw_client_name": "airdox-browser-suite"
+  },
+  "session_id": "f8a24e37-a850-40bc-a996-7fd93295aa6e",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T10:01:15.420Z mcp:log Scheduling flush in 900000
+2026-12-01T10:01:15.420Z mcp:log Enqueing telemetry event {
+  "tool_active": {
+    "days_since_last_tool_call": -1
+  },
+  "mcp_client": 3,
+  "raw_mcp_client_info": {
+    "raw_client_name": "airdox-browser-suite"
+  },
+  "session_id": "f8a24e37-a850-40bc-a996-7fd93295aa6e",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T10:01:18.171Z mcp:log Getting DevTools UI data
+2026-12-01T10:01:18.172Z mcp:log No DevTools page detected
+2026-12-01T10:01:18.182Z mcp:log Enqueing telemetry event {
+  "tool_invocation": {
+    "tool_name": "new_page",
+    "success": true,
+    "latency_ms": 5000,
+    "context": {
+      "is_devtools_open": false,
+      "is_localhost": false
+    },
+    "tool_params": {
+      "new_page_params": {
+        "url_length": 20,
+        "timeout": 20000
+      }
+    }
+  },
+  "mcp_client": 3,
+  "raw_mcp_client_info": {
+    "raw_client_name": "airdox-browser-suite"
+  },
+  "session_id": "f8a24e37-a850-40bc-a996-7fd93295aa6e",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T10:01:18.182Z mcp:log Shutting down (stdin end)
+2026-12-01T10:01:18.311Z mcp:log Parent death detected (stdin end). Sending shutdown event...
+2026-12-01T10:01:18.311Z mcp:log Enqueing telemetry event {
+  "server_shutdown": {},
+  "session_id": "f8a24e37-a850-40bc-a996-7fd93295aa6e",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T10:01:18.312Z mcp:log Sending 4 event(s) to Clearcut
+2026-12-01T10:01:19.014Z mcp:log Final flush completed
+2026-12-01T10:01:19.014Z mcp:log Shutdown event sent. Exiting.
+2026-12-01T10:03:12.601Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T10:03:12.865Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T10:03:12.872Z mcp:log Sending 1 event(s) to Clearcut
+2026-12-01T10:03:13.063Z mcp:log list_pages request: {}
+2026-12-01T10:03:13.066Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/cbd9b13e-b27d-4fca-a18d-f231b77ee8b9"}
+2026-12-01T10:03:58.003Z mcp:log Shutting down (stdin end)
+2026-12-01T10:03:58.009Z mcp:log list_pages cancelled: $e [SdkError]: Connection closed
+    at $z._onclose (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:59:136048)
+    at _transport.onclose (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:59:135284)
+    at Oz.close (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:75:38876)
+    at Socket._onstdinclose (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:75:37842)
+    at Socket.emit (node:events:531:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  code: 'CONNECTION_CLOSED',
+  data: undefined
+}
+2026-12-01T10:03:58.457Z mcp:log Watchdog started {
+  "pid": 6512,
+  "parentPid": 25888,
+  "version": "1.14.0",
+  "osType": 1
+}
+2026-12-01T10:03:58.478Z mcp:log Enqueing telemetry event {
+  "tool_invocation": {
+    "tool_name": "list_pages",
+    "success": false,
+    "latency_ms": 10000,
+    "context": {
+      "is_devtools_open": false
+    }
+  },
+  "mcp_client": 3,
+  "raw_mcp_client_info": {
+    "raw_client_name": "airdox-browser-suite"
+  },
+  "session_id": "d29abe6a-9346-4825-b3e2-5b75301d1472",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T10:03:58.478Z mcp:log Scheduling flush in 900000
+2026-12-01T10:04:03.005Z mcp:log Shutdown timeout exceeded, forcing exit
+2026-12-01T10:04:03.038Z mcp:log Parent death detected (stdin end). Sending shutdown event...
+2026-12-01T10:04:03.042Z mcp:log Enqueing telemetry event {
+  "server_shutdown": {},
+  "session_id": "d29abe6a-9346-4825-b3e2-5b75301d1472",
+  "app_version": "1.14.0",
+  "os_type": 1
+}
+2026-12-01T10:04:03.042Z mcp:log Sending 2 event(s) to Clearcut
+2026-12-01T10:04:03.584Z mcp:log Final flush completed
+2026-12-01T10:04:03.584Z mcp:log Shutdown event sent. Exiting.
+2026-12-01T10:05:33.175Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T10:05:33.499Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T10:05:33.631Z mcp:log list_pages request: {}
+2026-12-01T10:05:33.633Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/cbd9b13e-b27d-4fca-a18d-f231b77ee8b9"}
+2026-12-01T10:06:18.573Z mcp:log Shutting down (stdin end)
+2026-12-01T10:06:18.584Z mcp:log list_pages cancelled: $e [SdkError]: Connection closed
+    at $z._onclose (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:59:136048)
+    at _transport.onclose (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:59:135284)
+    at Oz.close (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:75:38876)
+    at Socket._onstdinclose (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/index.js:75:37842)
+    at Socket.emit (node:events:531:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  code: 'CONNECTION_CLOSED',
+  data: undefined
+}
+2026-12-01T10:06:23.598Z mcp:log Shutdown timeout exceeded, forcing exit
+2026-12-01T10:08:38.543Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T10:08:38.810Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T10:08:39.010Z mcp:log list_pages request: {}
+2026-12-01T10:08:39.012Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/e5fd8edb-c675-4aa9-a06d-9a519a014590"}
+2026-12-01T10:08:44.940Z mcp:log Connected Puppeteer
+2026-12-01T10:08:45.104Z mcp:log list_pages browser: resolved
+2026-12-01T10:08:45.106Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:45.136Z mcp:log No DevTools page detected
+2026-12-01T10:08:45.235Z mcp:log list_pages request: {}
+2026-12-01T10:08:45.237Z mcp:log list_pages browser: resolved
+2026-12-01T10:08:45.238Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:45.409Z mcp:log No DevTools page detected
+2026-12-01T10:08:45.635Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T10:08:45.635Z mcp:log new_page browser: resolved
+2026-12-01T10:08:47.617Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:47.619Z mcp:log No DevTools page detected
+2026-12-01T10:08:47.627Z mcp:log list_pages request: {}
+2026-12-01T10:08:47.628Z mcp:log list_pages browser: resolved
+2026-12-01T10:08:47.628Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:47.630Z mcp:log No DevTools page detected
+2026-12-01T10:08:47.639Z mcp:log take_snapshot request: {
+  "pageId": 7
+}
+2026-12-01T10:08:47.640Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:08:47.641Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:47.642Z mcp:log No DevTools page detected
+2026-12-01T10:08:47.667Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:47.668Z mcp:log No DevTools page detected
+2026-12-01T10:08:47.677Z mcp:log click request: {
+  "pageId": 7,
   "uid": "1_7"
 }
-2026-12-01T10:11:47.613Z mcp:log click browser: resolved
-2026-12-01T10:11:49.735Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:49.736Z mcp:log No DevTools page detected
-2026-12-01T10:11:51.740Z mcp:log take_snapshot request: {
-  "pageId": 3
+2026-12-01T10:08:47.677Z mcp:log click browser: resolved
+2026-12-01T10:08:50.265Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:50.267Z mcp:log No DevTools page detected
+2026-12-01T10:08:52.271Z mcp:log take_snapshot request: {
+  "pageId": 7
 }
-2026-12-01T10:11:51.741Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:11:51.741Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:51.743Z mcp:log No DevTools page detected
-2026-12-01T10:11:51.765Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:51.766Z mcp:log No DevTools page detected
-2026-12-01T10:11:51.771Z mcp:log take_screenshot request: {
-  "pageId": 3,
+2026-12-01T10:08:52.271Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:08:52.272Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:52.273Z mcp:log No DevTools page detected
+2026-12-01T10:08:52.292Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:52.293Z mcp:log No DevTools page detected
+2026-12-01T10:08:52.298Z mcp:log take_screenshot request: {
+  "pageId": 7,
+  "format": "png",
+  "filePath": "D:\\Meine Ablage\\AIRDOX_AI_Model_Benchmark_Lab\\qa\\screenshots\\01_public_subpage_iana.png"
+}
+2026-12-01T10:08:52.298Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:08:52.303Z mcp:log Getting DevTools UI data
+2026-12-01T10:08:52.304Z mcp:log No DevTools page detected
+2026-12-01T10:08:52.307Z mcp:log Shutting down (stdin end)
+2026-12-01T10:10:07.825Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T10:10:08.061Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T10:10:08.515Z mcp:log list_pages request: {}
+2026-12-01T10:10:08.520Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/e5fd8edb-c675-4aa9-a06d-9a519a014590"}
+2026-12-01T10:10:10.175Z mcp:log Connected Puppeteer
+2026-12-01T10:10:10.305Z mcp:log list_pages browser: resolved
+2026-12-01T10:10:10.307Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:10.327Z mcp:log No DevTools page detected
+2026-12-01T10:10:10.463Z mcp:log list_pages request: {}
+2026-12-01T10:10:10.465Z mcp:log list_pages browser: resolved
+2026-12-01T10:10:10.465Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:10.621Z mcp:log No DevTools page detected
+2026-12-01T10:10:10.626Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T10:10:10.626Z mcp:log new_page browser: resolved
+2026-12-01T10:10:12.452Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:12.453Z mcp:log No DevTools page detected
+2026-12-01T10:10:12.477Z mcp:log list_pages request: {}
+2026-12-01T10:10:12.477Z mcp:log list_pages browser: resolved
+2026-12-01T10:10:12.477Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:12.478Z mcp:log No DevTools page detected
+2026-12-01T10:10:12.495Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T10:10:12.496Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:10:12.500Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:12.512Z mcp:log No DevTools page detected
+2026-12-01T10:10:12.569Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:12.570Z mcp:log No DevTools page detected
+2026-12-01T10:10:12.584Z mcp:log click request: {
+  "pageId": 6,
+  "uid": "1_7"
+}
+2026-12-01T10:10:12.584Z mcp:log click browser: resolved
+2026-12-01T10:10:14.701Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:14.703Z mcp:log No DevTools page detected
+2026-12-01T10:10:16.705Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T10:10:16.706Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:10:16.706Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:16.707Z mcp:log No DevTools page detected
+2026-12-01T10:10:16.734Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:16.735Z mcp:log No DevTools page detected
+2026-12-01T10:10:17.027Z mcp:log take_screenshot request: {
+  "pageId": 6,
+  "format": "png",
+  "filePath": "E:\\colab lokal ki test\\qa\\screenshots\\tmph18k_gmg\\01_public_subpage_iana.png"
+}
+2026-12-01T10:10:17.027Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:10:17.031Z mcp:log Getting DevTools UI data
+2026-12-01T10:10:17.032Z mcp:log No DevTools page detected
+2026-12-01T10:10:17.036Z mcp:log Shutting down (stdin end)
+2026-12-01T10:15:52.795Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T10:15:53.028Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T10:15:53.180Z mcp:log list_pages request: {}
+2026-12-01T10:15:53.185Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/e5fd8edb-c675-4aa9-a06d-9a519a014590"}
+2026-12-01T10:15:54.804Z mcp:log Connected Puppeteer
+2026-12-01T10:15:55.034Z mcp:log list_pages browser: resolved
+2026-12-01T10:15:55.035Z mcp:log Getting DevTools UI data
+2026-12-01T10:15:55.076Z mcp:log No DevTools page detected
+2026-12-01T10:15:55.092Z mcp:log list_pages request: {}
+2026-12-01T10:15:55.093Z mcp:log list_pages browser: resolved
+2026-12-01T10:15:55.093Z mcp:log Getting DevTools UI data
+2026-12-01T10:15:55.094Z mcp:log No DevTools page detected
+2026-12-01T10:15:55.101Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T10:15:55.102Z mcp:log new_page browser: resolved
+2026-12-01T10:15:57.203Z mcp:log Getting DevTools UI data
+2026-12-01T10:15:57.204Z mcp:log No DevTools page detected
+2026-12-01T10:15:57.210Z mcp:log list_pages request: {}
+2026-12-01T10:15:57.210Z mcp:log list_pages browser: resolved
+2026-12-01T10:15:57.211Z mcp:log Getting DevTools UI data
+2026-12-01T10:15:57.212Z mcp:log No DevTools page detected
+2026-12-01T10:15:57.220Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T10:15:57.220Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:15:57.221Z mcp:log Getting DevTools UI data
+2026-12-01T10:15:57.222Z mcp:log No DevTools page detected
+2026-12-01T10:15:57.244Z mcp:log Getting DevTools UI data
+2026-12-01T10:15:57.245Z mcp:log No DevTools page detected
+2026-12-01T10:15:57.252Z mcp:log click request: {
+  "pageId": 6,
+  "uid": "1_7"
+}
+2026-12-01T10:15:57.253Z mcp:log click browser: resolved
+2026-12-01T10:15:59.001Z mcp:log Getting DevTools UI data
+2026-12-01T10:15:59.003Z mcp:log No DevTools page detected
+2026-12-01T10:16:01.005Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T10:16:01.005Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:16:01.006Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:01.007Z mcp:log No DevTools page detected
+2026-12-01T10:16:01.034Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:01.035Z mcp:log No DevTools page detected
+2026-12-01T10:16:01.041Z mcp:log take_screenshot request: {
+  "pageId": 6,
   "format": "png"
 }
-2026-12-01T10:11:51.771Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:11:51.889Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:51.890Z mcp:log No DevTools page detected
-2026-12-01T10:11:51.912Z mcp:log navigate_page request: {
-  "pageId": 3,
+2026-12-01T10:16:01.041Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:16:01.110Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:01.111Z mcp:log No DevTools page detected
+2026-12-01T10:16:01.451Z mcp:log navigate_page request: {
+  "pageId": 6,
   "type": "url",
   "url": "https://huggingface.co/models",
   "timeout": 30000
 }
-2026-12-01T10:11:51.913Z mcp:log navigate_page browser: resolved
-2026-12-01T10:11:56.631Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:56.638Z mcp:log No DevTools page detected
-2026-12-01T10:11:58.657Z mcp:log take_snapshot request: {
-  "pageId": 3
+2026-12-01T10:16:01.453Z mcp:log navigate_page browser: resolved
+2026-12-01T10:16:05.871Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:05.873Z mcp:log No DevTools page detected
+2026-12-01T10:16:07.889Z mcp:log take_snapshot request: {
+  "pageId": 6
 }
-2026-12-01T10:11:58.658Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:11:58.658Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:58.664Z mcp:log No DevTools page detected
-2026-12-01T10:11:59.065Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:59.081Z mcp:log No DevTools page detected
-2026-12-01T10:11:59.215Z mcp:log fill request: {
-  "pageId": 3,
+2026-12-01T10:16:07.890Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:16:07.890Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:07.892Z mcp:log No DevTools page detected
+2026-12-01T10:16:08.219Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:08.220Z mcp:log No DevTools page detected
+2026-12-01T10:16:08.244Z mcp:log fill request: {
+  "pageId": 6,
   "uid": "3_108",
   "value": "Qwen3.5-4B-heretic"
 }
-2026-12-01T10:11:59.215Z mcp:log fill browser: resolved
-2026-12-01T10:11:59.815Z mcp:log Getting DevTools UI data
-2026-12-01T10:11:59.817Z mcp:log No DevTools page detected
-2026-12-01T10:12:01.326Z mcp:log navigate_page request: {
-  "pageId": 3,
+2026-12-01T10:16:08.244Z mcp:log fill browser: resolved
+2026-12-01T10:16:08.922Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:08.923Z mcp:log No DevTools page detected
+2026-12-01T10:16:10.429Z mcp:log navigate_page request: {
+  "pageId": 6,
   "type": "url",
   "url": "https://huggingface.co/p-e-w/Qwen3.5-4B-heretic",
   "timeout": 30000
 }
-2026-12-01T10:12:01.326Z mcp:log navigate_page browser: resolved
-2026-12-01T10:12:05.997Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:05.998Z mcp:log No DevTools page detected
-2026-12-01T10:12:08.003Z mcp:log take_snapshot request: {
-  "pageId": 3
+2026-12-01T10:16:10.429Z mcp:log navigate_page browser: resolved
+2026-12-01T10:16:15.043Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:15.044Z mcp:log No DevTools page detected
+2026-12-01T10:16:17.054Z mcp:log take_snapshot request: {
+  "pageId": 6
 }
-2026-12-01T10:12:08.004Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:12:08.004Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:08.005Z mcp:log No DevTools page detected
-2026-12-01T10:12:08.718Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:08.721Z mcp:log No DevTools page detected
-2026-12-01T10:12:08.820Z mcp:log take_screenshot request: {
-  "pageId": 3,
+2026-12-01T10:16:17.054Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:16:17.055Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:17.056Z mcp:log No DevTools page detected
+2026-12-01T10:16:17.730Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:17.745Z mcp:log No DevTools page detected
+2026-12-01T10:16:17.792Z mcp:log take_screenshot request: {
+  "pageId": 6,
   "format": "png"
 }
-2026-12-01T10:12:08.820Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:12:08.943Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:08.944Z mcp:log No DevTools page detected
-2026-12-01T10:12:08.979Z mcp:log navigate_page request: {
-  "pageId": 3,
+2026-12-01T10:16:17.792Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:16:18.195Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:18.198Z mcp:log No DevTools page detected
+2026-12-01T10:16:18.266Z mcp:log navigate_page request: {
+  "pageId": 6,
   "type": "url",
   "url": "https://huggingface.co/spaces",
   "timeout": 30000
 }
-2026-12-01T10:12:08.979Z mcp:log navigate_page browser: resolved
-2026-12-01T10:12:12.976Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:12.978Z mcp:log No DevTools page detected
-2026-12-01T10:12:15.004Z mcp:log take_snapshot request: {
-  "pageId": 3
+2026-12-01T10:16:18.266Z mcp:log navigate_page browser: resolved
+2026-12-01T10:16:22.671Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:22.672Z mcp:log No DevTools page detected
+2026-12-01T10:16:24.736Z mcp:log take_snapshot request: {
+  "pageId": 6
 }
-2026-12-01T10:12:15.004Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:12:15.016Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:15.018Z mcp:log No DevTools page detected
-2026-12-01T10:12:15.797Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:15.812Z mcp:log No DevTools page detected
-2026-12-01T10:12:15.830Z mcp:log take_screenshot request: {
-  "pageId": 3,
+2026-12-01T10:16:24.737Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:16:24.737Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:24.738Z mcp:log No DevTools page detected
+2026-12-01T10:16:25.117Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:25.119Z mcp:log No DevTools page detected
+2026-12-01T10:16:25.153Z mcp:log take_screenshot request: {
+  "pageId": 6,
   "format": "png"
 }
-2026-12-01T10:12:15.830Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:12:17.314Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:17.315Z mcp:log No DevTools page detected
-2026-12-01T10:12:17.348Z mcp:log list_pages request: {}
-2026-12-01T10:12:17.348Z mcp:log list_pages browser: resolved
-2026-12-01T10:12:17.348Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:17.354Z mcp:log No DevTools page detected
-2026-12-01T10:12:17.362Z mcp:log new_page request: {
-  "url": "http://127.0.0.1:49437/",
-  "timeout": 20000
+2026-12-01T10:16:25.154Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:16:25.300Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:25.309Z mcp:log No DevTools page detected
+2026-12-01T10:16:25.488Z mcp:log list_pages request: {}
+2026-12-01T10:16:25.488Z mcp:log list_pages browser: resolved
+2026-12-01T10:16:25.489Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:25.491Z mcp:log No DevTools page detected
+2026-12-01T10:16:25.500Z mcp:log select_page request: {
+  "pageId": 1,
+  "bringToFront": true
 }
-2026-12-01T10:12:17.363Z mcp:log new_page browser: resolved
-2026-12-01T10:12:20.763Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:20.764Z mcp:log No DevTools page detected
-2026-12-01T10:12:20.769Z mcp:log list_pages request: {}
-2026-12-01T10:12:20.769Z mcp:log list_pages browser: resolved
-2026-12-01T10:12:20.769Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:20.770Z mcp:log No DevTools page detected
-2026-12-01T10:12:22.780Z mcp:log take_snapshot request: {
-  "pageId": 4
+2026-12-01T10:16:25.500Z mcp:log select_page browser: resolved
+2026-12-01T10:16:25.540Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:25.548Z mcp:log No DevTools page detected
+2026-12-01T10:16:26.553Z mcp:log take_snapshot request: {
+  "pageId": 1
 }
-2026-12-01T10:12:22.780Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:12:22.780Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:22.781Z mcp:log No DevTools page detected
-2026-12-01T10:12:23.181Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:23.182Z mcp:log No DevTools page detected
-2026-12-01T10:12:23.267Z mcp:log take_screenshot request: {
-  "pageId": 4,
+2026-12-01T10:16:26.553Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:16:26.554Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:26.555Z mcp:log No DevTools page detected
+2026-12-01T10:16:26.993Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:27.008Z mcp:log No DevTools page detected
+2026-12-01T10:16:27.027Z mcp:log take_screenshot request: {
+  "pageId": 1,
   "format": "png"
 }
-2026-12-01T10:12:23.267Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:12:23.360Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:23.362Z mcp:log No DevTools page detected
-2026-12-01T10:12:23.394Z mcp:log take_snapshot request: {
-  "pageId": 4
+2026-12-01T10:16:27.027Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:16:27.120Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:27.121Z mcp:log No DevTools page detected
+2026-12-01T10:16:27.310Z mcp:log list_pages request: {}
+2026-12-01T10:16:27.310Z mcp:log list_pages browser: resolved
+2026-12-01T10:16:27.310Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:27.311Z mcp:log No DevTools page detected
+2026-12-01T10:16:27.320Z mcp:log new_page request: {
+  "url": "https://drive.google.com/drive/search?q=browser_drive_test_marker.json",
+  "timeout": 30000
 }
-2026-12-01T10:12:23.394Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:12:23.394Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:23.395Z mcp:log No DevTools page detected
-2026-12-01T10:12:23.687Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:23.699Z mcp:log No DevTools page detected
-2026-12-01T10:12:23.743Z mcp:log take_screenshot request: {
-  "pageId": 4,
-  "format": "png"
+2026-12-01T10:16:27.320Z mcp:log new_page browser: resolved
+2026-12-01T10:16:56.005Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:56.006Z mcp:log No DevTools page detected
+2026-12-01T10:16:56.014Z mcp:log list_pages request: {}
+2026-12-01T10:16:56.014Z mcp:log list_pages browser: resolved
+2026-12-01T10:16:56.014Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:56.017Z mcp:log No DevTools page detected
+2026-12-01T10:16:59.026Z mcp:log take_snapshot request: {
+  "pageId": 7
 }
-2026-12-01T10:12:23.744Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:12:23.843Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:23.845Z mcp:log No DevTools page detected
-2026-12-01T10:12:23.862Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:12:23.862Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:12:23.862Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:23.863Z mcp:log No DevTools page detected
-2026-12-01T10:12:24.166Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:24.167Z mcp:log No DevTools page detected
-2026-12-01T10:12:24.198Z mcp:log click request: {
-  "pageId": 4,
-  "uid": "6_36"
-}
-2026-12-01T10:12:24.198Z mcp:log click browser: resolved
-2026-12-01T10:12:24.547Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:24.548Z mcp:log No DevTools page detected
-2026-12-01T10:12:25.165Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:12:25.172Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:12:25.173Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:25.179Z mcp:log No DevTools page detected
-2026-12-01T10:12:25.336Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:25.338Z mcp:log No DevTools page detected
-2026-12-01T10:12:25.346Z mcp:log take_screenshot request: {
-  "pageId": 4,
-  "format": "png"
-}
-2026-12-01T10:12:25.346Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:12:25.421Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:25.422Z mcp:log No DevTools page detected
-2026-12-01T10:12:25.451Z mcp:log click request: {
-  "pageId": 4,
-  "uid": "6_37"
-}
-2026-12-01T10:12:25.451Z mcp:log click browser: resolved
-2026-12-01T10:12:25.860Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:25.862Z mcp:log No DevTools page detected
-2026-12-01T10:12:26.465Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:12:26.465Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:12:26.465Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:26.466Z mcp:log No DevTools page detected
-2026-12-01T10:12:26.985Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:26.989Z mcp:log No DevTools page detected
-2026-12-01T10:12:27.023Z mcp:log take_screenshot request: {
-  "pageId": 4,
-  "format": "png"
-}
-2026-12-01T10:12:27.023Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:12:27.112Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:27.113Z mcp:log No DevTools page detected
-2026-12-01T10:12:27.143Z mcp:log evaluate_script request: {
-  "pageId": 4,
-  "function": "() => ({ title: document.title, models: BUNDLE.models.length, docs: BUNDLE.documents.length, gate: BUNDLE.project_state.human_approval_gate_status, cu: BUNDLE.project_state.budget.starting_compute_units, hasCodespanBug: document.body.innerText.includes('@@CODESPAN') })"
-}
-2026-12-01T10:12:27.143Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:12:27.389Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:27.390Z mcp:log No DevTools page detected
-2026-12-01T10:12:27.397Z mcp:log list_console_messages request: {
-  "pageId": 4,
-  "includePreservedMessages": false,
-  "includeStackTraces": false
-}
-2026-12-01T10:12:27.397Z mcp:log list_console_messages browser: resolved
-2026-12-01T10:12:27.398Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:27.403Z mcp:log No DevTools page detected
-2026-12-01T10:12:27.550Z mcp:log list_network_requests request: {
-  "pageId": 4,
-  "includePreservedRequests": false
-}
-2026-12-01T10:12:27.550Z mcp:log list_network_requests browser: resolved
-2026-12-01T10:12:27.550Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:27.551Z mcp:log No DevTools page detected
-2026-12-01T10:12:27.551Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:27.552Z mcp:log No DevTools page detected
-2026-12-01T10:12:27.559Z mcp:log navigate_page request: {
-  "pageId": 4,
+2026-12-01T10:16:59.026Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:16:59.026Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:59.038Z mcp:log No DevTools page detected
+2026-12-01T10:16:59.138Z mcp:log Getting DevTools UI data
+2026-12-01T10:16:59.140Z mcp:log No DevTools page detected
+2026-12-01T10:16:59.155Z mcp:log navigate_page request: {
+  "pageId": 7,
   "type": "reload",
   "timeout": 15000
 }
-2026-12-01T10:12:27.559Z mcp:log navigate_page browser: resolved
-2026-12-01T10:12:29.739Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:29.742Z mcp:log No DevTools page detected
-2026-12-01T10:12:31.262Z mcp:log evaluate_script request: {
-  "pageId": 4,
-  "function": "() => ({ reloaded: true, gate: BUNDLE.project_state.human_approval_gate_status, models: BUNDLE.models.length })"
+2026-12-01T10:16:59.155Z mcp:log navigate_page browser: resolved
+2026-12-01T10:17:29.357Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:29.358Z mcp:log No DevTools page detected
+2026-12-01T10:17:32.365Z mcp:log take_snapshot request: {
+  "pageId": 7
 }
-2026-12-01T10:12:31.262Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:12:31.505Z mcp:log Getting DevTools UI data
-2026-12-01T10:12:31.506Z mcp:log No DevTools page detected
-2026-12-01T10:12:31.615Z mcp:log Shutting down (stdin end)
-2026-12-01T10:13:42.008Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
-2026-12-01T10:13:42.224Z mcp:log Chrome DevTools MCP Server connected
-2026-12-01T10:13:42.364Z mcp:log list_pages request: {}
-2026-12-01T10:13:42.367Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/e5fd8edb-c675-4aa9-a06d-9a519a014590"}
-2026-12-01T10:13:43.931Z mcp:log Connected Puppeteer
-2026-12-01T10:13:44.193Z mcp:log list_pages browser: resolved
-2026-12-01T10:13:44.195Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:44.239Z mcp:log No DevTools page detected
-2026-12-01T10:13:44.255Z mcp:log list_pages request: {}
-2026-12-01T10:13:44.255Z mcp:log list_pages browser: resolved
-2026-12-01T10:13:44.256Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:44.257Z mcp:log No DevTools page detected
-2026-12-01T10:13:44.262Z mcp:log new_page request: {
-  "url": "https://example.org",
+2026-12-01T10:17:32.366Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:17:32.366Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:32.367Z mcp:log No DevTools page detected
+2026-12-01T10:17:32.446Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:32.449Z mcp:log No DevTools page detected
+2026-12-01T10:17:32.454Z mcp:log take_screenshot request: {
+  "pageId": 7,
+  "format": "png"
+}
+2026-12-01T10:17:32.455Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:17:45.460Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:45.489Z mcp:log No DevTools page detected
+2026-12-01T10:17:45.586Z mcp:log list_pages request: {}
+2026-12-01T10:17:45.587Z mcp:log list_pages browser: resolved
+2026-12-01T10:17:45.588Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:45.591Z mcp:log No DevTools page detected
+2026-12-01T10:17:45.601Z mcp:log new_page request: {
+  "url": "http://127.0.0.1:53131/",
   "timeout": 20000
 }
-2026-12-01T10:13:44.262Z mcp:log new_page browser: resolved
-2026-12-01T10:13:46.175Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:46.176Z mcp:log No DevTools page detected
-2026-12-01T10:13:46.181Z mcp:log list_pages request: {}
-2026-12-01T10:13:46.181Z mcp:log list_pages browser: resolved
-2026-12-01T10:13:46.181Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:46.182Z mcp:log No DevTools page detected
-2026-12-01T10:13:46.188Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:13:46.188Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:13:46.190Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:46.191Z mcp:log No DevTools page detected
-2026-12-01T10:13:46.209Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:46.210Z mcp:log No DevTools page detected
-2026-12-01T10:13:46.215Z mcp:log click request: {
-  "pageId": 4,
-  "uid": "1_7"
-}
-2026-12-01T10:13:46.216Z mcp:log click browser: resolved
-2026-12-01T10:13:48.065Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:48.067Z mcp:log No DevTools page detected
-2026-12-01T10:13:50.069Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:13:50.069Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:13:50.070Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:50.071Z mcp:log No DevTools page detected
-2026-12-01T10:13:50.096Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:50.097Z mcp:log No DevTools page detected
-2026-12-01T10:13:50.102Z mcp:log take_screenshot request: {
-  "pageId": 4,
+2026-12-01T10:17:45.602Z mcp:log new_page browser: resolved
+2026-12-01T10:17:55.429Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:55.430Z mcp:log No DevTools page detected
+2026-12-01T10:17:55.436Z mcp:log list_pages request: {}
+2026-12-01T10:17:55.436Z mcp:log list_pages browser: resolved
+2026-12-01T10:17:55.436Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:55.437Z mcp:log No DevTools page detected
+2026-12-01T10:17:57.445Z mcp:log take_screenshot request: {
+  "pageId": 8,
   "format": "png"
 }
-2026-12-01T10:13:50.102Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:13:50.215Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:50.216Z mcp:log No DevTools page detected
-2026-12-01T10:13:50.233Z mcp:log navigate_page request: {
-  "pageId": 4,
-  "type": "url",
-  "url": "https://huggingface.co/models",
-  "timeout": 30000
-}
-2026-12-01T10:13:50.234Z mcp:log navigate_page browser: resolved
-2026-12-01T10:13:54.091Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:54.113Z mcp:log No DevTools page detected
-2026-12-01T10:13:56.128Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:13:56.128Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:13:56.129Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:56.130Z mcp:log No DevTools page detected
-2026-12-01T10:13:56.373Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:56.374Z mcp:log No DevTools page detected
-2026-12-01T10:13:56.395Z mcp:log fill request: {
-  "pageId": 4,
-  "uid": "3_108",
-  "value": "Qwen3.5-4B-heretic"
-}
-2026-12-01T10:13:56.396Z mcp:log fill browser: resolved
-2026-12-01T10:13:57.174Z mcp:log Getting DevTools UI data
-2026-12-01T10:13:57.175Z mcp:log No DevTools page detected
-2026-12-01T10:13:58.680Z mcp:log navigate_page request: {
-  "pageId": 4,
-  "type": "url",
-  "url": "https://huggingface.co/p-e-w/Qwen3.5-4B-heretic",
-  "timeout": 30000
-}
-2026-12-01T10:13:58.680Z mcp:log navigate_page browser: resolved
-2026-12-01T10:14:02.940Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:02.941Z mcp:log No DevTools page detected
-2026-12-01T10:14:04.945Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:14:04.945Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:14:04.945Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:04.947Z mcp:log No DevTools page detected
-2026-12-01T10:14:05.566Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:05.578Z mcp:log No DevTools page detected
-2026-12-01T10:14:05.641Z mcp:log take_screenshot request: {
-  "pageId": 4,
-  "format": "png"
-}
-2026-12-01T10:14:05.641Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:14:05.719Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:05.720Z mcp:log No DevTools page detected
-2026-12-01T10:14:05.746Z mcp:log navigate_page request: {
-  "pageId": 4,
-  "type": "url",
-  "url": "https://huggingface.co/spaces",
-  "timeout": 30000
-}
-2026-12-01T10:14:05.746Z mcp:log navigate_page browser: resolved
-2026-12-01T10:14:09.367Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:09.368Z mcp:log No DevTools page detected
-2026-12-01T10:14:11.378Z mcp:log take_snapshot request: {
-  "pageId": 4
-}
-2026-12-01T10:14:11.378Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:14:11.378Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:11.379Z mcp:log No DevTools page detected
-2026-12-01T10:14:11.733Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:11.735Z mcp:log No DevTools page detected
-2026-12-01T10:14:11.773Z mcp:log take_screenshot request: {
-  "pageId": 4,
-  "format": "png"
-}
-2026-12-01T10:14:11.773Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:14:11.944Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:11.946Z mcp:log No DevTools page detected
-2026-12-01T10:14:11.976Z mcp:log list_pages request: {}
-2026-12-01T10:14:11.976Z mcp:log list_pages browser: resolved
-2026-12-01T10:14:11.976Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:11.980Z mcp:log No DevTools page detected
-2026-12-01T10:14:11.997Z mcp:log new_page request: {
-  "url": "http://127.0.0.1:51828/",
-  "timeout": 20000
-}
-2026-12-01T10:14:11.998Z mcp:log new_page browser: resolved
-2026-12-01T10:14:14.731Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:14.732Z mcp:log No DevTools page detected
-2026-12-01T10:14:14.739Z mcp:log list_pages request: {}
-2026-12-01T10:14:14.740Z mcp:log list_pages browser: resolved
-2026-12-01T10:14:14.740Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:14.741Z mcp:log No DevTools page detected
-2026-12-01T10:14:16.746Z mcp:log take_screenshot request: {
-  "pageId": 5,
-  "format": "png"
-}
-2026-12-01T10:14:16.746Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:14:16.826Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:16.827Z mcp:log No DevTools page detected
-2026-12-01T10:14:16.859Z mcp:log evaluate_script request: {
-  "pageId": 5,
+2026-12-01T10:17:57.445Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:17:57.548Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:57.573Z mcp:log No DevTools page detected
+2026-12-01T10:17:57.651Z mcp:log evaluate_script request: {
+  "pageId": 8,
   "function": "() => {\n                const panel = document.getElementById('decision-panel-P4.2');\n                if (!panel) return false;\n                const phase = panel.closest('.phase-box');\n                if (phase && !phase.classList.contains('open')) phase.querySelector('.phase-header').click();\n                if (!panel.classList.contains('open')) panel.querySelector('.js-toggle-dp').click();\n                return panel.classList.contains('open');\n            }"
 }
-2026-12-01T10:14:16.860Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:14:17.088Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:17.089Z mcp:log No DevTools page detected
-2026-12-01T10:14:17.092Z mcp:log take_snapshot request: {
-  "pageId": 5
+2026-12-01T10:17:57.651Z mcp:log evaluate_script browser: resolved
+2026-12-01T10:17:57.928Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:57.930Z mcp:log No DevTools page detected
+2026-12-01T10:17:57.935Z mcp:log take_snapshot request: {
+  "pageId": 8
 }
-2026-12-01T10:14:17.092Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:14:17.092Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:17.093Z mcp:log No DevTools page detected
-2026-12-01T10:14:17.574Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:17.575Z mcp:log No DevTools page detected
-2026-12-01T10:14:17.640Z mcp:log click request: {
-  "pageId": 5,
-  "uid": "6_841"
+2026-12-01T10:17:57.936Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:17:57.936Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:57.937Z mcp:log No DevTools page detected
+2026-12-01T10:17:58.809Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:58.811Z mcp:log No DevTools page detected
+2026-12-01T10:17:58.894Z mcp:log click request: {
+  "pageId": 8,
+  "uid": "9_841"
 }
-2026-12-01T10:14:17.640Z mcp:log click browser: resolved
-2026-12-01T10:14:17.967Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:17.968Z mcp:log No DevTools page detected
-2026-12-01T10:14:17.970Z mcp:log evaluate_script request: {
-  "pageId": 5,
+2026-12-01T10:17:58.895Z mcp:log click browser: resolved
+2026-12-01T10:17:59.235Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:59.236Z mcp:log No DevTools page detected
+2026-12-01T10:17:59.239Z mcp:log evaluate_script request: {
+  "pageId": 8,
   "function": "() => {\n                const modal = document.querySelector('#doc-viewer-modal.open');\n                const body = modal?.querySelector('#doc-modal-body');\n                return Boolean(\n                    modal?.querySelector('#doc-modal-meta').innerText.includes('research/model_research_report.md')\n                    && body?.querySelector('h1, h2, h3')\n                    && !body.innerText.includes('@@CODESPAN')\n                );\n            }"
 }
-2026-12-01T10:14:17.970Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:14:18.190Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:18.190Z mcp:log No DevTools page detected
-2026-12-01T10:14:18.192Z mcp:log take_snapshot request: {
-  "pageId": 5
+2026-12-01T10:17:59.239Z mcp:log evaluate_script browser: resolved
+2026-12-01T10:17:59.477Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:59.478Z mcp:log No DevTools page detected
+2026-12-01T10:17:59.480Z mcp:log take_snapshot request: {
+  "pageId": 8
 }
-2026-12-01T10:14:18.192Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:14:18.192Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:18.193Z mcp:log No DevTools page detected
-2026-12-01T10:14:18.531Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:18.532Z mcp:log No DevTools page detected
-2026-12-01T10:14:18.562Z mcp:log take_screenshot request: {
-  "pageId": 5,
-  "format": "png"
+2026-12-01T10:17:59.480Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:17:59.480Z mcp:log Getting DevTools UI data
+2026-12-01T10:17:59.481Z mcp:log No DevTools page detected
+2026-12-01T10:17:59.988Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:00.005Z mcp:log No DevTools page detected
+2026-12-01T10:18:00.090Z mcp:log take_snapshot request: {
+  "pageId": 8
 }
-2026-12-01T10:14:18.562Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:14:18.645Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:18.646Z mcp:log No DevTools page detected
-2026-12-01T10:14:18.677Z mcp:log click request: {
-  "pageId": 5,
-  "uid": "7_10"
+2026-12-01T10:18:00.090Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:18:00.090Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:00.096Z mcp:log No DevTools page detected
+2026-12-01T10:18:00.928Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:00.945Z mcp:log No DevTools page detected
+2026-12-01T10:18:01.022Z mcp:log click request: {
+  "pageId": 8,
+  "uid": "9_36"
 }
-2026-12-01T10:14:18.677Z mcp:log click browser: resolved
-2026-12-01T10:14:18.942Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:18.943Z mcp:log No DevTools page detected
-2026-12-01T10:14:18.945Z mcp:log take_snapshot request: {
-  "pageId": 5
-}
-2026-12-01T10:14:18.945Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:14:18.945Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:18.946Z mcp:log No DevTools page detected
-2026-12-01T10:14:19.267Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:19.277Z mcp:log No DevTools page detected
-2026-12-01T10:14:19.311Z mcp:log click request: {
-  "pageId": 5,
-  "uid": "6_36"
-}
-2026-12-01T10:14:19.311Z mcp:log click browser: resolved
-2026-12-01T10:14:19.632Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:19.633Z mcp:log No DevTools page detected
-2026-12-01T10:14:19.635Z mcp:log evaluate_script request: {
-  "pageId": 5,
+2026-12-01T10:18:01.023Z mcp:log click browser: resolved
+2026-12-01T10:18:01.386Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:01.389Z mcp:log No DevTools page detected
+2026-12-01T10:18:01.400Z mcp:log evaluate_script request: {
+  "pageId": 8,
   "function": "() => Boolean(document.querySelector('#tab-L.active'))"
 }
-2026-12-01T10:14:19.635Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:14:19.867Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:19.867Z mcp:log No DevTools page detected
-2026-12-01T10:14:19.869Z mcp:log take_screenshot request: {
-  "pageId": 5,
+2026-12-01T10:18:01.400Z mcp:log evaluate_script browser: resolved
+2026-12-01T10:18:01.637Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:01.638Z mcp:log No DevTools page detected
+2026-12-01T10:18:01.639Z mcp:log take_screenshot request: {
+  "pageId": 8,
   "format": "png"
 }
-2026-12-01T10:14:19.870Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:14:19.975Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:19.976Z mcp:log No DevTools page detected
-2026-12-01T10:14:20.010Z mcp:log take_snapshot request: {
-  "pageId": 5
+2026-12-01T10:18:01.639Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:18:01.732Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:01.734Z mcp:log No DevTools page detected
+2026-12-01T10:18:01.945Z mcp:log take_snapshot request: {
+  "pageId": 8
 }
-2026-12-01T10:14:20.010Z mcp:log take_snapshot browser: resolved
-2026-12-01T10:14:20.010Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:20.011Z mcp:log No DevTools page detected
-2026-12-01T10:14:20.166Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:20.168Z mcp:log No DevTools page detected
-2026-12-01T10:14:20.174Z mcp:log click request: {
-  "pageId": 5,
-  "uid": "6_37"
+2026-12-01T10:18:01.945Z mcp:log take_snapshot browser: resolved
+2026-12-01T10:18:01.945Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:01.946Z mcp:log No DevTools page detected
+2026-12-01T10:18:02.180Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:02.181Z mcp:log No DevTools page detected
+2026-12-01T10:18:02.187Z mcp:log click request: {
+  "pageId": 8,
+  "uid": "9_37"
 }
-2026-12-01T10:14:20.175Z mcp:log click browser: resolved
-2026-12-01T10:14:20.577Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:20.578Z mcp:log No DevTools page detected
-2026-12-01T10:14:20.579Z mcp:log evaluate_script request: {
-  "pageId": 5,
+2026-12-01T10:18:02.188Z mcp:log click browser: resolved
+2026-12-01T10:18:02.661Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:02.662Z mcp:log No DevTools page detected
+2026-12-01T10:18:02.669Z mcp:log evaluate_script request: {
+  "pageId": 8,
   "function": "() => Boolean(document.querySelector('#tab-M.active'))"
 }
-2026-12-01T10:14:20.579Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:14:20.805Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:20.806Z mcp:log No DevTools page detected
-2026-12-01T10:14:20.807Z mcp:log take_screenshot request: {
-  "pageId": 5,
+2026-12-01T10:18:02.669Z mcp:log evaluate_script browser: resolved
+2026-12-01T10:18:02.902Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:02.903Z mcp:log No DevTools page detected
+2026-12-01T10:18:02.905Z mcp:log take_screenshot request: {
+  "pageId": 8,
   "format": "png"
 }
-2026-12-01T10:14:20.807Z mcp:log take_screenshot browser: resolved
-2026-12-01T10:14:20.909Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:20.910Z mcp:log No DevTools page detected
-2026-12-01T10:14:20.930Z mcp:log evaluate_script request: {
-  "pageId": 5,
+2026-12-01T10:18:02.905Z mcp:log take_screenshot browser: resolved
+2026-12-01T10:18:02.997Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:02.998Z mcp:log No DevTools page detected
+2026-12-01T10:18:03.172Z mcp:log evaluate_script request: {
+  "pageId": 8,
   "function": "() => ({\n                models: BUNDLE.models.length,\n                docs: BUNDLE.documents.length,\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                cu: BUNDLE.project_state.budget.starting_compute_units\n            })"
 }
-2026-12-01T10:14:20.931Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:14:21.152Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:21.153Z mcp:log No DevTools page detected
-2026-12-01T10:14:21.156Z mcp:log list_console_messages request: {
-  "pageId": 5,
+2026-12-01T10:18:03.173Z mcp:log evaluate_script browser: resolved
+2026-12-01T10:18:03.410Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:03.411Z mcp:log No DevTools page detected
+2026-12-01T10:18:03.414Z mcp:log list_console_messages request: {
+  "pageId": 8,
   "includePreservedMessages": false,
   "includeStackTraces": true
 }
-2026-12-01T10:14:21.156Z mcp:log list_console_messages browser: resolved
-2026-12-01T10:14:21.157Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:21.158Z mcp:log No DevTools page detected
-2026-12-01T10:14:21.225Z mcp:log list_network_requests request: {
-  "pageId": 5,
+2026-12-01T10:18:03.418Z mcp:log list_console_messages browser: resolved
+2026-12-01T10:18:03.418Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:03.419Z mcp:log No DevTools page detected
+2026-12-01T10:18:03.556Z mcp:log list_network_requests request: {
+  "pageId": 8,
   "includePreservedRequests": false
 }
-2026-12-01T10:14:21.226Z mcp:log list_network_requests browser: resolved
-2026-12-01T10:14:21.226Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:21.227Z mcp:log No DevTools page detected
-2026-12-01T10:14:21.227Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:21.228Z mcp:log No DevTools page detected
-2026-12-01T10:14:21.231Z mcp:log navigate_page request: {
-  "pageId": 5,
+2026-12-01T10:18:03.557Z mcp:log list_network_requests browser: resolved
+2026-12-01T10:18:03.557Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:03.561Z mcp:log No DevTools page detected
+2026-12-01T10:18:03.561Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:03.562Z mcp:log No DevTools page detected
+2026-12-01T10:18:03.565Z mcp:log navigate_page request: {
+  "pageId": 8,
   "type": "reload",
   "timeout": 15000
 }
-2026-12-01T10:14:21.231Z mcp:log navigate_page browser: resolved
-2026-12-01T10:14:24.729Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:24.730Z mcp:log No DevTools page detected
-2026-12-01T10:14:26.234Z mcp:log evaluate_script request: {
-  "pageId": 5,
+2026-12-01T10:18:03.565Z mcp:log navigate_page browser: resolved
+2026-12-01T10:18:09.380Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:09.381Z mcp:log No DevTools page detected
+2026-12-01T10:18:10.886Z mcp:log evaluate_script request: {
+  "pageId": 8,
   "function": "() => ({\n                trackerActive: Boolean(document.querySelector('#tab-A.active')),\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                models: BUNDLE.models.length\n            })"
 }
-2026-12-01T10:14:26.235Z mcp:log evaluate_script browser: resolved
-2026-12-01T10:14:26.463Z mcp:log Getting DevTools UI data
-2026-12-01T10:14:26.465Z mcp:log No DevTools page detected
-2026-12-01T10:14:26.532Z mcp:log Shutting down (stdin end)
+2026-12-01T10:18:10.886Z mcp:log evaluate_script browser: resolved
+2026-12-01T10:18:11.110Z mcp:log Getting DevTools UI data
+2026-12-01T10:18:11.110Z mcp:log No DevTools page detected
+2026-12-01T10:18:11.569Z mcp:log Shutting down (stdin end)
+2026-12-01T14:48:00.238Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T14:48:00.642Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T14:48:00.811Z mcp:log list_pages request: {}
+2026-12-01T14:48:00.815Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/8fbcff80-c446-4489-a361-e69d10888393"}
+2026-12-01T14:48:03.352Z mcp:log Connected Puppeteer
+2026-12-01T14:48:03.667Z mcp:log list_pages browser: resolved
+2026-12-01T14:48:03.672Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:03.737Z mcp:log No DevTools page detected
+2026-12-01T14:48:03.758Z mcp:log list_pages request: {}
+2026-12-01T14:48:03.759Z mcp:log list_pages browser: resolved
+2026-12-01T14:48:03.759Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:03.761Z mcp:log No DevTools page detected
+2026-12-01T14:48:03.770Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T14:48:03.771Z mcp:log new_page browser: resolved
+2026-12-01T14:48:05.967Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:05.977Z mcp:log No DevTools page detected
+2026-12-01T14:48:05.998Z mcp:log list_pages request: {}
+2026-12-01T14:48:06.004Z mcp:log list_pages browser: resolved
+2026-12-01T14:48:06.004Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:06.006Z mcp:log No DevTools page detected
+2026-12-01T14:48:06.037Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T14:48:06.037Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:48:06.038Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:06.045Z mcp:log No DevTools page detected
+2026-12-01T14:48:06.078Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:06.087Z mcp:log No DevTools page detected
+2026-12-01T14:48:06.105Z mcp:log click request: {
+  "pageId": 6,
+  "uid": "1_7"
+}
+2026-12-01T14:48:06.107Z mcp:log click browser: resolved
+2026-12-01T14:48:09.370Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:09.372Z mcp:log No DevTools page detected
+2026-12-01T14:48:11.411Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T14:48:11.420Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:48:11.421Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:11.422Z mcp:log No DevTools page detected
+2026-12-01T14:48:11.493Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:11.505Z mcp:log No DevTools page detected
+2026-12-01T14:48:11.554Z mcp:log take_screenshot request: {
+  "pageId": 6,
+  "format": "png"
+}
+2026-12-01T14:48:11.555Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:48:11.658Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:11.660Z mcp:log No DevTools page detected
+2026-12-01T14:48:11.938Z mcp:log navigate_page request: {
+  "pageId": 6,
+  "type": "url",
+  "url": "https://huggingface.co/models",
+  "timeout": 30000
+}
+2026-12-01T14:48:11.939Z mcp:log navigate_page browser: resolved
+2026-12-01T14:48:19.904Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:19.905Z mcp:log No DevTools page detected
+2026-12-01T14:48:22.104Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T14:48:22.104Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:48:22.105Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:22.207Z mcp:log No DevTools page detected
+2026-12-01T14:48:24.085Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:24.088Z mcp:log No DevTools page detected
+2026-12-01T14:48:24.139Z mcp:log fill request: {
+  "pageId": 6,
+  "uid": "3_111",
+  "value": "Qwen3.5-4B-heretic"
+}
+2026-12-01T14:48:24.140Z mcp:log fill browser: resolved
+2026-12-01T14:48:26.320Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:26.322Z mcp:log No DevTools page detected
+2026-12-01T14:48:27.830Z mcp:log navigate_page request: {
+  "pageId": 6,
+  "type": "url",
+  "url": "https://huggingface.co/p-e-w/Qwen3.5-4B-heretic",
+  "timeout": 30000
+}
+2026-12-01T14:48:27.830Z mcp:log navigate_page browser: resolved
+2026-12-01T14:48:35.816Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:35.817Z mcp:log No DevTools page detected
+2026-12-01T14:48:37.822Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T14:48:37.823Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:48:37.823Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:37.824Z mcp:log No DevTools page detected
+2026-12-01T14:48:38.126Z mcp:log Getting DevTools UI data
+2026-12-01T14:48:38.138Z mcp:log No DevTools page detected
+2026-12-01T14:48:38.218Z mcp:log take_screenshot request: {
+  "pageId": 6,
+  "format": "png"
+}
+2026-12-01T14:48:38.218Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:02.588Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:02.608Z mcp:log No DevTools page detected
+2026-12-01T14:49:02.925Z mcp:log navigate_page request: {
+  "pageId": 6,
+  "type": "url",
+  "url": "https://huggingface.co/spaces",
+  "timeout": 30000
+}
+2026-12-01T14:49:02.925Z mcp:log navigate_page browser: resolved
+2026-12-01T14:49:06.772Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:06.773Z mcp:log No DevTools page detected
+2026-12-01T14:49:08.800Z mcp:log take_snapshot request: {
+  "pageId": 6
+}
+2026-12-01T14:49:08.801Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:49:08.801Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:08.802Z mcp:log No DevTools page detected
+2026-12-01T14:49:09.140Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:09.141Z mcp:log No DevTools page detected
+2026-12-01T14:49:09.174Z mcp:log take_screenshot request: {
+  "pageId": 6,
+  "format": "png"
+}
+2026-12-01T14:49:09.174Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:09.447Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:09.448Z mcp:log No DevTools page detected
+2026-12-01T14:49:09.640Z mcp:log list_pages request: {}
+2026-12-01T14:49:09.641Z mcp:log list_pages browser: resolved
+2026-12-01T14:49:09.641Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:09.642Z mcp:log No DevTools page detected
+2026-12-01T14:49:09.653Z mcp:log select_page request: {
+  "pageId": 2,
+  "bringToFront": true
+}
+2026-12-01T14:49:09.653Z mcp:log select_page browser: resolved
+2026-12-01T14:49:10.153Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:10.155Z mcp:log No DevTools page detected
+2026-12-01T14:49:11.166Z mcp:log take_snapshot request: {
+  "pageId": 2
+}
+2026-12-01T14:49:11.169Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:49:11.169Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:11.170Z mcp:log No DevTools page detected
+2026-12-01T14:49:12.988Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:12.990Z mcp:log No DevTools page detected
+2026-12-01T14:49:13.087Z mcp:log take_screenshot request: {
+  "pageId": 2,
+  "format": "png"
+}
+2026-12-01T14:49:13.087Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:13.218Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:13.219Z mcp:log No DevTools page detected
+2026-12-01T14:49:13.577Z mcp:log list_pages request: {}
+2026-12-01T14:49:13.577Z mcp:log list_pages browser: resolved
+2026-12-01T14:49:13.577Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:13.581Z mcp:log No DevTools page detected
+2026-12-01T14:49:13.586Z mcp:log new_page request: {
+  "url": "https://drive.google.com/drive/search?q=browser_drive_test_marker.json",
+  "timeout": 30000
+}
+2026-12-01T14:49:13.586Z mcp:log new_page browser: resolved
+2026-12-01T14:49:31.875Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:31.900Z mcp:log No DevTools page detected
+2026-12-01T14:49:31.917Z mcp:log list_pages request: {}
+2026-12-01T14:49:31.917Z mcp:log list_pages browser: resolved
+2026-12-01T14:49:31.917Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:31.921Z mcp:log No DevTools page detected
+2026-12-01T14:49:34.931Z mcp:log take_snapshot request: {
+  "pageId": 7
+}
+2026-12-01T14:49:34.931Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:49:34.931Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:34.932Z mcp:log No DevTools page detected
+2026-12-01T14:49:35.180Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:35.200Z mcp:log No DevTools page detected
+2026-12-01T14:49:35.207Z mcp:log take_screenshot request: {
+  "pageId": 7,
+  "format": "png"
+}
+2026-12-01T14:49:35.207Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:38.814Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:38.815Z mcp:log No DevTools page detected
+2026-12-01T14:49:39.111Z mcp:log list_pages request: {}
+2026-12-01T14:49:39.111Z mcp:log list_pages browser: resolved
+2026-12-01T14:49:39.111Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:39.115Z mcp:log No DevTools page detected
+2026-12-01T14:49:39.120Z mcp:log new_page request: {
+  "url": "http://127.0.0.1:60391/",
+  "timeout": 20000
+}
+2026-12-01T14:49:39.120Z mcp:log new_page browser: resolved
+2026-12-01T14:49:45.630Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:45.631Z mcp:log No DevTools page detected
+2026-12-01T14:49:45.640Z mcp:log list_pages request: {}
+2026-12-01T14:49:45.640Z mcp:log list_pages browser: resolved
+2026-12-01T14:49:45.640Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:45.646Z mcp:log No DevTools page detected
+2026-12-01T14:49:47.657Z mcp:log take_screenshot request: {
+  "pageId": 8,
+  "format": "png"
+}
+2026-12-01T14:49:47.657Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:47.780Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:47.781Z mcp:log No DevTools page detected
+2026-12-01T14:49:47.987Z mcp:log evaluate_script request: {
+  "pageId": 8,
+  "function": "() => {\n                const panel = document.getElementById('decision-panel-P4.2');\n                if (!panel) return false;\n                const phase = panel.closest('.phase-box');\n                if (phase && !phase.classList.contains('open')) phase.querySelector('.phase-header').click();\n                if (!panel.classList.contains('open')) panel.querySelector('.js-toggle-dp').click();\n                return panel.classList.contains('open');\n            }"
+}
+2026-12-01T14:49:47.987Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:49:48.430Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:48.432Z mcp:log No DevTools page detected
+2026-12-01T14:49:48.435Z mcp:log take_snapshot request: {
+  "pageId": 8
+}
+2026-12-01T14:49:48.435Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:49:48.435Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:48.436Z mcp:log No DevTools page detected
+2026-12-01T14:49:49.004Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:49.051Z mcp:log No DevTools page detected
+2026-12-01T14:49:49.179Z mcp:log click request: {
+  "pageId": 8,
+  "uid": "8_841"
+}
+2026-12-01T14:49:49.179Z mcp:log click browser: resolved
+2026-12-01T14:49:49.836Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:49.848Z mcp:log No DevTools page detected
+2026-12-01T14:49:49.850Z mcp:log evaluate_script request: {
+  "pageId": 8,
+  "function": "async () => {\n                const deadline = Date.now() + 10000;\n                do {\n                    const modal = document.querySelector('#doc-viewer-modal.open');\n                    const body = modal?.querySelector('#doc-modal-body');\n                    if (modal?.querySelector('#doc-modal-meta').innerText.includes('research/model_research_report.md')\n                        && body?.querySelector('h1, h2, h3')) {\n                        return !body.innerText.includes('@@CODESPAN');\n                    }\n                    await new Promise(resolve => setTimeout(resolve, 200));\n                } while (Date.now() < deadline);\n                return false;\n            }"
+}
+2026-12-01T14:49:49.850Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:49:52.831Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:52.833Z mcp:log No DevTools page detected
+2026-12-01T14:49:52.837Z mcp:log take_snapshot request: {
+  "pageId": 8
+}
+2026-12-01T14:49:52.837Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:49:52.837Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:52.839Z mcp:log No DevTools page detected
+2026-12-01T14:49:53.359Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:53.377Z mcp:log No DevTools page detected
+2026-12-01T14:49:53.431Z mcp:log take_screenshot request: {
+  "pageId": 8,
+  "format": "png"
+}
+2026-12-01T14:49:53.431Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:53.516Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:53.517Z mcp:log No DevTools page detected
+2026-12-01T14:49:53.606Z mcp:log click request: {
+  "pageId": 8,
+  "uid": "9_10"
+}
+2026-12-01T14:49:53.606Z mcp:log click browser: resolved
+2026-12-01T14:49:54.098Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:54.100Z mcp:log No DevTools page detected
+2026-12-01T14:49:54.102Z mcp:log take_snapshot request: {
+  "pageId": 8
+}
+2026-12-01T14:49:54.102Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:49:54.102Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:54.103Z mcp:log No DevTools page detected
+2026-12-01T14:49:54.650Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:54.652Z mcp:log No DevTools page detected
+2026-12-01T14:49:54.687Z mcp:log click request: {
+  "pageId": 8,
+  "uid": "8_36"
+}
+2026-12-01T14:49:54.687Z mcp:log click browser: resolved
+2026-12-01T14:49:55.014Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:55.015Z mcp:log No DevTools page detected
+2026-12-01T14:49:55.017Z mcp:log evaluate_script request: {
+  "pageId": 8,
+  "function": "() => Boolean(document.querySelector('#tab-L.active'))"
+}
+2026-12-01T14:49:55.017Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:49:55.227Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:55.231Z mcp:log No DevTools page detected
+2026-12-01T14:49:55.232Z mcp:log take_screenshot request: {
+  "pageId": 8,
+  "format": "png"
+}
+2026-12-01T14:49:55.232Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:55.360Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:55.362Z mcp:log No DevTools page detected
+2026-12-01T14:49:55.628Z mcp:log take_snapshot request: {
+  "pageId": 8
+}
+2026-12-01T14:49:55.628Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:49:55.628Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:55.633Z mcp:log No DevTools page detected
+2026-12-01T14:49:55.877Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:55.879Z mcp:log No DevTools page detected
+2026-12-01T14:49:55.984Z mcp:log click request: {
+  "pageId": 8,
+  "uid": "8_37"
+}
+2026-12-01T14:49:55.985Z mcp:log click browser: resolved
+2026-12-01T14:49:57.573Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:57.584Z mcp:log No DevTools page detected
+2026-12-01T14:49:57.585Z mcp:log evaluate_script request: {
+  "pageId": 8,
+  "function": "() => Boolean(document.querySelector('#tab-M.active'))"
+}
+2026-12-01T14:49:57.586Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:49:57.917Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:57.920Z mcp:log No DevTools page detected
+2026-12-01T14:49:57.922Z mcp:log take_screenshot request: {
+  "pageId": 8,
+  "format": "png"
+}
+2026-12-01T14:49:57.922Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:49:58.045Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:58.052Z mcp:log No DevTools page detected
+2026-12-01T14:49:58.265Z mcp:log evaluate_script request: {
+  "pageId": 8,
+  "function": "() => ({\n                models: BUNDLE.models.length,\n                docs: BUNDLE.documents.length,\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                cu: BUNDLE.project_state.budget.starting_compute_units\n            })"
+}
+2026-12-01T14:49:58.265Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:49:58.495Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:58.496Z mcp:log No DevTools page detected
+2026-12-01T14:49:58.500Z mcp:log list_console_messages request: {
+  "pageId": 8,
+  "includePreservedMessages": false,
+  "includeStackTraces": true
+}
+2026-12-01T14:49:58.500Z mcp:log list_console_messages browser: resolved
+2026-12-01T14:49:58.500Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:58.501Z mcp:log No DevTools page detected
+2026-12-01T14:49:58.564Z mcp:log list_network_requests request: {
+  "pageId": 8,
+  "includePreservedRequests": false
+}
+2026-12-01T14:49:58.564Z mcp:log list_network_requests browser: resolved
+2026-12-01T14:49:58.564Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:58.565Z mcp:log No DevTools page detected
+2026-12-01T14:49:58.566Z mcp:log Getting DevTools UI data
+2026-12-01T14:49:58.567Z mcp:log No DevTools page detected
+2026-12-01T14:49:58.570Z mcp:log navigate_page request: {
+  "pageId": 8,
+  "type": "reload",
+  "timeout": 15000
+}
+2026-12-01T14:49:58.570Z mcp:log navigate_page browser: resolved
+2026-12-01T14:50:02.979Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:02.980Z mcp:log No DevTools page detected
+2026-12-01T14:50:04.486Z mcp:log evaluate_script request: {
+  "pageId": 8,
+  "function": "() => ({\n                trackerActive: Boolean(document.querySelector('#tab-A.active')),\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                models: BUNDLE.models.length\n            })"
+}
+2026-12-01T14:50:04.486Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:50:04.727Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:04.728Z mcp:log No DevTools page detected
+2026-12-01T14:50:05.002Z mcp:log Shutting down (stdin end)
+2026-12-01T14:50:55.711Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T14:50:55.919Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T14:50:56.070Z mcp:log list_pages request: {}
+2026-12-01T14:50:56.076Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/8fbcff80-c446-4489-a361-e69d10888393"}
+2026-12-01T14:50:57.703Z mcp:log Connected Puppeteer
+2026-12-01T14:50:58.215Z mcp:log list_pages browser: resolved
+2026-12-01T14:50:58.217Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:58.260Z mcp:log No DevTools page detected
+2026-12-01T14:50:58.312Z mcp:log list_pages request: {}
+2026-12-01T14:50:58.313Z mcp:log list_pages browser: resolved
+2026-12-01T14:50:58.314Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:58.366Z mcp:log No DevTools page detected
+2026-12-01T14:50:58.394Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T14:50:58.394Z mcp:log new_page browser: resolved
+2026-12-01T14:50:59.117Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:59.118Z mcp:log No DevTools page detected
+2026-12-01T14:50:59.126Z mcp:log list_pages request: {}
+2026-12-01T14:50:59.126Z mcp:log list_pages browser: resolved
+2026-12-01T14:50:59.127Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:59.127Z mcp:log No DevTools page detected
+2026-12-01T14:50:59.135Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:50:59.135Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:50:59.136Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:59.138Z mcp:log No DevTools page detected
+2026-12-01T14:50:59.149Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:59.150Z mcp:log No DevTools page detected
+2026-12-01T14:50:59.158Z mcp:log click request: {
+  "pageId": 9,
+  "uid": "1_7"
+}
+2026-12-01T14:50:59.158Z mcp:log click browser: resolved
+2026-12-01T14:50:59.887Z mcp:log Getting DevTools UI data
+2026-12-01T14:50:59.892Z mcp:log No DevTools page detected
+2026-12-01T14:51:01.895Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:51:01.895Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:51:01.896Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:01.897Z mcp:log No DevTools page detected
+2026-12-01T14:51:01.918Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:01.920Z mcp:log No DevTools page detected
+2026-12-01T14:51:01.927Z mcp:log take_screenshot request: {
+  "pageId": 9,
+  "format": "png"
+}
+2026-12-01T14:51:01.928Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:51:01.995Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:01.996Z mcp:log No DevTools page detected
+2026-12-01T14:51:02.163Z mcp:log navigate_page request: {
+  "pageId": 9,
+  "type": "url",
+  "url": "https://huggingface.co/models",
+  "timeout": 30000
+}
+2026-12-01T14:51:02.164Z mcp:log navigate_page browser: resolved
+2026-12-01T14:51:05.910Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:05.911Z mcp:log No DevTools page detected
+2026-12-01T14:51:07.924Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:51:07.925Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:51:07.926Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:07.928Z mcp:log No DevTools page detected
+2026-12-01T14:51:08.115Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:08.145Z mcp:log No DevTools page detected
+2026-12-01T14:51:08.178Z mcp:log fill request: {
+  "pageId": 9,
+  "uid": "3_111",
+  "value": "Qwen3.5-4B-heretic"
+}
+2026-12-01T14:51:08.179Z mcp:log fill browser: resolved
+2026-12-01T14:51:08.786Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:08.789Z mcp:log No DevTools page detected
+2026-12-01T14:51:10.292Z mcp:log navigate_page request: {
+  "pageId": 9,
+  "type": "url",
+  "url": "https://huggingface.co/p-e-w/Qwen3.5-4B-heretic",
+  "timeout": 30000
+}
+2026-12-01T14:51:10.293Z mcp:log navigate_page browser: resolved
+2026-12-01T14:51:13.930Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:13.981Z mcp:log No DevTools page detected
+2026-12-01T14:51:16.094Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:51:16.095Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:51:16.095Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:16.096Z mcp:log No DevTools page detected
+2026-12-01T14:51:16.375Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:16.376Z mcp:log No DevTools page detected
+2026-12-01T14:51:16.410Z mcp:log take_screenshot request: {
+  "pageId": 9,
+  "format": "png"
+}
+2026-12-01T14:51:16.410Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:51:16.474Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:16.475Z mcp:log No DevTools page detected
+2026-12-01T14:51:16.526Z mcp:log navigate_page request: {
+  "pageId": 9,
+  "type": "url",
+  "url": "https://huggingface.co/spaces",
+  "timeout": 30000
+}
+2026-12-01T14:51:16.527Z mcp:log navigate_page browser: resolved
+2026-12-01T14:51:19.712Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:19.715Z mcp:log No DevTools page detected
+2026-12-01T14:51:21.732Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:51:21.732Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:51:21.733Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:21.734Z mcp:log No DevTools page detected
+2026-12-01T14:51:21.932Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:21.945Z mcp:log No DevTools page detected
+2026-12-01T14:51:21.980Z mcp:log take_screenshot request: {
+  "pageId": 9,
+  "format": "png"
+}
+2026-12-01T14:51:21.981Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:51:22.127Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:22.129Z mcp:log No DevTools page detected
+2026-12-01T14:51:22.565Z mcp:log list_pages request: {}
+2026-12-01T14:51:22.566Z mcp:log list_pages browser: resolved
+2026-12-01T14:51:22.566Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:22.568Z mcp:log No DevTools page detected
+2026-12-01T14:51:22.580Z mcp:log select_page request: {
+  "pageId": 3,
+  "bringToFront": true
+}
+2026-12-01T14:51:22.580Z mcp:log select_page browser: resolved
+2026-12-01T14:51:24.119Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:24.410Z mcp:log No DevTools page detected
+2026-12-01T14:51:25.483Z mcp:log take_snapshot request: {
+  "pageId": 3
+}
+2026-12-01T14:51:25.483Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:51:25.483Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:25.484Z mcp:log No DevTools page detected
+2026-12-01T14:51:26.262Z mcp:log Getting DevTools UI data
+2026-12-01T14:51:26.264Z mcp:log No DevTools page detected
+2026-12-01T14:51:26.451Z mcp:log Shutting down (stdin end)
+2026-12-01T14:52:05.406Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T14:52:05.606Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T14:52:05.753Z mcp:log list_pages request: {}
+2026-12-01T14:52:05.758Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/8fbcff80-c446-4489-a361-e69d10888393"}
+2026-12-01T14:52:07.629Z mcp:log Connected Puppeteer
+2026-12-01T14:52:07.947Z mcp:log list_pages browser: resolved
+2026-12-01T14:52:07.950Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:07.997Z mcp:log No DevTools page detected
+2026-12-01T14:52:08.029Z mcp:log list_pages request: {}
+2026-12-01T14:52:08.031Z mcp:log list_pages browser: resolved
+2026-12-01T14:52:08.031Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:08.078Z mcp:log No DevTools page detected
+2026-12-01T14:52:08.177Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T14:52:08.178Z mcp:log new_page browser: resolved
+2026-12-01T14:52:08.882Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:08.884Z mcp:log No DevTools page detected
+2026-12-01T14:52:08.896Z mcp:log list_pages request: {}
+2026-12-01T14:52:08.896Z mcp:log list_pages browser: resolved
+2026-12-01T14:52:08.897Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:08.898Z mcp:log No DevTools page detected
+2026-12-01T14:52:08.910Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:52:08.910Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:52:08.911Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:08.912Z mcp:log No DevTools page detected
+2026-12-01T14:52:08.929Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:08.931Z mcp:log No DevTools page detected
+2026-12-01T14:52:08.945Z mcp:log click request: {
+  "pageId": 9,
+  "uid": "1_7"
+}
+2026-12-01T14:52:08.945Z mcp:log click browser: resolved
+2026-12-01T14:52:09.708Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:09.709Z mcp:log No DevTools page detected
+2026-12-01T14:52:11.712Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:52:11.712Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:52:11.713Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:11.717Z mcp:log No DevTools page detected
+2026-12-01T14:52:15.029Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:15.031Z mcp:log No DevTools page detected
+2026-12-01T14:52:15.043Z mcp:log take_screenshot request: {
+  "pageId": 9,
+  "format": "png"
+}
+2026-12-01T14:52:15.043Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:52:15.133Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:15.137Z mcp:log No DevTools page detected
+2026-12-01T14:52:15.432Z mcp:log navigate_page request: {
+  "pageId": 9,
+  "type": "url",
+  "url": "https://huggingface.co/models",
+  "timeout": 30000
+}
+2026-12-01T14:52:15.433Z mcp:log navigate_page browser: resolved
+2026-12-01T14:52:20.270Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:20.277Z mcp:log No DevTools page detected
+2026-12-01T14:52:22.289Z mcp:log take_snapshot request: {
+  "pageId": 9
+}
+2026-12-01T14:52:22.295Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:52:22.296Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:22.297Z mcp:log No DevTools page detected
+2026-12-01T14:52:22.532Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:22.543Z mcp:log No DevTools page detected
+2026-12-01T14:52:22.583Z mcp:log fill request: {
+  "pageId": 9,
+  "uid": "3_111",
+  "value": "Qwen3.5-4B-heretic"
+}
+2026-12-01T14:52:22.586Z mcp:log fill browser: resolved
+2026-12-01T14:52:27.826Z mcp:log failed to act using a locator ei: Timed out after waiting 5180ms
+    at file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:50708
+    at file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:18886
+    at l._next (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:6833)
+    at e.next (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:3167)
+    at e.<anonymous> (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:21064)
+    at e._execute (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:12625)
+    at e.execute (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:12448)
+    at e.flush (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:52:13490)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7) {
+  [cause]: Error: Locator.fill
+      at #l (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:57:15337)
+      at n.fill (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/third_party/browser.js:57:19155)
+      at file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/tools/input.js:397:34
+      at async WaitForHelper.waitForEventsAfterAction (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/utils/WaitForHelper.js:276:13)
+      at async fillFormElements (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/tools/input.js:355:24)
+      at async Object.handler (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/tools/input.js:441:28)
+      at async #runBrowserTool (file:///C:/Users/p_kro/AppData/Local/npm-cache/_npx/15c61037b1978c83/node_modules/chrome-devtools-mcp/out/Default/gen/src/ToolHandler.js:378:17)
+}
+2026-12-01T14:52:27.829Z mcp:log Getting DevTools UI data
+2026-12-01T14:52:27.830Z mcp:log No DevTools page detected
+2026-12-01T14:53:18.601Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T14:53:19.424Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T14:53:19.672Z mcp:log list_pages request: {}
+2026-12-01T14:53:19.677Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/8fbcff80-c446-4489-a361-e69d10888393"}
+2026-12-01T14:53:21.111Z mcp:log Connected Puppeteer
+2026-12-01T14:53:21.411Z mcp:log list_pages browser: resolved
+2026-12-01T14:53:21.413Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:21.477Z mcp:log No DevTools page detected
+2026-12-01T14:53:21.519Z mcp:log list_pages request: {}
+2026-12-01T14:53:21.521Z mcp:log list_pages browser: resolved
+2026-12-01T14:53:21.521Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:21.523Z mcp:log No DevTools page detected
+2026-12-01T14:53:21.535Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T14:53:21.536Z mcp:log new_page browser: resolved
+2026-12-01T14:53:22.222Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:22.223Z mcp:log No DevTools page detected
+2026-12-01T14:53:22.228Z mcp:log list_pages request: {}
+2026-12-01T14:53:22.229Z mcp:log list_pages browser: resolved
+2026-12-01T14:53:22.229Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:22.230Z mcp:log No DevTools page detected
+2026-12-01T14:53:22.241Z mcp:log take_snapshot request: {
+  "pageId": 10
+}
+2026-12-01T14:53:22.241Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:53:22.242Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:22.243Z mcp:log No DevTools page detected
+2026-12-01T14:53:22.257Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:22.258Z mcp:log No DevTools page detected
+2026-12-01T14:53:22.263Z mcp:log click request: {
+  "pageId": 10,
+  "uid": "1_7"
+}
+2026-12-01T14:53:22.263Z mcp:log click browser: resolved
+2026-12-01T14:53:23.072Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:23.073Z mcp:log No DevTools page detected
+2026-12-01T14:53:25.076Z mcp:log take_snapshot request: {
+  "pageId": 10
+}
+2026-12-01T14:53:25.076Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:53:25.077Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:25.078Z mcp:log No DevTools page detected
+2026-12-01T14:53:25.117Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:25.119Z mcp:log No DevTools page detected
+2026-12-01T14:53:25.140Z mcp:log take_screenshot request: {
+  "pageId": 10,
+  "format": "png"
+}
+2026-12-01T14:53:25.140Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:53:25.247Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:25.251Z mcp:log No DevTools page detected
+2026-12-01T14:53:25.628Z mcp:log navigate_page request: {
+  "pageId": 10,
+  "type": "url",
+  "url": "https://huggingface.co/models",
+  "timeout": 30000
+}
+2026-12-01T14:53:25.629Z mcp:log navigate_page browser: resolved
+2026-12-01T14:53:33.745Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:33.746Z mcp:log No DevTools page detected
+2026-12-01T14:53:35.776Z mcp:log take_snapshot request: {
+  "pageId": 10
+}
+2026-12-01T14:53:35.777Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:53:35.778Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:35.779Z mcp:log No DevTools page detected
+2026-12-01T14:53:35.903Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:35.910Z mcp:log No DevTools page detected
+2026-12-01T14:53:35.938Z mcp:log fill request: {
+  "pageId": 10,
+  "uid": "3_111",
+  "value": "Qwen3.5-4B-heretic"
+}
+2026-12-01T14:53:35.938Z mcp:log fill browser: resolved
+2026-12-01T14:53:38.228Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:38.233Z mcp:log No DevTools page detected
+2026-12-01T14:53:39.740Z mcp:log navigate_page request: {
+  "pageId": 10,
+  "type": "url",
+  "url": "https://huggingface.co/p-e-w/Qwen3.5-4B-heretic",
+  "timeout": 30000
+}
+2026-12-01T14:53:39.740Z mcp:log navigate_page browser: resolved
+2026-12-01T14:53:42.746Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:42.749Z mcp:log No DevTools page detected
+2026-12-01T14:53:44.765Z mcp:log take_snapshot request: {
+  "pageId": 10
+}
+2026-12-01T14:53:44.766Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:53:44.766Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:44.767Z mcp:log No DevTools page detected
+2026-12-01T14:53:45.358Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:45.359Z mcp:log No DevTools page detected
+2026-12-01T14:53:45.408Z mcp:log take_screenshot request: {
+  "pageId": 10,
+  "format": "png"
+}
+2026-12-01T14:53:45.408Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:53:47.166Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:47.167Z mcp:log No DevTools page detected
+2026-12-01T14:53:47.379Z mcp:log navigate_page request: {
+  "pageId": 10,
+  "type": "url",
+  "url": "https://huggingface.co/spaces",
+  "timeout": 30000
+}
+2026-12-01T14:53:47.382Z mcp:log navigate_page browser: resolved
+2026-12-01T14:53:51.809Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:51.810Z mcp:log No DevTools page detected
+2026-12-01T14:53:53.819Z mcp:log take_snapshot request: {
+  "pageId": 10
+}
+2026-12-01T14:53:53.820Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:53:53.820Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:53.821Z mcp:log No DevTools page detected
+2026-12-01T14:53:53.940Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:53.949Z mcp:log No DevTools page detected
+2026-12-01T14:53:53.966Z mcp:log take_screenshot request: {
+  "pageId": 10,
+  "format": "png"
+}
+2026-12-01T14:53:53.967Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:53:57.711Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:57.719Z mcp:log No DevTools page detected
+2026-12-01T14:53:57.807Z mcp:log list_pages request: {}
+2026-12-01T14:53:57.808Z mcp:log list_pages browser: resolved
+2026-12-01T14:53:57.808Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:57.809Z mcp:log No DevTools page detected
+2026-12-01T14:53:57.817Z mcp:log select_page request: {
+  "pageId": 2,
+  "bringToFront": true
+}
+2026-12-01T14:53:57.818Z mcp:log select_page browser: resolved
+2026-12-01T14:53:58.509Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:58.545Z mcp:log No DevTools page detected
+2026-12-01T14:53:59.575Z mcp:log take_snapshot request: {
+  "pageId": 2
+}
+2026-12-01T14:53:59.575Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:53:59.575Z mcp:log Getting DevTools UI data
+2026-12-01T14:53:59.583Z mcp:log No DevTools page detected
+2026-12-01T14:54:00.524Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:00.526Z mcp:log No DevTools page detected
+2026-12-01T14:54:00.642Z mcp:log click request: {
+  "pageId": 2,
+  "uid": "6_1765"
+}
+2026-12-01T14:54:00.642Z mcp:log click browser: resolved
+2026-12-01T14:54:01.217Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:01.218Z mcp:log No DevTools page detected
+2026-12-01T14:54:02.220Z mcp:log take_snapshot request: {
+  "pageId": 2
+}
+2026-12-01T14:54:02.220Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:54:02.220Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:02.233Z mcp:log No DevTools page detected
+2026-12-01T14:54:02.735Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:02.761Z mcp:log No DevTools page detected
+2026-12-01T14:54:02.822Z mcp:log take_screenshot request: {
+  "pageId": 2,
+  "format": "png"
+}
+2026-12-01T14:54:02.823Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:54:02.919Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:02.920Z mcp:log No DevTools page detected
+2026-12-01T14:54:03.269Z mcp:log list_pages request: {}
+2026-12-01T14:54:03.269Z mcp:log list_pages browser: resolved
+2026-12-01T14:54:03.269Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:03.270Z mcp:log No DevTools page detected
+2026-12-01T14:54:03.275Z mcp:log new_page request: {
+  "url": "https://drive.google.com/drive/search?q=browser_drive_test_marker.json",
+  "timeout": 30000
+}
+2026-12-01T14:54:03.275Z mcp:log new_page browser: resolved
+2026-12-01T14:54:30.536Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:30.538Z mcp:log No DevTools page detected
+2026-12-01T14:54:30.543Z mcp:log list_pages request: {}
+2026-12-01T14:54:30.543Z mcp:log list_pages browser: resolved
+2026-12-01T14:54:30.543Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:30.548Z mcp:log No DevTools page detected
+2026-12-01T14:54:33.554Z mcp:log take_snapshot request: {
+  "pageId": 11
+}
+2026-12-01T14:54:33.554Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:54:33.554Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:33.555Z mcp:log No DevTools page detected
+2026-12-01T14:54:33.722Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:33.741Z mcp:log No DevTools page detected
+2026-12-01T14:54:33.757Z mcp:log take_screenshot request: {
+  "pageId": 11,
+  "format": "png"
+}
+2026-12-01T14:54:33.758Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:54:36.665Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:36.668Z mcp:log No DevTools page detected
+2026-12-01T14:54:36.823Z mcp:log list_pages request: {}
+2026-12-01T14:54:36.823Z mcp:log list_pages browser: resolved
+2026-12-01T14:54:36.824Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:36.824Z mcp:log No DevTools page detected
+2026-12-01T14:54:36.832Z mcp:log new_page request: {
+  "url": "http://127.0.0.1:49388/",
+  "timeout": 20000
+}
+2026-12-01T14:54:36.832Z mcp:log new_page browser: resolved
+2026-12-01T14:54:43.499Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:43.500Z mcp:log No DevTools page detected
+2026-12-01T14:54:43.507Z mcp:log list_pages request: {}
+2026-12-01T14:54:43.507Z mcp:log list_pages browser: resolved
+2026-12-01T14:54:43.508Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:43.512Z mcp:log No DevTools page detected
+2026-12-01T14:54:45.519Z mcp:log take_screenshot request: {
+  "pageId": 12,
+  "format": "png"
+}
+2026-12-01T14:54:45.519Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:54:45.599Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:45.603Z mcp:log No DevTools page detected
+2026-12-01T14:54:45.674Z mcp:log evaluate_script request: {
+  "pageId": 12,
+  "function": "() => {\n                const panel = document.getElementById('decision-panel-P4.2');\n                if (!panel) return false;\n                const phase = panel.closest('.phase-box');\n                if (phase && !phase.classList.contains('open')) phase.querySelector('.phase-header').click();\n                if (!panel.classList.contains('open')) panel.querySelector('.js-toggle-dp').click();\n                return panel.classList.contains('open');\n            }"
+}
+2026-12-01T14:54:45.674Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:54:46.035Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:46.038Z mcp:log No DevTools page detected
+2026-12-01T14:54:46.041Z mcp:log take_snapshot request: {
+  "pageId": 12
+}
+2026-12-01T14:54:46.041Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:54:46.041Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:46.042Z mcp:log No DevTools page detected
+2026-12-01T14:54:46.759Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:46.783Z mcp:log No DevTools page detected
+2026-12-01T14:54:46.943Z mcp:log click request: {
+  "pageId": 12,
+  "uid": "9_841"
+}
+2026-12-01T14:54:46.944Z mcp:log click browser: resolved
+2026-12-01T14:54:47.398Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:47.399Z mcp:log No DevTools page detected
+2026-12-01T14:54:47.400Z mcp:log evaluate_script request: {
+  "pageId": 12,
+  "function": "async () => {\n                const deadline = Date.now() + 10000;\n                do {\n                    const modal = document.querySelector('#doc-viewer-modal.open');\n                    const body = modal?.querySelector('#doc-modal-body');\n                    if (modal?.querySelector('#doc-modal-meta').innerText.includes('research/model_research_report.md')\n                        && body?.querySelector('h1, h2, h3')) {\n                        return !body.innerText.includes('@@CODESPAN');\n                    }\n                    await new Promise(resolve => setTimeout(resolve, 200));\n                } while (Date.now() < deadline);\n                return false;\n            }"
+}
+2026-12-01T14:54:47.401Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:54:51.296Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:51.297Z mcp:log No DevTools page detected
+2026-12-01T14:54:51.298Z mcp:log take_snapshot request: {
+  "pageId": 12
+}
+2026-12-01T14:54:51.298Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:54:51.298Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:51.299Z mcp:log No DevTools page detected
+2026-12-01T14:54:52.188Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:52.189Z mcp:log No DevTools page detected
+2026-12-01T14:54:52.254Z mcp:log take_screenshot request: {
+  "pageId": 12,
+  "format": "png"
+}
+2026-12-01T14:54:52.254Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:54:52.334Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:52.335Z mcp:log No DevTools page detected
+2026-12-01T14:54:52.454Z mcp:log click request: {
+  "pageId": 12,
+  "uid": "10_10"
+}
+2026-12-01T14:54:52.454Z mcp:log click browser: resolved
+2026-12-01T14:54:52.950Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:52.952Z mcp:log No DevTools page detected
+2026-12-01T14:54:52.967Z mcp:log take_snapshot request: {
+  "pageId": 12
+}
+2026-12-01T14:54:52.967Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:54:52.967Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:52.970Z mcp:log No DevTools page detected
+2026-12-01T14:54:53.549Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:53.557Z mcp:log No DevTools page detected
+2026-12-01T14:54:53.612Z mcp:log click request: {
+  "pageId": 12,
+  "uid": "9_36"
+}
+2026-12-01T14:54:53.612Z mcp:log click browser: resolved
+2026-12-01T14:54:53.999Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:54.000Z mcp:log No DevTools page detected
+2026-12-01T14:54:54.006Z mcp:log evaluate_script request: {
+  "pageId": 12,
+  "function": "() => Boolean(document.querySelector('#tab-L.active'))"
+}
+2026-12-01T14:54:54.006Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:54:54.233Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:54.235Z mcp:log No DevTools page detected
+2026-12-01T14:54:54.236Z mcp:log take_screenshot request: {
+  "pageId": 12,
+  "format": "png"
+}
+2026-12-01T14:54:54.237Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:54:54.368Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:54.405Z mcp:log No DevTools page detected
+2026-12-01T14:54:54.787Z mcp:log take_snapshot request: {
+  "pageId": 12
+}
+2026-12-01T14:54:54.787Z mcp:log take_snapshot browser: resolved
+2026-12-01T14:54:54.787Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:54.788Z mcp:log No DevTools page detected
+2026-12-01T14:54:56.586Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:56.588Z mcp:log No DevTools page detected
+2026-12-01T14:54:56.607Z mcp:log click request: {
+  "pageId": 12,
+  "uid": "9_37"
+}
+2026-12-01T14:54:56.607Z mcp:log click browser: resolved
+2026-12-01T14:54:57.945Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:57.947Z mcp:log No DevTools page detected
+2026-12-01T14:54:57.949Z mcp:log evaluate_script request: {
+  "pageId": 12,
+  "function": "() => Boolean(document.querySelector('#tab-M.active'))"
+}
+2026-12-01T14:54:57.949Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:54:58.170Z mcp:log Getting DevTools UI data
+2026-12-01T14:54:58.172Z mcp:log No DevTools page detected
+2026-12-01T14:54:58.179Z mcp:log take_screenshot request: {
+  "pageId": 12,
+  "format": "png"
+}
+2026-12-01T14:54:58.180Z mcp:log take_screenshot browser: resolved
+2026-12-01T14:55:00.584Z mcp:log Getting DevTools UI data
+2026-12-01T14:55:00.585Z mcp:log No DevTools page detected
+2026-12-01T14:55:01.035Z mcp:log evaluate_script request: {
+  "pageId": 12,
+  "function": "() => ({\n                models: BUNDLE.models.length,\n                docs: BUNDLE.documents.length,\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                cu: BUNDLE.project_state.budget.starting_compute_units\n            })"
+}
+2026-12-01T14:55:01.036Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:55:04.718Z mcp:log Getting DevTools UI data
+2026-12-01T14:55:04.719Z mcp:log No DevTools page detected
+2026-12-01T14:55:04.732Z mcp:log list_console_messages request: {
+  "pageId": 12,
+  "includePreservedMessages": false,
+  "includeStackTraces": true
+}
+2026-12-01T14:55:04.733Z mcp:log list_console_messages browser: resolved
+2026-12-01T14:55:04.733Z mcp:log Getting DevTools UI data
+2026-12-01T14:55:04.741Z mcp:log No DevTools page detected
+2026-12-01T14:55:04.875Z mcp:log list_network_requests request: {
+  "pageId": 12,
+  "includePreservedRequests": false
+}
+2026-12-01T14:55:04.875Z mcp:log list_network_requests browser: resolved
+2026-12-01T14:55:04.882Z mcp:log Getting DevTools UI data
+2026-12-01T14:55:04.884Z mcp:log No DevTools page detected
+2026-12-01T14:55:04.884Z mcp:log Getting DevTools UI data
+2026-12-01T14:55:04.886Z mcp:log No DevTools page detected
+2026-12-01T14:55:04.889Z mcp:log navigate_page request: {
+  "pageId": 12,
+  "type": "reload",
+  "timeout": 15000
+}
+2026-12-01T14:55:04.890Z mcp:log navigate_page browser: resolved
+2026-12-01T14:55:21.911Z mcp:log Getting DevTools UI data
+2026-12-01T14:55:21.912Z mcp:log No DevTools page detected
+2026-12-01T14:55:23.424Z mcp:log evaluate_script request: {
+  "pageId": 12,
+  "function": "() => ({\n                trackerActive: Boolean(document.querySelector('#tab-A.active')),\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                models: BUNDLE.models.length\n            })"
+}
+2026-12-01T14:55:23.424Z mcp:log evaluate_script browser: resolved
+2026-12-01T14:55:23.667Z mcp:log Getting DevTools UI data
+2026-12-01T14:55:23.668Z mcp:log No DevTools page detected
+2026-12-01T14:55:24.447Z mcp:log Shutting down (stdin end)
+2026-12-01T15:02:05.795Z mcp:log Starting Chrome DevTools MCP Server v1.14.0
+2026-12-01T15:02:06.281Z mcp:log Chrome DevTools MCP Server connected
+2026-12-01T15:02:06.469Z mcp:log list_pages request: {}
+2026-12-01T15:02:06.471Z mcp:log Connecting Puppeteer to  {"defaultViewport":null,"handleDevToolsAsPage":true,"wsOptions":{"keepAlive":true},"browserWSEndpoint":"ws://127.0.0.1:9222/devtools/browser/8fbcff80-c446-4489-a361-e69d10888393"}
+2026-12-01T15:02:07.999Z mcp:log Connected Puppeteer
+2026-12-01T15:02:08.280Z mcp:log list_pages browser: resolved
+2026-12-01T15:02:08.282Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:08.333Z mcp:log No DevTools page detected
+2026-12-01T15:02:08.366Z mcp:log list_pages request: {}
+2026-12-01T15:02:08.367Z mcp:log list_pages browser: resolved
+2026-12-01T15:02:08.368Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:08.371Z mcp:log No DevTools page detected
+2026-12-01T15:02:08.399Z mcp:log new_page request: {
+  "url": "https://example.org",
+  "timeout": 20000
+}
+2026-12-01T15:02:08.400Z mcp:log new_page browser: resolved
+2026-12-01T15:02:13.013Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:13.014Z mcp:log No DevTools page detected
+2026-12-01T15:02:13.022Z mcp:log list_pages request: {}
+2026-12-01T15:02:13.022Z mcp:log list_pages browser: resolved
+2026-12-01T15:02:13.022Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:13.024Z mcp:log No DevTools page detected
+2026-12-01T15:02:13.034Z mcp:log take_snapshot request: {
+  "pageId": 14
+}
+2026-12-01T15:02:13.035Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:02:13.035Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:13.036Z mcp:log No DevTools page detected
+2026-12-01T15:02:13.052Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:13.053Z mcp:log No DevTools page detected
+2026-12-01T15:02:13.062Z mcp:log click request: {
+  "pageId": 14,
+  "uid": "1_7"
+}
+2026-12-01T15:02:13.062Z mcp:log click browser: resolved
+2026-12-01T15:02:19.287Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:19.302Z mcp:log No DevTools page detected
+2026-12-01T15:02:21.305Z mcp:log take_snapshot request: {
+  "pageId": 14
+}
+2026-12-01T15:02:21.306Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:02:21.308Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:21.311Z mcp:log No DevTools page detected
+2026-12-01T15:02:21.513Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:21.523Z mcp:log No DevTools page detected
+2026-12-01T15:02:21.536Z mcp:log take_screenshot request: {
+  "pageId": 14,
+  "format": "png"
+}
+2026-12-01T15:02:21.536Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:02:24.103Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:24.104Z mcp:log No DevTools page detected
+2026-12-01T15:02:24.319Z mcp:log navigate_page request: {
+  "pageId": 14,
+  "type": "url",
+  "url": "https://huggingface.co/models",
+  "timeout": 30000
+}
+2026-12-01T15:02:24.319Z mcp:log navigate_page browser: resolved
+2026-12-01T15:02:31.847Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:31.848Z mcp:log No DevTools page detected
+2026-12-01T15:02:33.866Z mcp:log take_snapshot request: {
+  "pageId": 14
+}
+2026-12-01T15:02:33.866Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:02:33.867Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:33.869Z mcp:log No DevTools page detected
+2026-12-01T15:02:34.136Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:34.138Z mcp:log No DevTools page detected
+2026-12-01T15:02:34.174Z mcp:log fill request: {
+  "pageId": 14,
+  "uid": "3_108",
+  "value": "Qwen3.5-4B-heretic"
+}
+2026-12-01T15:02:34.175Z mcp:log fill browser: resolved
+2026-12-01T15:02:36.027Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:36.029Z mcp:log No DevTools page detected
+2026-12-01T15:02:38.034Z mcp:log take_snapshot request: {
+  "pageId": 14
+}
+2026-12-01T15:02:38.035Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:02:38.035Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:38.037Z mcp:log No DevTools page detected
+2026-12-01T15:02:38.174Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:38.175Z mcp:log No DevTools page detected
+2026-12-01T15:02:38.201Z mcp:log navigate_page request: {
+  "pageId": 14,
+  "type": "url",
+  "url": "https://huggingface.co/p-e-w/Qwen3.5-4B-heretic",
+  "timeout": 30000
+}
+2026-12-01T15:02:38.201Z mcp:log navigate_page browser: resolved
+2026-12-01T15:02:49.657Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:49.658Z mcp:log No DevTools page detected
+2026-12-01T15:02:51.664Z mcp:log take_snapshot request: {
+  "pageId": 14
+}
+2026-12-01T15:02:51.665Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:02:51.665Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:51.667Z mcp:log No DevTools page detected
+2026-12-01T15:02:51.952Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:51.963Z mcp:log No DevTools page detected
+2026-12-01T15:02:52.004Z mcp:log take_screenshot request: {
+  "pageId": 14,
+  "format": "png"
+}
+2026-12-01T15:02:52.004Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:02:52.992Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:52.996Z mcp:log No DevTools page detected
+2026-12-01T15:02:53.275Z mcp:log navigate_page request: {
+  "pageId": 14,
+  "type": "url",
+  "url": "https://huggingface.co/spaces",
+  "timeout": 30000
+}
+2026-12-01T15:02:53.275Z mcp:log navigate_page browser: resolved
+2026-12-01T15:02:57.630Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:57.631Z mcp:log No DevTools page detected
+2026-12-01T15:02:59.637Z mcp:log take_snapshot request: {
+  "pageId": 14
+}
+2026-12-01T15:02:59.637Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:02:59.637Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:59.640Z mcp:log No DevTools page detected
+2026-12-01T15:02:59.834Z mcp:log Getting DevTools UI data
+2026-12-01T15:02:59.835Z mcp:log No DevTools page detected
+2026-12-01T15:02:59.871Z mcp:log take_screenshot request: {
+  "pageId": 14,
+  "format": "png"
+}
+2026-12-01T15:02:59.873Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:03:00.568Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:00.569Z mcp:log No DevTools page detected
+2026-12-01T15:03:00.742Z mcp:log list_pages request: {}
+2026-12-01T15:03:00.742Z mcp:log list_pages browser: resolved
+2026-12-01T15:03:00.742Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:00.743Z mcp:log No DevTools page detected
+2026-12-01T15:03:00.752Z mcp:log select_page request: {
+  "pageId": 2,
+  "bringToFront": true
+}
+2026-12-01T15:03:00.758Z mcp:log select_page browser: resolved
+2026-12-01T15:03:03.458Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:03.947Z mcp:log No DevTools page detected
+2026-12-01T15:03:05.470Z mcp:log take_snapshot request: {
+  "pageId": 2
+}
+2026-12-01T15:03:05.470Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:03:05.470Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:05.509Z mcp:log No DevTools page detected
+2026-12-01T15:03:06.400Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:06.401Z mcp:log No DevTools page detected
+2026-12-01T15:03:06.592Z mcp:log click request: {
+  "pageId": 2,
+  "uid": "7_1808"
+}
+2026-12-01T15:03:06.593Z mcp:log click browser: resolved
+2026-12-01T15:03:07.236Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:07.242Z mcp:log No DevTools page detected
+2026-12-01T15:03:08.247Z mcp:log take_snapshot request: {
+  "pageId": 2
+}
+2026-12-01T15:03:08.247Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:03:08.247Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:08.249Z mcp:log No DevTools page detected
+2026-12-01T15:03:08.965Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:08.966Z mcp:log No DevTools page detected
+2026-12-01T15:03:09.130Z mcp:log take_screenshot request: {
+  "pageId": 2,
+  "format": "png"
+}
+2026-12-01T15:03:09.134Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:03:09.267Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:09.268Z mcp:log No DevTools page detected
+2026-12-01T15:03:10.150Z mcp:log list_pages request: {}
+2026-12-01T15:03:10.163Z mcp:log list_pages browser: resolved
+2026-12-01T15:03:10.164Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:10.183Z mcp:log No DevTools page detected
+2026-12-01T15:03:10.198Z mcp:log new_page request: {
+  "url": "https://drive.google.com/drive/search?q=browser_drive_test_marker.json",
+  "timeout": 30000
+}
+2026-12-01T15:03:10.199Z mcp:log new_page browser: resolved
+2026-12-01T15:03:21.452Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:21.529Z mcp:log No DevTools page detected
+2026-12-01T15:03:21.567Z mcp:log list_pages request: {}
+2026-12-01T15:03:21.567Z mcp:log list_pages browser: resolved
+2026-12-01T15:03:21.567Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:21.576Z mcp:log No DevTools page detected
+2026-12-01T15:03:24.612Z mcp:log take_snapshot request: {
+  "pageId": 15
+}
+2026-12-01T15:03:24.612Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:03:24.612Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:24.667Z mcp:log No DevTools page detected
+2026-12-01T15:03:24.963Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:24.974Z mcp:log No DevTools page detected
+2026-12-01T15:03:24.981Z mcp:log take_screenshot request: {
+  "pageId": 15,
+  "format": "png"
+}
+2026-12-01T15:03:24.982Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:03:25.214Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:25.316Z mcp:log No DevTools page detected
+2026-12-01T15:03:25.537Z mcp:log list_pages request: {}
+2026-12-01T15:03:25.537Z mcp:log list_pages browser: resolved
+2026-12-01T15:03:25.539Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:25.550Z mcp:log No DevTools page detected
+2026-12-01T15:03:25.585Z mcp:log new_page request: {
+  "url": "http://127.0.0.1:61711/",
+  "timeout": 20000
+}
+2026-12-01T15:03:25.586Z mcp:log new_page browser: resolved
+2026-12-01T15:03:39.710Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:39.711Z mcp:log No DevTools page detected
+2026-12-01T15:03:39.717Z mcp:log list_pages request: {}
+2026-12-01T15:03:39.717Z mcp:log list_pages browser: resolved
+2026-12-01T15:03:39.717Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:39.718Z mcp:log No DevTools page detected
+2026-12-01T15:03:41.743Z mcp:log take_screenshot request: {
+  "pageId": 16,
+  "format": "png"
+}
+2026-12-01T15:03:41.743Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:03:41.827Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:41.828Z mcp:log No DevTools page detected
+2026-12-01T15:03:41.901Z mcp:log evaluate_script request: {
+  "pageId": 16,
+  "function": "() => {\n                const panel = document.getElementById('decision-panel-P4.2');\n                if (!panel) return false;\n                const phase = panel.closest('.phase-box');\n                if (phase && !phase.classList.contains('open')) phase.querySelector('.phase-header').click();\n                if (!panel.classList.contains('open')) panel.querySelector('.js-toggle-dp').click();\n                return panel.classList.contains('open');\n            }"
+}
+2026-12-01T15:03:41.901Z mcp:log evaluate_script browser: resolved
+2026-12-01T15:03:42.228Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:42.229Z mcp:log No DevTools page detected
+2026-12-01T15:03:42.231Z mcp:log take_snapshot request: {
+  "pageId": 16
+}
+2026-12-01T15:03:42.231Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:03:42.231Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:42.232Z mcp:log No DevTools page detected
+2026-12-01T15:03:42.713Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:42.731Z mcp:log No DevTools page detected
+2026-12-01T15:03:42.813Z mcp:log click request: {
+  "pageId": 16,
+  "uid": "10_841"
+}
+2026-12-01T15:03:42.813Z mcp:log click browser: resolved
+2026-12-01T15:03:43.126Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:43.128Z mcp:log No DevTools page detected
+2026-12-01T15:03:43.129Z mcp:log evaluate_script request: {
+  "pageId": 16,
+  "function": "async () => {\n                const deadline = Date.now() + 10000;\n                do {\n                    const modal = document.querySelector('#doc-viewer-modal.open');\n                    const body = modal?.querySelector('#doc-modal-body');\n                    if (modal?.querySelector('#doc-modal-meta').innerText.includes('research/model_research_report.md')\n                        && body?.querySelector('h1, h2, h3')) {\n                        return !body.innerText.includes('@@CODESPAN');\n                    }\n                    await new Promise(resolve => setTimeout(resolve, 200));\n                } while (Date.now() < deadline);\n                return false;\n            }"
+}
+2026-12-01T15:03:43.129Z mcp:log evaluate_script browser: resolved
+2026-12-01T15:03:46.059Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:46.060Z mcp:log No DevTools page detected
+2026-12-01T15:03:46.062Z mcp:log take_snapshot request: {
+  "pageId": 16
+}
+2026-12-01T15:03:46.062Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:03:46.062Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:46.064Z mcp:log No DevTools page detected
+2026-12-01T15:03:46.559Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:46.563Z mcp:log No DevTools page detected
+2026-12-01T15:03:46.666Z mcp:log take_screenshot request: {
+  "pageId": 16,
+  "format": "png"
+}
+2026-12-01T15:03:46.666Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:03:46.797Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:46.807Z mcp:log No DevTools page detected
+2026-12-01T15:03:47.689Z mcp:log click request: {
+  "pageId": 16,
+  "uid": "11_10"
+}
+2026-12-01T15:03:47.689Z mcp:log click browser: resolved
+2026-12-01T15:03:48.163Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:48.164Z mcp:log No DevTools page detected
+2026-12-01T15:03:48.166Z mcp:log take_snapshot request: {
+  "pageId": 16
+}
+2026-12-01T15:03:48.166Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:03:48.166Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:48.167Z mcp:log No DevTools page detected
+2026-12-01T15:03:48.688Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:48.690Z mcp:log No DevTools page detected
+2026-12-01T15:03:48.744Z mcp:log click request: {
+  "pageId": 16,
+  "uid": "10_36"
+}
+2026-12-01T15:03:48.744Z mcp:log click browser: resolved
+2026-12-01T15:03:49.206Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:49.208Z mcp:log No DevTools page detected
+2026-12-01T15:03:49.231Z mcp:log evaluate_script request: {
+  "pageId": 16,
+  "function": "() => Boolean(document.querySelector('#tab-L.active'))"
+}
+2026-12-01T15:03:49.231Z mcp:log evaluate_script browser: resolved
+2026-12-01T15:03:49.516Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:49.518Z mcp:log No DevTools page detected
+2026-12-01T15:03:49.525Z mcp:log take_screenshot request: {
+  "pageId": 16,
+  "format": "png"
+}
+2026-12-01T15:03:49.525Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:03:49.626Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:49.628Z mcp:log No DevTools page detected
+2026-12-01T15:03:49.909Z mcp:log take_snapshot request: {
+  "pageId": 16
+}
+2026-12-01T15:03:49.909Z mcp:log take_snapshot browser: resolved
+2026-12-01T15:03:49.910Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:49.911Z mcp:log No DevTools page detected
+2026-12-01T15:03:50.116Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:50.117Z mcp:log No DevTools page detected
+2026-12-01T15:03:50.126Z mcp:log click request: {
+  "pageId": 16,
+  "uid": "10_37"
+}
+2026-12-01T15:03:50.127Z mcp:log click browser: resolved
+2026-12-01T15:03:51.372Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:51.373Z mcp:log No DevTools page detected
+2026-12-01T15:03:51.376Z mcp:log evaluate_script request: {
+  "pageId": 16,
+  "function": "() => Boolean(document.querySelector('#tab-M.active'))"
+}
+2026-12-01T15:03:51.376Z mcp:log evaluate_script browser: resolved
+2026-12-01T15:03:51.607Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:51.608Z mcp:log No DevTools page detected
+2026-12-01T15:03:51.610Z mcp:log take_screenshot request: {
+  "pageId": 16,
+  "format": "png"
+}
+2026-12-01T15:03:51.610Z mcp:log take_screenshot browser: resolved
+2026-12-01T15:03:51.692Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:51.701Z mcp:log No DevTools page detected
+2026-12-01T15:03:51.849Z mcp:log evaluate_script request: {
+  "pageId": 16,
+  "function": "() => ({\n                models: BUNDLE.models.length,\n                docs: BUNDLE.documents.length,\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                cu: BUNDLE.project_state.budget.starting_compute_units\n            })"
+}
+2026-12-01T15:03:51.851Z mcp:log evaluate_script browser: resolved
+2026-12-01T15:03:52.074Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:52.075Z mcp:log No DevTools page detected
+2026-12-01T15:03:52.079Z mcp:log list_console_messages request: {
+  "pageId": 16,
+  "includePreservedMessages": false,
+  "includeStackTraces": true
+}
+2026-12-01T15:03:52.079Z mcp:log list_console_messages browser: resolved
+2026-12-01T15:03:52.080Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:52.080Z mcp:log No DevTools page detected
+2026-12-01T15:03:52.147Z mcp:log list_network_requests request: {
+  "pageId": 16,
+  "includePreservedRequests": false
+}
+2026-12-01T15:03:52.147Z mcp:log list_network_requests browser: resolved
+2026-12-01T15:03:52.147Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:52.148Z mcp:log No DevTools page detected
+2026-12-01T15:03:52.149Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:52.150Z mcp:log No DevTools page detected
+2026-12-01T15:03:52.157Z mcp:log navigate_page request: {
+  "pageId": 16,
+  "type": "reload",
+  "timeout": 20000
+}
+2026-12-01T15:03:52.157Z mcp:log navigate_page browser: resolved
+2026-12-01T15:03:56.191Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:56.192Z mcp:log No DevTools page detected
+2026-12-01T15:03:57.713Z mcp:log evaluate_script request: {
+  "pageId": 16,
+  "function": "() => ({\n                trackerActive: Boolean(document.querySelector('#tab-A.active')),\n                gate: BUNDLE.project_state.human_approval_gate_status,\n                models: BUNDLE.models.length\n            })"
+}
+2026-12-01T15:03:57.713Z mcp:log evaluate_script browser: resolved
+2026-12-01T15:03:57.950Z mcp:log Getting DevTools UI data
+2026-12-01T15:03:57.951Z mcp:log No DevTools page detected
+2026-12-01T15:03:58.312Z mcp:log Shutting down (stdin end)
