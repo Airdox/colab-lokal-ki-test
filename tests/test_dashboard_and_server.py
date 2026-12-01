@@ -471,7 +471,7 @@ def test_apply_decision_cli_and_serve_cli(tmp_path: Path, monkeypatch):
     )
     res = apply_decision_to_drive(store, defer_decision)
     assert res["ok"] is True
-    p42 = next(s for s in res["bundle"]["project_state"]["phases"] for s in p["subtasks"] if s["id"] == "P4.2")
+    p42 = next(s for p in res["bundle"]["project_state"]["phases"] for s in p["subtasks"] if s["id"] == "P4.2")
     assert p42["status"] == "Blockiert"
     assert p42["checked"] is False
 

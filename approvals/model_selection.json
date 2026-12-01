@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "approval_version": 1,
+  "created_at_utc": "2026-12-01T08:23:33Z",
+  "approved_by_user": false,
+  "confirmation_note": "Nutzer-Auswahl aus Dashboard uebernommen; Startguthaben Colab Compute Units noch offen.",
+  "starting_colab_compute_units": null,
+  "budget_cap_percent": 50.0,
+  "model_decisions": {
+    "qwen35_4b_base": "TESTEN / AUFNEHMEN",
+    "qwen35_4b_heretic_pew": "TESTEN / AUFNEHMEN",
+    "qwen35_4b_abliterated_huihui": "TESTEN / AUFNEHMEN",
+    "qwen35_9b_abliterated_huihui": "TESTEN / AUFNEHMEN"
+  },
+  "download_approvals": {
+    "qwen35_4b_base": true,
+    "qwen35_4b_heretic_pew": true,
+    "qwen35_4b_heretic_saidutta": true,
+    "qwen35_4b_abliterated_huihui": true,
+    "qwen35_4b_hauhau_aggressive": true,
+    "qwen35_9b_base": true,
+    "qwen35_9b_abliterated_huihui": true
+  },
+  "pair_decisions": {
+    "PAIR-QWEN35-4B-HERETIC": "TESTEN / AUFNEHMEN",
+    "PAIR-QWEN35-4B-ABLIT": "TESTEN / AUFNEHMEN"
+  },
+  "excluded_locked_ids": []
+}
