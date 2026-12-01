@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "execution_env": "colab",
+  "batches": {
+    "colab_20261201T165108Z_ecd523": {
+      "batch_id": "colab_20261201T165108Z_ecd523",
+      "status": "aborted_thinking_truncation",
+      "raw_results_path": "results/raw/colab_colab_20261201T165108Z_ecd523.jsonl",
+      "updated_at_utc": "2026-12-01T17:15:52Z",
+      "completed_count": 19,
+      "total_target": 120,
+      "used_compute_units": 0.56658,
+      "hardware_tier": "T4",
+      "gpu_name": "Tesla T4",
+      "note": "Pilot-Vorfeldlauf gestoppt (19/120 in bf16): 18/19 Antworten bei 512 Tokens im Thinking Process abgeschnitten; 0% saubere Code/JSON-Antworten. Rohdaten zu Prüfzwecken archiviert; sauberer Neustart mit enable_thinking=False."
+    }
+  },
+  "latest_batch_id": "colab_20261201T165108Z_ecd523",
+  "updated_at_utc": "2026-12-01T17:15:52Z"
+}
