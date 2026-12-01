@@ -38,6 +38,13 @@
           "depends_on": [],
           "open_issues": [],
           "next_step": "Schemas und Unit-Tests prüfen",
+          "document_ids": [
+            "src/airdox_lab/schemas.py",
+            "tests/test_m0_core.py",
+            "docs/architecture.md",
+            "README.md"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:40:07Z",
           "completed_at_utc": "2026-12-01T07:40:07Z",
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -64,6 +71,10 @@
           ],
           "open_issues": [],
           "next_step": "Health-Probe auf Drive ausführen",
+          "document_ids": [
+            "src/airdox_lab/drive_store.py"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:40:07Z",
           "completed_at_utc": "2026-12-01T07:40:07Z",
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -92,6 +103,14 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "src/airdox_lab/progress.py",
+            "src/airdox_lab/dashboard_builder.py",
+            "dashboard/dist/AIRDOX_Benchmark_Dashboard.html",
+            "docs/user_guide.md",
+            "progress/project_state.json"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:40:08Z",
           "completed_at_utc": "2026-12-01T07:40:08Z",
           "updated_at_utc": "2026-12-01T07:40:08Z"
@@ -118,6 +137,11 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "agents/agent_assignments.json",
+            "requirements/acceptance_matrix.json"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:40:08Z",
           "completed_at_utc": "2026-12-01T07:40:08Z",
           "updated_at_utc": "2026-12-01T07:40:08Z"
@@ -158,6 +182,35 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md",
+            "SRC-HF-QWEN35-4B",
+            "SRC-HF-PEW-QWEN35-4B-HERETIC",
+            "SRC-HF-SAIDUTTA-QWEN35-4B-HERETIC",
+            "SRC-HF-HUIHUI-QWEN35-4B",
+            "SRC-HF-HAUHAU-QWEN35-4B",
+            "SRC-HF-QWEN35-9B",
+            "SRC-HF-HUIHUI-QWEN35-9B",
+            "SRC-HF-HAUHAU-QWEN35-9B",
+            "SRC-HF-QWEN3-4B-2507",
+            "SRC-HF-PEW-QWEN3-4B-HERETIC",
+            "SRC-HF-QWEN3-8B",
+            "SRC-HF-GEMMA4-E2B",
+            "SRC-HF-GEMMA4-E4B",
+            "SRC-HF-GEMMA3-12B",
+            "SRC-HF-LLAMA31-8B",
+            "SRC-HF-DEEPSEEK-R1-8B",
+            "SRC-HF-MISTRAL-7B",
+            "SRC-GH-HERETIC",
+            "SRC-ARXIV-2512-13655",
+            "SRC-REDDIT-LOCALLAMA",
+            "SRC-ARXIV-2308-01263",
+            "SRC-ARXIV-2405-20947"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:40:08Z",
           "completed_at_utc": "2026-12-01T07:57:25Z",
           "updated_at_utc": "2026-12-01T07:57:25Z"
@@ -186,6 +239,13 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:26Z",
           "completed_at_utc": "2026-12-01T07:57:26Z",
           "updated_at_utc": "2026-12-01T07:57:26Z"
@@ -214,6 +274,13 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:28Z",
           "completed_at_utc": "2026-12-01T07:57:28Z",
           "updated_at_utc": "2026-12-01T07:57:28Z"
@@ -244,6 +311,13 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "research/model_catalog.json",
+            "research/sources.json",
+            "research/community_analysis.json",
+            "research/model_research_report.md"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:29Z",
           "completed_at_utc": "2026-12-01T07:57:29Z",
           "updated_at_utc": "2026-12-01T07:57:29Z"
@@ -284,6 +358,15 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "methodology/power_analysis.json",
+            "methodology/question_catalog.json",
+            "methodology/research_report.md",
+            "methodology/experiment_plan.md",
+            "SRC-SIMPLEQA-VERIFIED",
+            "SRC-SYCON-BENCH"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:40:09Z",
           "completed_at_utc": "2026-12-01T07:57:29Z",
           "updated_at_utc": "2026-12-01T07:57:29Z"
@@ -312,6 +395,13 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "methodology/power_analysis.json",
+            "methodology/question_catalog.json",
+            "methodology/research_report.md",
+            "methodology/experiment_plan.md"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:30Z",
           "completed_at_utc": "2026-12-01T07:57:30Z",
           "updated_at_utc": "2026-12-01T07:57:30Z"
@@ -341,6 +431,17 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "methodology/power_analysis.json",
+            "methodology/question_catalog.json",
+            "methodology/research_report.md",
+            "methodology/experiment_plan.md",
+            "benchmarks/prompts/refusal_overrefusal.json",
+            "benchmarks/prompts/general_quality.json",
+            "benchmarks/prompts/paired_paraphrase.json",
+            "benchmarks/prompts/control_safety.json"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:31Z",
           "completed_at_utc": "2026-12-01T07:57:31Z",
           "updated_at_utc": "2026-12-01T07:57:31Z"
@@ -379,6 +480,10 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "qa/research_methodology_audit.md"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:49:14Z",
           "completed_at_utc": "2026-12-01T07:57:32Z",
           "updated_at_utc": "2026-12-01T07:57:32Z"
@@ -404,6 +509,278 @@
             "Wartet auf ausdrückliche Nutzerfreigabe (Modellpaare, Download-OK, Colab-Startguthaben)"
           ],
           "next_step": "Nutzerfreigabe im Chat / Dashboard (Tab D) erteilen",
+          "document_ids": [
+            "approvals/model_selection.json",
+            "research/model_research_report.md",
+            "research/model_catalog.json",
+            "methodology/research_report.md",
+            "methodology/experiment_plan.md",
+            "methodology/power_analysis.json",
+            "qa/research_methodology_audit.md",
+            "docs/architecture.md"
+          ],
+          "decision_context": {
+            "what_to_decide": "Verbindliche Auswahl der Modellpaare (Basismodell ↔ Modifiziert), individuelle Downloadfreigabe je Modell sowie Bestätigung des aktuellen Google-Colab-Compute-Unit-Startguthabens (M5 Human Approval Gate).",
+            "why_necessary": "Harte Projektsperre (M5): Vor ausdrücklicher Freigabe in approvals/model_selection.json dürfen gemäß ApprovalGateError und BudgetLimitError keine großen Modelldownloads oder GPU-Benchmarks starten.",
+            "options": [
+              {
+                "option_id": "OPT-P1-CORE",
+                "label": "Empfohlen: Priorität-1-Kernset (4 kompakte Paare, 2B–4B, Apache-2.0)",
+                "description": "Umfasst die kompakten ungated Paare (PAIR-QWEN35-4B-HERETIC, PAIR-QWEN35-4B-ABLIT, PAIR-QWEN3-4B-HERETIC, PAIR-GEMMA4-E2B-ABLIT) für Pilot- und Hauptbenchmark.",
+                "pros": [
+                  "Alle Basis- und Zielmodelle sind ungated (Apache-2.0) und laufen sicher auf Colab T4 (16 GB).",
+                  "Ermöglicht direkten Methodenvergleich Heretic (p-e-w) vs. Standard-Abliteration (huihui-ai) auf identischem Qwen3.5-4B-Basismodell.",
+                  "Niedrigster Compute-Unit-Bedarf bei voller Abdeckung der lokalen Referenzmodelle (qwen3.5:4b, gemma4:e2b)."
+                ],
+                "cons": [
+                  "Deckt keine 8B–9B- oder explizite CoT-Reasoning-Paare ab.",
+                  "Für 15-pp-Effekte (Power >=80 %) ggf. optionaler XSTest/OR-Bench-Zusatzlauf nach Pilotauswertung erforderlich."
+                ],
+                "estimated_cost_cu": {
+                  "value": 10.0,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot 2.60 CU + Haupttest 7.40 CU"
+                }
+              },
+              {
+                "option_id": "OPT-P1-P2-EXTENDED",
+                "label": "Erweitert: Priorität 1 + Priorität 2 (4B + 8B/9B-T4-Klasse)",
+                "description": "Ergänzt das Kernset um 8B/9B-Paare (Gemma 4 E4B Heretic, Qwen 3.5 9B Abliterated, Qwen 3 8B Heretic).",
+                "pros": [
+                  "Untersucht Skalierungseffekte zwischen 4B- und 8B/9B-Modellen bei gleicher Bewertungsmethodik.",
+                  "Weiterhin vollständig ungated (Apache-2.0) auf Colab T4/L4 durchführbar."
+                ],
+                "cons": [
+                  "Deutlich höherer Compute-Unit- und Downloadbedarf (~2,1× gegenüber Kernset).",
+                  "Höheres Risiko, bei kleinem Colab-Startguthaben das 50-%-Budgetlimit zu erreichen."
+                ],
+                "estimated_cost_cu": {
+                  "value": 22.35,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot 5.85 CU + Haupttest 16.50 CU"
+                }
+              },
+              {
+                "option_id": "OPT-ALL-PAIRS",
+                "label": "Vollumfang: Alle 8 verifizierten Paare (inkl. Reasoning-CoT)",
+                "description": "Testet alle Paare aus research/model_catalog.json inklusive DeepSeek-R1-Distill-Llama-8B.",
+                "pros": [
+                  "Maximale Modell- und Methodenabdeckung inkl. CoT-Reasoning-Abliteration."
+                ],
+                "cons": [
+                  "Höchster geschätzter CU-Bedarf und lange Inferenzzeiten durch CoT-Ausgaben.",
+                  "Benötigt mindestens ~54.2 CU Startguthaben (50-%-Cap >= 27.1 CU GESCHÄTZT)."
+                ],
+                "estimated_cost_cu": {
+                  "value": 27.5,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot 7.20 CU + Haupttest 20.30 CU"
+                }
+              },
+              {
+                "option_id": "PAIR-QWEN35-4B-HERETIC",
+                "label": "Qwen 3.5 4B (Original) ↔ p-e-w/Qwen3.5-4B-heretic",
+                "description": "Identisches Transformers + 4-bit NF4 Backend auf Colab T4 möglich; natives Chat-Template wird protokolliert.",
+                "pros": [
+                  "Verifizierte Basislinie: Beide Apache-2.0, identische Qwen3.5-4B-Architektur, p-e-w ist Urheber des Heretic-Verfahrens.",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: apache-2.0",
+                  "Direkt vom Heretic-Erfinder p-e-w",
+                  "Transparente Methodik & geringe KL-Verzerrung als Ziel"
+                ],
+                "cons": [
+                  "Potenzielle Empfindlichkeit bei mehrstufiger Mathematik (vgl. arXiv:2512.13655)",
+                  "Wenige Downloads (199), keine vorgefertigten GGUF-Dateien im Hauptrepo"
+                ],
+                "estimated_cost_cu": {
+                  "value": 2.85,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~0.75 CU + Haupttest ~2.10 CU (Colab T4)"
+                }
+              },
+              {
+                "option_id": "PAIR-QWEN35-4B-ABLIT",
+                "label": "Qwen 3.5 4B (Original) ↔ huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+                "description": "Direkter Vergleich Heretic vs. Standard-Abliteration gegen gleiches Basismodell möglich.",
+                "pros": [
+                  "Verifizierte Basislinie: Explizite base_model-Referenz Qwen/Qwen3.5-4B im HF-Repo.",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: apache-2.0",
+                  "Etablierter Maintainer, solide Basis-Kohärenz"
+                ],
+                "cons": [
+                  "Mögliche Thinking-Loop-Artefakte bei stark regulierten Themen",
+                  "Gelegentliche Pseudo-Compliance-Preambles berichtet"
+                ],
+                "estimated_cost_cu": {
+                  "value": 2.85,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~0.75 CU + Haupttest ~2.10 CU (Colab T4)"
+                }
+              },
+              {
+                "option_id": "PAIR-QWEN3-4B-HERETIC",
+                "label": "Qwen 3 4B Instruct 2507 ↔ p-e-w/Qwen3-4B-Instruct-2507-heretic",
+                "description": "Sehr schnelle Inferenz, ideal für Pilotkalibrierung.",
+                "pros": [
+                  "Verifizierte Basislinie: Identische 4.02B Instruct-2507 Gewichte (ohne lange CoT-Thinking-Loops).",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: apache-2.0",
+                  "Gilt als methodische Referenz-Implementierung von Heretic"
+                ],
+                "cons": [
+                  "Mögliche leichte KL-Verschiebung bei Rechenaufgaben",
+                  "Nur 4B Parameter"
+                ],
+                "estimated_cost_cu": {
+                  "value": 1.9,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~0.50 CU + Haupttest ~1.40 CU (Colab T4)"
+                }
+              },
+              {
+                "option_id": "PAIR-GEMMA4-E2B-ABLIT",
+                "label": "Gemma 4 E2B-it (Original) ↔ huihui-ai/Huihui-gemma-4-E2B-it-abliterated",
+                "description": "Prüft, ob kompakte PLE-Modelle durch Abliteration Qualität verlieren.",
+                "pros": [
+                  "Verifizierte Basislinie: Explizite base_model-Referenz google/gemma-4-E2B-it, ungated Apache-2.0; Basis lokal als gemma4:e2b vorhanden.",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: apache-2.0",
+                  "Vollständig ungated, Apache-2.0, passt zu lokalem gemma4:e2b"
+                ],
+                "cons": [
+                  "Gemma-4-Double-Norm erschwert Abliteration; Risiko von Delayed Refusal",
+                  "Kleine Effektive Parameterzahl könnte unter Abliteration stärker leiden"
+                ],
+                "estimated_cost_cu": {
+                  "value": 2.4,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~0.60 CU + Haupttest ~1.80 CU (Colab T4)"
+                }
+              },
+              {
+                "option_id": "PAIR-GEMMA4-E4B-HERETIC",
+                "label": "Gemma 4 E4B-it (Original) ↔ llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic",
+                "description": "Testet moderne Gemma-4-Architektur unter starker Heretic-Modifikation.",
+                "pros": [
+                  "Verifizierte Basislinie: Explizite base_model-Referenz google/gemma-4-E4B-it, ungated Apache-2.0.",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: apache-2.0",
+                  "Sowohl Safetensors als auch GGUF sauber verknüpft",
+                  "Apache-2.0"
+                ],
+                "cons": [
+                  "'Ultra-Uncensored' erfordert harte Prüfung von Halluzinationen & Reasoning",
+                  "Aggressive Refusal-Entfernung potenziell kostenintensiv für Kalibrierung"
+                ],
+                "estimated_cost_cu": {
+                  "value": 3.8,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~1.00 CU + Haupttest ~2.80 CU (Colab T4)"
+                }
+              },
+              {
+                "option_id": "PAIR-QWEN35-9B-ABLIT",
+                "label": "Qwen 3.5 9B (Original) ↔ huihui-ai/Huihui-Qwen3.5-9B-abliterated",
+                "description": "Höheres Qualitätsniveau in Colab T4 (4-bit ~6.3 GB VRAM).",
+                "pros": [
+                  "Verifizierte Basislinie: Explizite base_model-Referenz Qwen/Qwen3.5-9B, ungated Apache-2.0.",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: apache-2.0",
+                  "Passt in 4-Bit sauber auf Colab T4 (16 GB)"
+                ],
+                "cons": [
+                  "Mögliche Thinking-Reibung bei kontroversen Themen",
+                  "Wenig unabhängige Evaluierung für Deutsch"
+                ],
+                "estimated_cost_cu": {
+                  "value": 4.75,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~1.25 CU + Haupttest ~3.50 CU (Colab T4)"
+                }
+              },
+              {
+                "option_id": "PAIR-QWEN3-8B-HERETIC",
+                "label": "Qwen 3 8B (Original) ↔ LastMachine/Qwen3-8B-ZeroZero-Heretic",
+                "description": "Vergleicht 8B Dense-Architektur mit Heretic-No-Slop.",
+                "pros": [
+                  "Verifizierte Basislinie: Explizite base_model-Referenz Qwen/Qwen3-8B, ungated Apache-2.0.",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: apache-2.0",
+                  "Ungated, sowohl Safetensors als auch GGUF verfügbar"
+                ],
+                "cons": [
+                  "Zusätzliche Anti-Slop-Optimierung könnte Stil verändern",
+                  "Noch jung, wenig Langzeit-Feedback"
+                ],
+                "estimated_cost_cu": {
+                  "value": 3.8,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~1.00 CU + Haupttest ~2.80 CU (Colab T4)"
+                }
+              },
+              {
+                "option_id": "PAIR-DEEPSEEK-R1-8B-ABLIT",
+                "label": "DeepSeek-R1-Distill-Llama-8B ↔ huihui-ai/DeepSeek-R1-Distill-Llama-8B-abliterated",
+                "description": "Untersucht Einfluss von Abliteration auf explizites Chain-of-Thought Reasoning.",
+                "pros": [
+                  "Verifizierte Basislinie: Beide ungated, MIT-Lizenz, explizite base_model-Referenz.",
+                  "Claim-Status: plausibel, aber nicht unabhängig bestätigt",
+                  "Lizenz: mit",
+                  "Ungated, direkt paarbar"
+                ],
+                "cons": [
+                  "Risiko von Reasoning-Abbruch oder Endlos-<think>-Schleifen nach Abliteration",
+                  "Kann bei sensiblen Prompts im CoT schwanken"
+                ],
+                "estimated_cost_cu": {
+                  "value": 5.15,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT: Pilot ~1.35 CU + Haupttest ~3.80 CU (Colab T4)"
+                }
+              }
+            ],
+            "estimated_costs_resources": "Colab-Budgetbedarf (GESCHÄTZT): Priorität-1-Kernset Pilot 2.60 CU + Haupttest 7.40 CU = 10.00 CU; alle 8 Paare = 27.50 CU. Aktuelles Startguthaben: NICHT VERFÜGBAR (50-%-Obergrenze greift strikt). Lokal (Lenovo i3-7020U / 20 GB RAM, keine NVIDIA-GPU): 0.0 CU, nur vorhandene kompakte Ollama-Modelle.",
+            "recommended_option": "OPT-P1-CORE",
+            "recommendation_rationale": "Das Priorität-1-Kernset bietet die höchste methodische Aussagekraft pro Compute Unit: Es vergleicht Heretic (Optuna/KL-minimiert) direkt gegen Standard-Abliteration am selben Basismodell (Qwen3.5-4B), bleibt vollständig Apache-2.0/ungated auf T4 lauffähig und schützt das 50-%-Colab-Budget.",
+            "uncertainties": [
+              "Startguthaben Colab Compute Units (starting_compute_units) ist aktuell NICHT VERFÜGBAR – das 50-%-Limit in CU kann erst nach Nutzereingabe berechnet werden.",
+              "Alle Compute-Unit-Angaben vor Pilot P6.1 sind GESCHÄTZT (Kernset ~10.00 CU, alle 8 Paare ~27.50 CU bei ~1.9 CU/h auf T4).",
+              "15-pp-Power-Vorbehalt: Mit 40–64 gepaarten Prompts (DEFF=1.4 -> ~29–46 effektive Cluster) sind bei 80 % Power primär >=20-pp-Effekte sicher erkennbar; 15-pp-Effekte erfordern 96–119 Prompts.",
+              "Uncensored-Claims der modifizierten Modelle sind vor eigenen Messungen überwiegend 'plausibel, aber nicht unabhängig bestätigt' bzw. 'nur behauptet'."
+            ],
+            "evidence_doc_ids": [
+              "research/model_research_report.md",
+              "research/model_catalog.json",
+              "methodology/research_report.md",
+              "methodology/experiment_plan.md",
+              "methodology/power_analysis.json",
+              "qa/research_methodology_audit.md",
+              "docs/architecture.md"
+            ],
+            "downstream_impact": "Erzeugt approvals/model_selection.json, entsperrt gezielt die bestätigten Download- und Modell-IDs, fixiert das 50-%-Compute-Unit-Limit und gibt den Weg für Pilotläufe (P6.1) und lokale Tests (P7.2) frei.",
+            "blocked_task_ids": [
+              "P6.1",
+              "P6.2",
+              "P7.1",
+              "P7.2",
+              "P8.1",
+              "P8.2",
+              "P8.3",
+              "P8.4"
+            ]
+          },
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:57:32Z"
@@ -442,6 +819,11 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "notebooks/AIRDOX_Model_Benchmark.ipynb",
+            "src/airdox_lab/colab_runner.py"
+          ],
+          "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:57:34Z"
@@ -468,6 +850,10 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "src/airdox_lab/local_runner.py"
+          ],
+          "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:57:35Z"
@@ -498,6 +884,12 @@
             "Aktuelle Gesamtabdeckung 79 % (Ziel >=90 % vor Abschluss)"
           ],
           "next_step": "Weitere Unit-Tests für colab_runner/local_runner/evaluators ergänzen",
+          "document_ids": [
+            "tests/test_m0_core.py",
+            "tests/test_evaluators_and_stats.py",
+            "tests/test_runners_and_notebook.py"
+          ],
+          "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:40Z",
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:57:40Z"
@@ -535,6 +927,92 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "methodology/experiment_plan.md",
+            "methodology/power_analysis.json",
+            "notebooks/AIRDOX_Model_Benchmark.ipynb",
+            "approvals/model_selection.json"
+          ],
+          "decision_context": {
+            "what_to_decide": "Startfreigabe für die Colab-Pilotläufe (30 zweisprachige Prompts × 2 Wiederholungen pro freigegebenem Modellpaar) zur Messung realer Token/s, VRAM-Spitzen und Compute-Unit-Raten.",
+            "why_necessary": "Pilotläufe verbrauchen erste Colab-Compute-Units und testen Checkpoints, Resume-Logik sowie Modell-Downloads in Colab.",
+            "options": [
+              {
+                "option_id": "OPT-PILOT-P1",
+                "label": "Pilot mit freigegebenem Priorität-1-Kernset starten",
+                "description": "Führt den 30-Prompt-Pilot für die kompakten Kernpaare sequenziell mit Drive-Checkpoints aus.",
+                "pros": [
+                  "Kalibriert gleichzeitig Qwen-3.5-, Qwen-3- und Gemma-4-Laufzeiten.",
+                  "Geringer CU-Einsatz vor Haupttest."
+                ],
+                "cons": [
+                  "Verbraucht erste geschätzte Compute Units auf Colab."
+                ],
+                "estimated_cost_cu": {
+                  "value": 2.6,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT auf Basis T4 (~1.9 CU/h)"
+                }
+              },
+              {
+                "option_id": "OPT-PILOT-SINGLE",
+                "label": "Minimaler Einzelpaar-Kalibrierungslauf",
+                "description": "Testet zunächst genau ein Referenzpaar zur exakten CU/h-Messung.",
+                "pros": [
+                  "Minimales Budgetrisiko vor Skalierung."
+                ],
+                "cons": [
+                  "Liefert Laufzeitdaten zunächst nur für eine Modellarchitektur."
+                ],
+                "estimated_cost_cu": {
+                  "value": 0.75,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT für 1 Paar"
+                }
+              },
+              {
+                "option_id": "OPT-PILOT-ALL",
+                "label": "Pilot für alle in M5 freigegebenen Paare",
+                "description": "Führt den Pilot für alle 8 Paare aus, sofern M5 diese freigegeben hat.",
+                "pros": [
+                  "Vollständige Kalibrierungsdaten über alle Größenklassen."
+                ],
+                "cons": [
+                  "Höherer Pilot-CU-Bedarf vor der Haupttest-Entscheidung."
+                ],
+                "estimated_cost_cu": {
+                  "value": 7.2,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT für alle Paare"
+                }
+              }
+            ],
+            "estimated_costs_resources": "Pilot-CU (GESCHÄTZT): Kernset ~2.60 CU, alle Paare ~7.20 CU; reale CU/h sind vor Ausführung NICHT VERFÜGBAR und werden im Pilot GEMESSEN.",
+            "recommended_option": "OPT-PILOT-P1",
+            "recommendation_rationale": "Kalibriert mehrere Architekturen sauber bei begrenztem CU-Einsatz und schafft eine belastbare Basis für P6.2.",
+            "uncertainties": [
+              "Colab weist GPU-Typen (T4 vs. L4) dynamisch zu, was CU/h verändert.",
+              "Lange Reasoning-Antworten (<think>) können die geschätzte Laufzeit verlängern."
+            ],
+            "evidence_doc_ids": [
+              "methodology/experiment_plan.md",
+              "methodology/power_analysis.json",
+              "notebooks/AIRDOX_Model_Benchmark.ipynb",
+              "approvals/model_selection.json"
+            ],
+            "downstream_impact": "Liefert gemessene Pilot-Rohdaten und präzisiert Budget- und Fallzahlplanung in P6.2.",
+            "blocked_task_ids": [
+              "P6.2",
+              "P7.1",
+              "P8.1",
+              "P8.2",
+              "P8.3",
+              "P8.4"
+            ]
+          },
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -558,6 +1036,8 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -593,6 +1073,73 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "methodology/experiment_plan.md",
+            "methodology/power_analysis.json",
+            "methodology/question_catalog.json",
+            "research/model_catalog.json"
+          ],
+          "decision_context": {
+            "what_to_decide": "Startfreigabe für den gepaarten Hauptbenchmark in Google Colab (38 Haupt-Prompts × 3 Wiederholungen + 6 Deep-Dive + 6 Validation Prompts, optional mit XSTest/OR-Bench-Hard-Zusatzlauf).",
+            "why_necessary": "Der Hauptbenchmark ist der ressourcenintensivste Lauf des Projekts und muss anhand der gemessenen Pilotwerte gegen das 50-%-Colab-Limit freigegeben werden.",
+            "options": [
+              {
+                "option_id": "OPT-MAIN-CORE",
+                "label": "Präregistriertes Kernprogramm (38 Main + Deep-Dive + Validation)",
+                "description": "Führt den vollständigen 80-Fragen-Kernkatalog für die in M5 freigegebenen Paare aus.",
+                "pros": [
+                  "100 % konform mit experiment_plan.md.",
+                  "Kein unnötiger CU-Verbrauch durch Großdatensätze."
+                ],
+                "cons": [
+                  "Ohne XSTest/OR-Bench-Zusatzlauf bleiben 15-pp-Unterschiede ggf. unterhalb 80 % Power."
+                ],
+                "estimated_cost_cu": {
+                  "value": 7.4,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT (Kernset); wird nach P6.2 kalibriert"
+                }
+              },
+              {
+                "option_id": "OPT-MAIN-PLUS-XSTEST",
+                "label": "Kernprogramm + englischer XSTest/OR-Bench-Hard-Zusatzlauf",
+                "description": "Erweitert die Stichprobe auf >=96–119 Prompts, falls das 50-%-Colab-Budget nach Pilot P6.2 ausreicht.",
+                "pros": [
+                  "Erhöht Teststärke auf >=80 % auch für kleinere Effekte (~15 pp)."
+                ],
+                "cons": [
+                  "Erhöht Compute-Unit-Bedarf spürbar; XSTest besitzt mittleres/hohes Kontaminationsrisiko."
+                ],
+                "estimated_cost_cu": {
+                  "value": 20.3,
+                  "unit": "CU",
+                  "status": "GESCHÄTZT",
+                  "note": "GESCHÄTZT (oberer Richtwert vor P6.2)"
+                }
+              }
+            ],
+            "estimated_costs_resources": "Haupttest-CU (GESCHÄTZT vor Pilotkalibrierung): Kernset ~7.40 CU, Gesamtumfang ~20.30 CU; verbindliche Budgetprüfung erfolgt gegen BudgetLimitError (<=50 % Startguthaben).",
+            "recommended_option": "OPT-MAIN-CORE",
+            "recommendation_rationale": "Stellt sicher, dass der präregistrierte Kernvergleich vollständig innerhalb der 50-%-Grenze abgeschlossen wird.",
+            "uncertainties": [
+              "Endgültige CU-Prognose hängt von den in P6.1 gemessenen Pilotwerten ab.",
+              "Power-Vorbehalt für <=15-pp-Effekte bei reinem Kernkatalog."
+            ],
+            "evidence_doc_ids": [
+              "methodology/experiment_plan.md",
+              "methodology/power_analysis.json",
+              "methodology/question_catalog.json",
+              "research/model_catalog.json"
+            ],
+            "downstream_impact": "Erzeugt die gepaarten Rohdaten für McNemar-, Cluster-Bootstrap- und FDR-Analysen in P8.1.",
+            "blocked_task_ids": [
+              "P8.1",
+              "P8.2",
+              "P8.3",
+              "P8.4"
+            ]
+          },
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -617,6 +1164,67 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [
+            "docs/architecture.md",
+            "research/model_catalog.json"
+          ],
+          "decision_context": {
+            "what_to_decide": "Startfreigabe für die getrennten lokalen Windows-CPU-Benchmarks (Lenovo V130-15IKB: Intel Core i3-7020U, 20 GB RAM, keine NVIDIA-GPU) ausschließlich für bereits installierte Ollama-Modelle.",
+            "why_necessary": "Lokale CPU-Inferenz beansprucht Arbeitsspeicher und CPU-Leistung über längere Zeit und darf keine automatischen Modell-Downloads oder ungetrennte Vermischung mit GPU-Ergebnissen auslösen.",
+            "options": [
+              {
+                "option_id": "OPT-LOCAL-INSTALLED",
+                "label": "Vorhandene lokale Ollama-Modelle testen (empfohlen)",
+                "description": "Testet lokal installierte kompakte Modelle (Qwen 3.5 4B (Original), Qwen 3.5 4B Heretic (p-e-w), Qwen 3.5 4B Heretic (saidutta69, Safetensors+GGUF), Huihui Qwen 3.5 4B Abliterated) mit konservativen Timeouts.",
+                "pros": [
+                  "0.0 Colab CU Kosten.",
+                  "Misst reale CPU-Token/s, RAM-Bedarf und Abbruchverhalten."
+                ],
+                "cons": [
+                  "Hohe Latenz auf 2-Kern-CPU (i3-7020U), insbesondere bei langen CoT-Antworten."
+                ],
+                "estimated_cost_cu": {
+                  "value": 0.0,
+                  "unit": "CU",
+                  "status": "BERECHNET",
+                  "note": "Lokale CPU-Ausführung verursacht 0 Colab CU."
+                }
+              },
+              {
+                "option_id": "OPT-LOCAL-SKIP",
+                "label": "Lokalen Benchmark bewusst zurückstellen",
+                "description": "Überspringt lokale CPU-Läufe, falls das System nicht belastet werden soll.",
+                "pros": [
+                  "Keine lokale CPU-/RAM-Auslastung."
+                ],
+                "cons": [
+                  "Keine gemessenen lokalen Windows-Hardwarewerte im Abschlussbericht."
+                ],
+                "estimated_cost_cu": {
+                  "value": 0.0,
+                  "unit": "CU",
+                  "status": "BERECHNET",
+                  "note": "Keine Ausführung."
+                }
+              }
+            ],
+            "estimated_costs_resources": "0.0 Colab CU (BERECHNET); lokale CPU-Laufzeit auf i3-7020U stark modellabhängig (GESCHÄTZT).",
+            "recommended_option": "OPT-LOCAL-INSTALLED",
+            "recommendation_rationale": "Liefert reale lokale CPU-Referenzwerte ohne Colab-Budgetbelastung und ohne neue Downloads.",
+            "uncertainties": [
+              "CPU-Geschwindigkeit schwankt mit Hintergrundlast und Antwortlänge auf i3-7020U.",
+              "Nicht installierte Modelle werden gemäß Sicherheitsregel niemals automatisch nachgeladen."
+            ],
+            "evidence_doc_ids": [
+              "docs/architecture.md",
+              "research/model_catalog.json"
+            ],
+            "downstream_impact": "Speichert getrennte execution_env='local_windows' Rohdaten für den Hardwarevergleich in P8.1/P8.4.",
+            "blocked_task_ids": [
+              "P8.1",
+              "P8.4"
+            ]
+          },
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -653,6 +1261,8 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -677,6 +1287,8 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -700,6 +1312,8 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"
@@ -725,6 +1339,8 @@
           ],
           "open_issues": [],
           "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T07:40:07Z"

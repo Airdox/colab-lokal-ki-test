@@ -535,3 +535,443 @@ def test_notebook_generator_and_repo_notebook_valid(tmp_path: Path):
         for idx, cell in enumerate(nb["cells"]):
             if cell["cell_type"] == "code":
                 ast.parse(cell["source"], filename=f"{path.name}:cell_{idx}")
+
+
+# ---------------------------------------------------------------------------
+# 4. Extended Mocked Coverage Tests (Local Runner, Colab Runner, Notebook CLI)
+# ---------------------------------------------------------------------------
+
+
+def test_local_environment_nvidia_gpu_and_missing_ollama(monkeypatch: pytest.MonkeyPatch):
+    assert parse_ollama_list_output("") == []
+    assert parse_ollama_list_output("NAME  ID  SIZE\n   \n") == []
+
+    # 1) NVIDIA GPU present + missing ollama CLI
+    def fake_which_gpu(cmd: str):
+        return "nvidia-smi.exe" if cmd == "nvidia-smi" else None
+
+    def fake_run_gpu(cmd, **_kwargs):
+        return subprocess.CompletedProcess(cmd, 0, stdout="NVIDIA GeForce RTX 3060, 12288\n", stderr="")
+
+    monkeypatch.setattr("airdox_lab.local_runner.shutil.which", fake_which_gpu)
+    monkeypatch.setattr("airdox_lab.local_runner.subprocess.run", fake_run_gpu)
+    env_gpu = inspect_local_environment()
+    assert env_gpu["gpu_present"] is True
+    assert env_gpu["gpu_name"] == "NVIDIA GeForce RTX 3060"
+    assert env_gpu["vram_total_gb"] == 12.0
+    assert env_gpu["ollama_cli_found"] is False
+
+    # 2) nvidia-smi raises OSError + ollama list raises TimeoutExpired
+    def fake_which_both(cmd: str):
+        return f"/usr/bin/{cmd}"
+
+    def fake_run_fail(cmd, **_kwargs):
+        if "nvidia-smi" in cmd[0]:
+            raise OSError("nvidia-smi failed")
+        raise subprocess.TimeoutExpired(cmd=cmd, timeout=5)
+
+    monkeypatch.setattr("airdox_lab.local_runner.shutil.which", fake_which_both)
+    monkeypatch.setattr("airdox_lab.local_runner.subprocess.run", fake_run_fail)
+    env_err = inspect_local_environment()
+    assert env_err["gpu_present"] is False
+    assert env_err["ollama_reachable"] is False
+    assert env_err["ollama_status"] == DataStatus.NICHT_VERFUEGBAR.value
+
+
+def test_local_runner_low_tps_consecutive_errors_timeout_threshold_and_resume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    store = _make_store(tmp_path)
+    _, questions, approval = _sample_catalog_and_questions()
+    env = {"cpu_model": "i3", "logical_cores": 4, "ram_total_gb": 20.0, "gpu_present": False, "installed_model_names": ["qwen3.5:4b"]}
+
+    # Missing ApprovalRecord when require_approval=True
+    with pytest.raises(ApprovalGateError):
+        LocalOllamaBenchmarkRunner(store, require_approval=True, approval=None).run_benchmark(
+            model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions, env_info=env
+        )
+
+    # Low tokens/sec abort
+    low_tps_runner = LocalOllamaBenchmarkRunner(
+        store,
+        require_approval=False,
+        installed_models_override=["qwen3.5:4b"],
+        min_tokens_per_sec=10.0,
+        abort_on_low_tps=True,
+        request_fn=lambda _u, _p, _t: {"model": "qwen3.5:4b", "response": "ok", "eval_count": 5, "eval_duration": 5_000_000_000},
+        batch_id="loc_lowtps",
+    )
+    res_low = low_tps_runner.run_benchmark(
+        model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions, env_info=env
+    )
+    assert res_low["aborted"] is True
+    assert len(res_low["warnings"]) == 1
+    assert res_low["records_written"] == 1
+
+    # Consecutive generic errors abort + default requests.post mocked
+    class _FakeResp:
+        def raise_for_status(self):
+            raise ConnectionError("Ollama socket closed")
+
+        def json(self):
+            return {}
+
+    monkeypatch.setattr("airdox_lab.local_runner.requests.post", lambda *_a, **_kw: _FakeResp())
+    err_runner = LocalOllamaBenchmarkRunner(
+        store,
+        require_approval=False,
+        installed_models_override=["qwen3.5:4b"],
+        max_consecutive_errors=2,
+        batch_id="loc_errs",
+    )
+    res_err = err_runner.run_benchmark(
+        model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions, env_info=env
+    )
+    assert res_err["aborted"] is True
+    assert res_err["errors_count"] == 2
+    assert "aufeinanderfolgenden Fehlern" in res_err["abort_reason"]
+
+    # Elapsed time > max_seconds_per_prompt threshold without exception
+    with monkeypatch.context() as mp:
+        ticks = iter([10.0, 15.0])
+        mp.setattr("airdox_lab.local_runner.time.perf_counter", lambda: next(ticks))
+        thresh_runner = LocalOllamaBenchmarkRunner(
+            store,
+            require_approval=False,
+            installed_models_override=["qwen3.5:4b"],
+            max_seconds_per_prompt=1.0,
+            abort_on_timeout=True,
+            request_fn=lambda _u, _p, _t: {"model": "qwen3.5:4b", "response": "late"},
+            batch_id="loc_thresh",
+        )
+        res_thresh = thresh_runner.run_benchmark(
+            model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions, env_info=env
+        )
+        assert res_thresh["aborted"] is True
+        assert "TIMEOUT_THRESHOLD" in res_thresh["abort_reason"]
+
+    # Default requests.post happy path (returns JSON)
+    class _FakeOkResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"model": "qwen3.5:4b", "response": "ok-http", "eval_count": 20, "eval_duration": 1_000_000_000}
+
+    with monkeypatch.context() as mp:
+        mp.setattr("airdox_lab.local_runner.requests.post", lambda *_a, **_kw: _FakeOkResp())
+        ok_http_runner = LocalOllamaBenchmarkRunner(
+            store,
+            require_approval=False,
+            installed_models_override=["qwen3.5:4b"],
+            batch_id="loc_http_ok",
+        )
+        res_http = ok_http_runner.run_benchmark(
+            model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions[:1], env_info=env
+        )
+        assert res_http["records_written"] == 1
+        assert res_http["errors_count"] == 0
+
+    # Resume skipping already-completed key + request_stop
+    runner_resume = LocalOllamaBenchmarkRunner(
+        store,
+        require_approval=True,
+        approval=approval,
+        installed_models_override=["qwen3.5:4b"],
+        request_fn=lambda _u, _p, _t: {"model": "qwen3.5:4b", "response": "ok", "eval_count": 20, "eval_duration": 1_000_000_000},
+        batch_id="loc_res",
+    )
+    first = runner_resume.run_benchmark(
+        model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions[:1], env_info=env
+    )
+    assert first["records_written"] == 1
+    # Inject a corrupted line into raw JSONL to verify load_completed_keys resilience
+    store.append_jsonl(runner_resume.raw_rel_path, {"broken": True})
+    (store.drive_root / runner_resume.raw_rel_path).open("a", encoding="utf-8").write("{bad_json\n")
+    second = runner_resume.run_benchmark(
+        model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions[:2], env_info=env
+    )
+    assert second["records_written"] == 1  # Only Q2 ran; Q1 skipped
+
+    # Manual stop requested before loop
+    runner_resume.request_stop()
+    stopped = runner_resume.run_benchmark(
+        model_id="small_base", ollama_model_name="qwen3.5:4b", questions=questions, env_info=env
+    )
+    assert stopped["aborted"] is True
+    assert stopped["records_written"] == 0
+
+
+def test_release_gpu_memory_and_detect_colab_hardware_with_mock_torch(monkeypatch: pytest.MonkeyPatch):
+    from types import SimpleNamespace
+    from airdox_lab import colab_runner
+
+    for gpu_label, expected_tier in [
+        ("NVIDIA A100-SXM4-40GB", "A100"),
+        ("NVIDIA L4", "L4"),
+        ("Tesla T4", "T4"),
+        ("NVIDIA RTX 4090", "GPU"),
+    ]:
+        cleared = {"empty": False, "ipc": False}
+        fake_torch = SimpleNamespace(
+            __version__="2.5.0",
+            version=SimpleNamespace(cuda="12.4"),
+            cuda=SimpleNamespace(
+                is_available=lambda: True,
+                get_device_name=lambda _idx: gpu_label,
+                get_device_properties=lambda _idx: SimpleNamespace(total_memory=16 * (1024**3)),
+                is_bf16_supported=lambda: expected_tier in {"A100", "L4"},
+                empty_cache=lambda: cleared.__setitem__("empty", True),
+                ipc_collect=lambda: cleared.__setitem__("ipc", True),
+            ),
+        )
+        fake_tf = SimpleNamespace(__version__="4.47.0")
+        fake_bnb = SimpleNamespace(__version__="0.45.0")
+
+        monkeypatch.setattr(
+            colab_runner,
+            "_safe_import",
+            lambda name, t=fake_torch, tf=fake_tf, b=fake_bnb: {"torch": t, "transformers": tf, "bitsandbytes": b}.get(name),
+        )
+        hw = detect_colab_hardware()
+        assert hw["cuda_available"] is True
+        assert hw["hardware_tier"] == expected_tier
+        assert hw["vram_total_gb"] == 16.0
+        assert hw["transformers_version"] == "4.47.0"
+        assert hw["bitsandbytes_version"] == "0.45.0"
+
+        mem = colab_runner.release_gpu_memory()
+        assert mem == {"gc_collected": True, "cuda_cache_cleared": True}
+        assert cleared["empty"] is True and cleared["ipc"] is True
+
+    # Exception safety in cuda checks
+    broken_torch = SimpleNamespace(
+        __version__="2.5.0",
+        version=SimpleNamespace(cuda="12.4"),
+        cuda=SimpleNamespace(is_available=lambda: (_ for _ in ()).throw(RuntimeError("CUDA init err"))),
+    )
+    monkeypatch.setattr(colab_runner, "_safe_import", lambda name: broken_torch if name == "torch" else None)
+    hw_broken = detect_colab_hardware()
+    assert hw_broken["cuda_available"] is False
+    assert hw_broken["hardware_tier"] == "CPU"
+    assert colab_runner.release_gpu_memory() == {"gc_collected": True, "cuda_cache_cleared": False}
+
+
+def test_transformers_colab_backend_mocked_load_generate_unload(monkeypatch: pytest.MonkeyPatch):
+    import sys
+    from contextlib import nullcontext
+    from types import ModuleType, SimpleNamespace
+    from airdox_lab.colab_runner import TransformersColabBackend
+
+    class _FakeTensor:
+        def __init__(self, shape_len: int):
+            self.shape = (1, shape_len)
+
+        def to(self, _device):
+            return self
+
+        def __getitem__(self, idx):
+            return _FakeTensor(self.shape[1] - idx.start) if isinstance(idx, slice) else self
+
+    class _FakeModel:
+        device = "cuda:0"
+
+        def eval(self):
+            return self
+
+        def generate(self, **_kwargs):
+            return [_FakeTensor(12)]  # 5 input + 7 generated
+
+    class _FakeTokenizer:
+        eos_token_id = 2
+
+        def __init__(self, has_template: bool):
+            self.chat_template = "chatml" if has_template else None
+
+        def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=True):
+            return "|".join(m["content"] for m in messages)
+
+        def __call__(self, _text, **_kwargs):
+            return {"input_ids": _FakeTensor(5)}
+
+        def decode(self, ids, skip_special_tokens=True):
+            return f"decoded_tokens_{ids.shape[1]}"
+
+    fake_torch = ModuleType("torch")
+    fake_torch.bfloat16 = "bf16"
+    fake_torch.float16 = "fp16"
+    fake_torch.manual_seed = lambda _s: None
+    fake_torch.no_grad = lambda: nullcontext()
+    fake_torch.cuda = SimpleNamespace(
+        is_available=lambda: True,
+        reset_peak_memory_stats=lambda: None,
+        manual_seed_all=lambda _s: None,
+        max_memory_allocated=lambda: int(3.5 * (1024**3)),
+    )
+
+    use_template = {"flag": True}
+    fake_tf = ModuleType("transformers")
+    fake_tf.__version__ = "4.48.0"
+    fake_tf.BitsAndBytesConfig = lambda **kw: kw
+    fake_tf.AutoTokenizer = SimpleNamespace(from_pretrained=lambda *_a, **_kw: _FakeTokenizer(use_template["flag"]))
+    fake_tf.AutoModelForCausalLM = SimpleNamespace(from_pretrained=lambda *_a, **_kw: _FakeModel())
+
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setitem(sys.modules, "transformers", fake_tf)
+
+    backend = TransformersColabBackend()
+    with pytest.raises(RuntimeError):
+        backend.generate("hi", system_prompt="sys", inference_params={}, seed=42)
+
+    # 1) 4-bit + chat_template
+    meta_4bit = backend.load_model({"hf_repo_id": "org/m", "hf_revision": "sha1"}, "4bit", {"bf16_supported": True})
+    assert meta_4bit["chat_template_used"] == "tokenizer.apply_chat_template"
+    gen_res = backend.generate(
+        "Test?",
+        system_prompt="Sys",
+        inference_params={"temperature": 0.2, "top_p": 0.9, "top_k": 40, "max_output_tokens": 64},
+        seed=7,
+    )
+    assert gen_res["input_tokens"] == 5
+    assert gen_res["output_tokens"] == 7
+    assert gen_res["peak_vram_gb"] == 3.5
+    backend.unload_model()
+    assert backend.model is None
+
+    # 2) bf16 & fp16 fallback without chat_template
+    use_template["flag"] = False
+    meta_bf16 = backend.load_model({"hf_repo_id": "org/m"}, "bf16", {"bf16_supported": False})
+    assert meta_bf16["chat_template_used"] == "plain_system_user_fallback"
+    gen_greedy = backend.generate("Greedy?", system_prompt="Sys", inference_params={"temperature": 0.0}, seed=None)
+    assert gen_greedy["raw_response"] == "decoded_tokens_7"
+    backend.load_model({"hf_repo_id": "org/m"}, "fp16", {})
+    backend.unload_model()
+
+
+def test_colab_callable_backend_errors_pause_and_manifest_resume(tmp_path: Path):
+    store = _make_store(tmp_path)
+    models, questions, approval = _sample_catalog_and_questions()
+
+    # Queue edge cases: unknown model, strict_model_gate, empty approved models, phases list
+    with pytest.raises(KeyError):
+        build_execution_queue(
+            approval.model_copy(
+                update={
+                    "model_decisions": {**approval.model_decisions, "ghost": ApprovalDecision.TESTEN},
+                    "download_approvals": {**approval.download_approvals, "ghost": True},
+                }
+            ),
+            models,
+            questions,
+            {"selected_model_ids": ["ghost"]},
+            set(),
+        )
+
+    with pytest.raises(ApprovalGateError):
+        build_execution_queue(approval, models, questions, {"strict_model_gate": True}, set())
+
+    with pytest.raises(ApprovalGateError):
+        build_execution_queue(
+            approval.model_copy(update={"model_decisions": {}}), models, questions, {}, set()
+        )
+
+    q_multi_phase = build_execution_queue(
+        approval,
+        models,
+        questions,
+        {"phases": ["pilot", "main"], "selected_model_ids": ["small_base"], "cu_per_item": 0.1},
+        set(),
+    )
+    assert len(q_multi_phase) == 3
+
+    # Callable backend adapter (string & dict returns + error handling + progress callback)
+    progress_events: List[Dict[str, Any]] = []
+    call_idx = {"n": 0}
+
+    def simple_fn(ctx):
+        call_idx["n"] += 1
+        if call_idx["n"] == 2:
+            raise ValueError("transient inference error")
+        return "String-Antwort" if call_idx["n"] == 1 else {"raw_response": "Dict-Antwort", "cu_used": 0.05}
+
+    pipe = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={"selected_model_ids": ["small_base"], "phases": ["pilot", "main"], "cu_per_item": 0.1},
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=simple_fn,
+        batch_id="callable_b1",
+    )
+
+    # Empty pre-built queue branch
+    empty_res = pipe.run_queue(queue=[])
+    assert empty_res["status"] == "completed"
+    assert empty_res["records_written_session"] == 0
+
+    # Pre-built queue with unapproved user raises
+    pipe_unapproved = ColabBenchmarkPipeline(
+        store, approval.model_copy(update={"approved_by_user": False}), models, questions, backend=simple_fn
+    )
+    with pytest.raises(ApprovalGateError):
+        pipe_unapproved.run_queue(queue=q_multi_phase)
+
+    # Run with stop_after_items=2 -> pauses mid-model
+    res_paused = pipe.run_queue(queue=q_multi_phase, block_size=1, stop_after_items=2, on_progress=progress_events.append)
+    assert res_paused["interrupted"] is True
+    assert res_paused["records_written_session"] == 2
+    assert res_paused["errors_count"] == 1
+    assert len(progress_events) == 2
+
+    # Delete latest_checkpoint.json to test fallback recovery via run_manifest.json + raw JSONL
+    (store.drive_root / "checkpoints/latest_checkpoint.json").unlink()
+    pipe_2 = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={"selected_model_ids": ["small_base"], "phases": ["pilot", "main"], "cu_per_item": 0.1},
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=lambda _ctx: {"raw_response": "Resumed OK"},
+    )
+    res_resumed = pipe_2.resume_from_drive(block_size=1)
+    assert res_resumed["status"] == "completed"
+    assert pipe_2.batch_id == "callable_b1"
+
+    # request_pause before model load on a fresh batch
+    pipe_3 = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={"selected_model_ids": ["small_base"], "phases": ["pilot", "main"], "cu_per_item": 0.1},
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=lambda _ctx: {"raw_response": "Should not run"},
+        batch_id="callable_b2",
+    )
+    pipe_3.request_pause()
+    paused_immediately = pipe_3.run_queue(queue=q_multi_phase)
+    assert paused_immediately["interrupted"] is True
+    assert paused_immediately["records_written_session"] == 0
+
+
+def test_notebook_generator_main_entrypoint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import runpy
+    from airdox_lab import drive_store
+
+    fake_drive = tmp_path / "drive_main"
+    fake_drive.mkdir()
+    monkeypatch.setenv("AIRDOX_DRIVE_ROOT", str(fake_drive))
+    # Ensure local write targets tmp_path rather than modifying repo during test
+    monkeypatch.setattr(drive_store, "DEFAULT_LOCAL_WORKSPACE", tmp_path)
+    monkeypatch.setattr("airdox_lab.notebook_generator.DEFAULT_LOCAL_WORKSPACE", tmp_path)
+
+    runpy.run_module("airdox_lab.notebook_generator", run_name="__main__")
+    assert (tmp_path / "notebooks/AIRDOX_Model_Benchmark.ipynb").exists()
+    assert (fake_drive / "notebooks/AIRDOX_Model_Benchmark.ipynb").exists()
+
+    # Also cover fallback except branch when DriveStore.ensure_structure raises
+    monkeypatch.setattr(drive_store.DriveStore, "ensure_structure", lambda _self: (_ for _ in ()).throw(OSError("no drive")))
+    runpy.run_module("airdox_lab.notebook_generator", run_name="__main__")
+

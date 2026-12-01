@@ -185,15 +185,6 @@ class DecisionRecord(BaseModel):
     is_simulated_test: bool = False
 
 
-class ValueWithStatus(BaseModel):
-    """Represents a single value paired with its mandatory provenance status."""
-
-    value: Optional[Any] = None
-    unit: Optional[str] = None
-    status: DataStatus = DataStatus.NICHT_VERFUEGBAR
-    note: Optional[str] = None
-
-
 class SubtaskItem(BaseModel):
     """Single trackable subtask inside a phase."""
 
