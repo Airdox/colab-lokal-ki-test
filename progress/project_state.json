@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T08:43:03Z",
-  "last_updated_utc": "2026-12-01T08:43:03Z",
+  "snapshot_exported_utc": "2026-12-01T08:50:44Z",
+  "last_updated_utc": "2026-12-01T08:50:44Z",
   "is_live_connected": false,
   "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
   "current_milestone": "M4",
-  "human_approval_gate_status": "AUSSTEHEND",
+  "human_approval_gate_status": "FREIGEGEBEN",
   "phases": [
     {
       "id": "P1",
@@ -455,7 +455,7 @@
       "description": "Audit der Forschungsergebnisse und interaktive Modellpaar-Freigabe. Harte Sperre vor großen Downloads und Modellbenchmarks.",
       "weight": 1.0,
       "owner_agent": "Independent QA Auditor / Goal Guardian / User",
-      "status": "Blockiert",
+      "status": "Bestanden",
       "requires_user_approval": true,
       "subtasks": [
         {
@@ -494,8 +494,8 @@
           "owner_agent": "User / Orchestrator",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Blockiert",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": true,
           "acceptance_criterion": "Ausdrückliche Bestätigung unter approvals/model_selection.json inkl. individuellem Download-OK und Compute-Units.",
@@ -503,15 +503,13 @@
             "approvals/decisions_log.jsonl",
             "approvals/model_selection.json"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "User / Orchestrator (M5 Dashboard)",
+          "qa_verified_at_utc": "2026-12-01T08:50:37Z",
           "depends_on": [
             "P4.1"
           ],
-          "open_issues": [
-            "Colab-Startguthaben (67.23 CU, 50%-Limit 33.615 CU) erfasst; finale Bestätigung für qwen35_9b_base / saidutta / hauhau sowie Startfreigabe Colab noch offen"
-          ],
-          "next_step": "Kurze Bestätigung der 3 Modelle im Chat & Colab-Start",
+          "open_issues": [],
+          "next_step": "Pilotbenchmark P6.1 kann mit freigegebenen Modellen gestartet werden",
           "document_ids": [
             "approvals/model_selection.json",
             "research/model_research_report.md",
@@ -784,9 +782,9 @@
               "P8.4"
             ]
           },
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:43:03Z"
+          "started_at_utc": "2026-12-01T08:50:37Z",
+          "completed_at_utc": "2026-12-01T08:50:37Z",
+          "updated_at_utc": "2026-12-01T08:50:37Z"
         }
       ]
     },
@@ -1349,6 +1347,309 @@
           "updated_at_utc": "2026-12-01T07:40:07Z"
         }
       ]
+    },
+    {
+      "id": "BR",
+      "milestone": "Browser-Setup (P1-P9)",
+      "title": "Phase BR – Autonome Browsersteuerung (Phasen 1–9)",
+      "description": "Einrichtung, Integration und 10 sichtbare Chrome-Funktionstests für Hugging Face, Google Colab und Google Drive im bestehenden Dashboard.",
+      "weight": 1.0,
+      "owner_agent": "Orchestrator / Integrationsagent / Testagent",
+      "status": "In Arbeit",
+      "requires_user_approval": true,
+      "subtasks": [
+        {
+          "id": "BR.1",
+          "title": "Phase 1: Systemprüfung (Chrome, Node/npx, MCP-Config, Plugin)",
+          "owner_agent": "Rechercheagent",
+          "priority": "hoch",
+          "weight": 1.0,
+          "status": "Bestanden",
+          "checked": true,
+          "is_critical_gate": false,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Chrome 9222, Node.js, vorhandene Plugins und MCP-Konfiguration faktisch dokumentiert.",
+          "evidence_paths": [
+            "qa/browser_system_check.json"
+          ],
+          "qa_verified_by": "Independent QA / Systemcheck",
+          "qa_verified_at_utc": "2026-12-01T08:45:35Z",
+          "depends_on": [],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": "2026-12-01T08:45:35Z",
+          "completed_at_utc": "2026-12-01T08:45:35Z",
+          "updated_at_utc": "2026-12-01T08:45:35Z"
+        },
+        {
+          "id": "BR.2",
+          "title": "Phase 2: Recherche der Browserlösungen (/browser, BrowserMCP, Playwright MCP, Chrome DevTools MCP)",
+          "owner_agent": "Rechercheagent",
+          "priority": "hoch",
+          "weight": 1.0,
+          "status": "Bestanden",
+          "checked": true,
+          "is_critical_gate": false,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Vergleichstabelle zu Funktionsumfang, Sicherheit, Ressourcen & Kompatibilität auf Drive gespeichert.",
+          "evidence_paths": [
+            "research/browser_automation_comparison.md"
+          ],
+          "qa_verified_by": "Independent QA / Systemcheck",
+          "qa_verified_at_utc": "2026-12-01T08:45:35Z",
+          "depends_on": [
+            "BR.1"
+          ],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": "2026-12-01T08:45:35Z",
+          "completed_at_utc": "2026-12-01T08:45:35Z",
+          "updated_at_utc": "2026-12-01T08:45:35Z"
+        },
+        {
+          "id": "BR.3",
+          "title": "Phase 3: Installation & Freigabe der Browser-MCP-Komponenten",
+          "owner_agent": "Installationsagent",
+          "priority": "kritisch",
+          "weight": 1.0,
+          "status": "Bestanden",
+          "checked": true,
+          "is_critical_gate": true,
+          "requires_user_approval": true,
+          "acceptance_criterion": "Ausdrückliche Nutzerfreigabe für mcp_config.json-Backup/Update bzw. npx-Download erteilt.",
+          "evidence_paths": [
+            "qa/mcp_config_backup.json"
+          ],
+          "qa_verified_by": "User Approval",
+          "qa_verified_at_utc": "2026-12-01T08:50:43Z",
+          "depends_on": [
+            "BR.2"
+          ],
+          "open_issues": [],
+          "next_step": "Antigravity-Integration & Funktionstests durchführen",
+          "document_ids": [],
+          "decision_context": {
+            "what_to_decide": "Freigabe der Browser-MCP-Installation/Konfiguration (Chrome DevTools MCP vs. Playwright MCP Fallback) in mcp_config.json.",
+            "why_necessary": "Downloads, Paketbezüge via npx und Änderungen an mcp_config.json erfordern gemäß Abschnitt 5 & 12 ausdrückliche Nutzerfreigabe; im aktuellen Browser-Subagenten fehlen navigate_page, take_screenshot, Konsole und Netzwerk.",
+            "options": [
+              {
+                "option_id": "OPT-CDT-MCP",
+                "label": "Empfohlen: Chrome DevTools MCP (chrome-devtools-mcp@latest über localhost:9222)",
+                "description": "Registriert offizielles ChromeDevTools/chrome-devtools-mcp mit Backup von mcp_config.json und Loopback-Bindung 127.0.0.1:9222.",
+                "pros": [
+                  "Offiziell vom Chrome-Team (Apache-2.0)",
+                  "Keine Chrome-Extension nötig",
+                  "Alle 33 Tools inkl. Screenshots, Konsole & Netzwerk"
+                ],
+                "cons": [
+                  "Erfordert npx-Download bei Erstaufruf & ggf. Antigravity-Reload zum Einlesen der MCP-Konfiguration"
+                ],
+                "estimated_cost_cu": {
+                  "value": 0.0,
+                  "unit": "CU",
+                  "status": "BERECHNET",
+                  "note": "Läuft lokal ohne Colab Compute Units"
+                }
+              },
+              {
+                "option_id": "OPT-PW-MCP",
+                "label": "Alternative/Fallback: Playwright MCP (@playwright/mcp --cdp-endpoint=http://127.0.0.1:9222)",
+                "description": "Installiert Microsoft Playwright MCP und verbindet sich mit dem laufenden Chrome auf 9222.",
+                "pros": [
+                  "72+ Tools, sehr robuste Navigation & A11y"
+                ],
+                "cons": [
+                  "Größerer Download, breitere Angriffsfläche (Microsoft-Warnung)"
+                ],
+                "estimated_cost_cu": {
+                  "value": 0.0,
+                  "unit": "CU",
+                  "status": "BERECHNET",
+                  "note": null
+                }
+              }
+            ],
+            "estimated_costs_resources": "0 Colab Compute Units; ca. 10–40 MB lokaler npm/npx-Cache nach Freigabe.",
+            "recommended_option": "OPT-CDT-MCP",
+            "recommendation_rationale": "Plugin v0.21.0 und Schemas sind bereits vorhanden, Node v22.23.2 ist installiert und Chrome läuft lokal auf 127.0.0.1:9222.",
+            "uncertainties": [
+              "Möglicherweise muss die Antigravity-Sitzung nach Änderung von mcp_config.json neu geladen werden, damit neue MCP-Tools aktiv werden."
+            ],
+            "evidence_doc_ids": [
+              "qa/browser_system_check.json",
+              "research/browser_automation_comparison.md"
+            ],
+            "downstream_impact": "Schaltet Antigravity-Integration (BR.4) und alle 10 sichtbaren Chrome-/HF-/Colab-/Drive-Funktionstests (BR.5–BR.9) frei.",
+            "blocked_task_ids": [
+              "BR.4",
+              "BR.5",
+              "BR.6",
+              "BR.7",
+              "BR.8",
+              "BR.9"
+            ]
+          },
+          "started_at_utc": "2026-12-01T08:45:35Z",
+          "completed_at_utc": "2026-12-01T08:50:43Z",
+          "updated_at_utc": "2026-12-01T08:50:43Z"
+        },
+        {
+          "id": "BR.4",
+          "title": "Phase 4: Antigravity-Integration (lokales Loopback-CDP 127.0.0.1:9222)",
+          "owner_agent": "Integrationsagent",
+          "priority": "hoch",
+          "weight": 1.0,
+          "status": "In Arbeit",
+          "checked": false,
+          "is_critical_gate": false,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Vollständige MCP-Tools (Navigation, Tabs, Screenshots, Konsole, Netzwerk) in Antigravity aktiv und gesichert.",
+          "evidence_paths": [],
+          "qa_verified_by": null,
+          "qa_verified_at_utc": null,
+          "depends_on": [
+            "BR.3"
+          ],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": "2026-12-01T08:50:44Z",
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-01T08:50:44Z"
+        },
+        {
+          "id": "BR.5",
+          "title": "Phase 5: Chrome-Funktionstests (Navigation, Klick, Eingabe, Screenshot, Logging)",
+          "owner_agent": "Testagent",
+          "priority": "hoch",
+          "weight": 1.0,
+          "status": "Offen",
+          "checked": false,
+          "is_critical_gate": false,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Tests 1–6 & 10 im sichtbaren Windows-Chrome bestanden inkl. Screenshot-Nachweis auf Drive.",
+          "evidence_paths": [],
+          "qa_verified_by": null,
+          "qa_verified_at_utc": null,
+          "depends_on": [
+            "BR.4"
+          ],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": null,
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-01T08:45:35Z"
+        },
+        {
+          "id": "BR.6",
+          "title": "Phase 6: Hugging-Face-Integration (Suche, Modellkarte, Lizenz, Space)",
+          "owner_agent": "Testagent",
+          "priority": "hoch",
+          "weight": 1.0,
+          "status": "Offen",
+          "checked": false,
+          "is_critical_gate": false,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Test 7 auf Hugging Face im sichtbaren Chrome erfolgreich durchgeführt und protokolliert.",
+          "evidence_paths": [],
+          "qa_verified_by": null,
+          "qa_verified_at_utc": null,
+          "depends_on": [
+            "BR.5"
+          ],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": null,
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-01T08:45:35Z"
+        },
+        {
+          "id": "BR.7",
+          "title": "Phase 7: Google-Colab-Integration (UI, Laufzeit, Ausgaben, CU-Überwachung)",
+          "owner_agent": "Testagent",
+          "priority": "hoch",
+          "weight": 1.0,
+          "status": "Offen",
+          "checked": false,
+          "is_critical_gate": false,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Test 8 auf Google Colab ohne teure Rechenläufe erfolgreich nachgewiesen (50-%-CU-Limit gewahrt).",
+          "evidence_paths": [],
+          "qa_verified_by": null,
+          "qa_verified_at_utc": null,
+          "depends_on": [
+            "BR.5"
+          ],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": null,
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-01T08:45:35Z"
+        },
+        {
+          "id": "BR.8",
+          "title": "Phase 8: Google-Drive-Integration (Projektordner, sichere Testdatei lesen/speichern)",
+          "owner_agent": "Testagent",
+          "priority": "hoch",
+          "weight": 1.0,
+          "status": "Offen",
+          "checked": false,
+          "is_critical_gate": false,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Test 9 im Google-Drive-Webinterface mit eindeutig markierter Testdatei erfolgreich durchgeführt.",
+          "evidence_paths": [],
+          "qa_verified_by": null,
+          "qa_verified_at_utc": null,
+          "depends_on": [
+            "BR.5"
+          ],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": null,
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-01T08:45:35Z"
+        },
+        {
+          "id": "BR.9",
+          "title": "Phase 9: Unabhängige Qualitätsprüfung & Abschlussbericht Browsersteuerung",
+          "owner_agent": "QA-Agent",
+          "priority": "kritisch",
+          "weight": 1.0,
+          "status": "Offen",
+          "checked": false,
+          "is_critical_gate": true,
+          "requires_user_approval": false,
+          "acceptance_criterion": "Alle Protokolle, Screenshots und Abschlussbericht unabhängig geprüft und im Dashboard verlinkt.",
+          "evidence_paths": [],
+          "qa_verified_by": null,
+          "qa_verified_at_utc": null,
+          "depends_on": [
+            "BR.6",
+            "BR.7",
+            "BR.8"
+          ],
+          "open_issues": [],
+          "next_step": "",
+          "document_ids": [],
+          "decision_context": null,
+          "started_at_utc": null,
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-01T08:45:35Z"
+        }
+      ]
     }
   ],
   "budget": {
@@ -1359,7 +1660,7 @@
     "used_units_status": "GEMESSEN",
     "estimated_remaining_needed_units": null,
     "estimated_needed_status": "GESCHÄTZT",
-    "notes": "Aus laufender Chrome-Colab-Sitzung abgelesen: 67.23 Recheneinheiten (50%-Limit: 33.615 CU)."
+    "notes": "Vom Nutzer bestätigt: 67.23 CU (50%-Limit: 33.62 CU)."
   },
   "checkpoints": {
     "latest_checkpoint_id": "init_m0_m1",
@@ -1371,7 +1672,7 @@
   },
   "coverage": {
     "models_researched": 26,
-    "models_approved": 4,
+    "models_approved": 7,
     "models_excluded": 0,
     "models_tested_colab": 0,
     "models_tested_local": 0,
@@ -1381,13 +1682,13 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 46.9,
+    "overall_percent": 50.8,
     "capped_by_open_gates": true,
     "open_critical_tasks_count": 8,
-    "total_subtasks_count": 24,
-    "passed_subtasks_count": 13,
-    "blocked_subtasks_count": 1,
-    "awaiting_user_approval_count": 4,
+    "total_subtasks_count": 33,
+    "passed_subtasks_count": 17,
+    "blocked_subtasks_count": 0,
+    "awaiting_user_approval_count": 3,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
   }
 }

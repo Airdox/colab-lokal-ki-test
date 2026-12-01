@@ -1,0 +1,76 @@
+{
+  "checked_at_utc": "2026-12-01T08:45:35Z",
+  "os": "Windows",
+  "chrome_exe_exists": true,
+  "devtools_active_port_exists": true,
+  "devtools_port_lines": [
+    "9222",
+    "/devtools/browser/cbd9b13e-b27d-4fca-a18d-f231b77ee8b9"
+  ],
+  "node_path": "C:\\Program Files\\nodejs\\node.EXE",
+  "node_version": "v22.23.2",
+  "npx_path": "C:\\Program Files\\nodejs\\npx.CMD",
+  "chrome_devtools_plugin_installed": true,
+  "chrome_devtools_plugin_manifest": {
+    "name": "chrome-devtools-plugin",
+    "version": "0.21.0",
+    "description": "Reliable automation, in-depth debugging, and performance analysis in Chrome using Chrome DevTools and Puppeteer",
+    "author": {
+      "name": "Chrome DevTools Team",
+      "email": "devtools-dev@chromium.org"
+    },
+    "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+    "license": "Apache-2.0",
+    "keywords": [
+      "chrome",
+      "devtools",
+      "mcp",
+      "puppeteer",
+      "debugging",
+      "automation",
+      "performance",
+      "lighthouse"
+    ]
+  },
+  "mcp_config_path": "C:\\Users\\p_kro\\.gemini\\config\\mcp_config.json",
+  "mcp_servers_configured": [
+    "context"
+  ],
+  "antigravity_chrome_devtools_schema_count": 33,
+  "antigravity_chrome_devtools_schemas": [
+    "click",
+    "close_page",
+    "drag",
+    "emulate",
+    "evaluate_script",
+    "fill",
+    "fill_form",
+    "get_console_message",
+    "get_css_styles",
+    "get_network_request",
+    "handle_dialog",
+    "hover",
+    "lighthouse_audit",
+    "list_console_messages",
+    "list_network_requests",
+    "list_pages",
+    "navigate_page",
+    "new_page",
+    "performance_analyze_insight",
+    "performance_start_trace",
+    "performance_stop_trace",
+    "press_key",
+    "resize_page",
+    "screencast_start",
+    "screencast_stop",
+    "select_page",
+    "set_logpoints",
+    "take_heapsnapshot",
+    "take_screenshot",
+    "take_snapshot",
+    "type_text",
+    "upload_file",
+    "wait_for"
+  ],
+  "observed_browser_subagent_gap": "Der integrierte Browser-Subagent konnte sich am 01.12.2026 via localhost:9222 verbinden und Seiten lesen/klicken/ausfüllen, hatte jedoch in dieser Sitzung keinen Zugriff auf navigate_page, new_page, take_screenshot, evaluate_script, list_console_messages und list_network_requests."
+}

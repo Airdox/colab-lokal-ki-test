@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "context": {
+      "command": "node",
+      "args": [
+        "c:\\Users\\p_kro\\.antigravity-ide\\extensions\\googlecloudtools.datacloud-0.7.2-universal\\mcp_servers\\cli\\mcp_proxy_bundle.js",
+        "context-antigravityide"
+      ]
+    }
+  }
+}
