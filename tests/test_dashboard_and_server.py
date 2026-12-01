@@ -680,4 +680,7 @@ def test_dashboard_html_features_sync_statuses_and_xss_safety(tmp_path: Path):
 
     # build_and_save_dashboard with documents=None delegates cleanly to document_registry
     saved = build_and_save_dashboard(store, state, models=[malicious_model])
+    saved_html = Path(saved["path"]).read_text(encoding="utf-8")
     assert Path(saved["path"]).exists()
+    assert "%%CODESPAN:" in saved_html
+    assert "@@CODESPAN" not in saved_html

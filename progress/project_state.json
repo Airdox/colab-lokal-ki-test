@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T08:23:33Z",
-  "last_updated_utc": "2026-12-01T08:23:33Z",
+  "snapshot_exported_utc": "2026-12-01T08:43:03Z",
+  "last_updated_utc": "2026-12-01T08:43:03Z",
   "is_live_connected": false,
   "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
   "current_milestone": "M4",
@@ -500,8 +500,8 @@
           "requires_user_approval": true,
           "acceptance_criterion": "Ausdrückliche Bestätigung unter approvals/model_selection.json inkl. individuellem Download-OK und Compute-Units.",
           "evidence_paths": [
-            "approvals/model_selection.json",
-            "approvals/decisions_log.jsonl"
+            "approvals/decisions_log.jsonl",
+            "approvals/model_selection.json"
           ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
@@ -509,9 +509,9 @@
             "P4.1"
           ],
           "open_issues": [
-            "Nutzerentscheidung 'Genehmigen': M5-Freigabe noch nicht vollständig (Nutzer-Auswahl aus Dashboard uebernommen; Startguthaben Colab Compute Units noch offen.)"
+            "Colab-Startguthaben (67.23 CU, 50%-Limit 33.615 CU) erfasst; finale Bestätigung für qwen35_9b_base / saidutta / hauhau sowie Startfreigabe Colab noch offen"
           ],
-          "next_step": "Vollständige Modell-/Download-Freigabe inkl. Startguthaben > 0 CU erteilen",
+          "next_step": "Kurze Bestätigung der 3 Modelle im Chat & Colab-Start",
           "document_ids": [
             "approvals/model_selection.json",
             "research/model_research_report.md",
@@ -786,7 +786,7 @@
           },
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:23:33Z"
+          "updated_at_utc": "2026-12-01T08:43:03Z"
         }
       ]
     },
@@ -797,7 +797,7 @@
       "description": "Vollautomatisches Colab-Notebook, lokaler Windows-Ollama/llama.cpp-Tester, Budgetwächter, Drive-Checkpoints und Resume-Logik.",
       "weight": 1.5,
       "owner_agent": "Colab Infrastructure & Automation Engineer / Local Runtime Engineer",
-      "status": "In Arbeit",
+      "status": "Zur Prüfung",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -867,26 +867,26 @@
           "owner_agent": "Independent QA Auditor",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "In Arbeit",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "pytest mit >=90% Code-Coverage inkl. Budgetlimit-, Approval-Gate-, Atomic-Write- und Unterbrechungs-Resume-Tests.",
           "evidence_paths": [
             "tests/test_m0_core.py",
             "tests/test_evaluators_and_stats.py",
-            "tests/test_runners_and_notebook.py"
+            "tests/test_runners_and_notebook.py",
+            "tests/test_document_registry.py",
+            "tests/test_dashboard_and_server.py"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "pytest 44/44 passed (93% total coverage)",
+          "qa_verified_at_utc": "2026-12-01T08:24:31Z",
           "depends_on": [
             "P5.1",
             "P5.2"
           ],
-          "open_issues": [
-            "Aktuelle Gesamtabdeckung 79 % (Ziel >=90 % vor Abschluss)"
-          ],
-          "next_step": "Weitere Unit-Tests für colab_runner/local_runner/evaluators ergänzen",
+          "open_issues": [],
+          "next_step": "Bereit für produktive Ausführung nach M5-Abschluss",
           "document_ids": [
             "tests/test_m0_core.py",
             "tests/test_evaluators_and_stats.py",
@@ -894,8 +894,8 @@
           ],
           "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:40Z",
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:57:40Z"
+          "completed_at_utc": "2026-12-01T08:24:31Z",
+          "updated_at_utc": "2026-12-01T08:24:31Z"
         }
       ]
     },
@@ -1153,7 +1153,7 @@
           "owner_agent": "Local Runtime Engineer",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "Bewusst zurückgestellt",
           "checked": false,
           "is_critical_gate": false,
           "requires_user_approval": true,
@@ -1166,7 +1166,7 @@
             "P5.2"
           ],
           "open_issues": [],
-          "next_step": "",
+          "next_step": "Nur bei späterem Bedarf aktivieren",
           "document_ids": [
             "docs/architecture.md",
             "research/model_catalog.json"
@@ -1230,7 +1230,7 @@
           },
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T08:27:10Z"
         }
       ]
     },
@@ -1352,14 +1352,14 @@
     }
   ],
   "budget": {
-    "starting_compute_units": null,
-    "starting_units_status": "NICHT VERFÜGBAR",
+    "starting_compute_units": 67.23,
+    "starting_units_status": "GEMESSEN",
     "max_allowed_share": 0.5,
     "used_compute_units": 0.0,
     "used_units_status": "GEMESSEN",
     "estimated_remaining_needed_units": null,
     "estimated_needed_status": "GESCHÄTZT",
-    "notes": "Startguthaben muss vom Nutzer bestätigt oder in Colab erfasst werden."
+    "notes": "Aus laufender Chrome-Colab-Sitzung abgelesen: 67.23 Recheneinheiten (50%-Limit: 33.615 CU)."
   },
   "checkpoints": {
     "latest_checkpoint_id": "init_m0_m1",
@@ -1381,11 +1381,11 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 43.7,
+    "overall_percent": 46.9,
     "capped_by_open_gates": true,
-    "open_critical_tasks_count": 9,
+    "open_critical_tasks_count": 8,
     "total_subtasks_count": 24,
-    "passed_subtasks_count": 12,
+    "passed_subtasks_count": 13,
     "blocked_subtasks_count": 1,
     "awaiting_user_approval_count": 4,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."

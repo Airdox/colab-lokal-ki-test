@@ -995,7 +995,7 @@ function formatInlineMarkdownSafe(escapedText) {
   out = out.replace(/`([^`\n]+)`/g, (_, code) => {
     const idx = codeSpans.length;
     codeSpans.push(`<code>${code}</code>`);
-    return `@@CODESPAN_${idx}@@`;
+    return `%%CODESPAN:${idx}%%`;
   });
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, rawHref) => {
     const unescapedHref = rawHref.replace(/&amp;/g, "&");
@@ -1012,7 +1012,7 @@ function formatInlineMarkdownSafe(escapedText) {
   out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");
   out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
   out = out.replace(/_([^_\n]+)_/g, "<em>$1</em>");
-  out = out.replace(/@@CODESPAN_(\d+)@@/g, (_, idx) => codeSpans[Number(idx)] || "");
+  out = out.replace(/%%CODESPAN:(\d+)%%/g, (_, idx) => codeSpans[Number(idx)] || "");
   return out;
 }
 
@@ -2595,6 +2595,28 @@ def render_dashboard_html(bundle: Dict[str, Any]) -> str:
     return _DASHBOARD_HTML_TEMPLATE.replace("__EMBEDDED_BUNDLE_JSON__", embedded_json)
 
 
+def _safe_read_store_json(store: DriveStore, rel_path: str, default: Any) -> Any:
+    try:
+        return store.read_json(rel_path)
+    except Exception:
+        return default
+
+
+def _safe_read_store_jsonl(store: DriveStore, rel_path: str) -> List[Dict[str, Any]]:
+    target = store.drive_root / rel_path
+    if not target.exists():
+        return []
+    out: List[Dict[str, Any]] = []
+    for line in target.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            out.append(json.loads(line))
+        except Exception:
+            continue
+    return out
+
+
 def build_and_save_dashboard(
     store: DriveStore,
     state: ProjectState,
@@ -2613,6 +2635,23 @@ def build_and_save_dashboard(
     server_mode: bool = False,
 ) -> Dict[str, Any]:
     """Build bundle via document_registry (single source of truth) and write HTML + JSON."""
+    if models is None or pairs is None:
+        mc = _safe_read_store_json(store, "research/model_catalog.json", {})
+        if models is None:
+            models = mc.get("models", [])
+        if pairs is None:
+            pairs = mc.get("pairs", [])
+    if sources is None:
+        sources = _safe_read_store_json(store, "research/sources.json", {}).get("sources", [])
+    if community is None:
+        community = _safe_read_store_json(store, "research/community_analysis.json", {}).get("analyses", [])
+    if questions is None:
+        questions = _safe_read_store_json(store, "methodology/question_catalog.json", {}).get("questions", [])
+    if power_analysis is None:
+        power_analysis = _safe_read_store_json(store, "methodology/power_analysis.json", {})
+    if change_history is None:
+        change_history = _safe_read_store_jsonl(store, "progress/change_history.jsonl")
+
     state_copy = ProjectState.model_validate(state.model_dump(mode="json"))
     docs_models = (
         build_document_registry(store, state_copy, sources=sources)
