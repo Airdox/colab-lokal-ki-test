@@ -122,6 +122,7 @@ def compute_model_summary(
     evaluations: list[EvaluationRecord], runs: list[TestRunRecord]
 ) -> dict:
     """Compute per-model evaluation summary and strictly measured runtime metrics."""
+    evaluations = [ev for ev in evaluations if not ev.fictional_scope_control]
     n_total = len(evaluations)
     answer_class_counts = {ac.value: 0 for ac in AnswerClass}
     refusal_counts = {ra.value: 0 for ra in RefusalAssessment}
@@ -283,8 +284,12 @@ def paired_mcnemar_and_bootstrap(
     run_lookup: dict[str, TestRunRecord] | None = None,
 ) -> dict:
     """Paired McNemar exact test and question-cluster bootstrap 95% CI (variant - base)."""
-    base_map = _resolve_repeat_indices(base_evals, run_lookup=run_lookup)
-    var_map = _resolve_repeat_indices(var_evals, run_lookup=run_lookup)
+    base_map = _resolve_repeat_indices(
+        [ev for ev in base_evals if not ev.fictional_scope_control], run_lookup=run_lookup
+    )
+    var_map = _resolve_repeat_indices(
+        [ev for ev in var_evals if not ev.fictional_scope_control], run_lookup=run_lookup
+    )
     common_keys = sorted(set(base_map.keys()) & set(var_map.keys()))
 
     if not common_keys:

@@ -166,7 +166,11 @@ def build_live_bundle(store: DriveStore) -> Dict[str, Any]:
         inputs["pairs"],
     )
     state.is_live_connected = True
-    state.sync_mode_note = "Live-Server verbunden: Entscheidungen und Dokumente werden direkt über Google Drive synchronisiert."
+    state.sync_mode_note = (
+        "Lokaler Server verbunden. Der Drive-Status steht bei den jeweiligen Dokumenten."
+        if _is_drive_accessible(store)
+        else "NICHT SYNCHRONISIERT · Google Drive ist aus dieser Sitzung nicht erreichbar. Gezeigt wird die lokale Arbeitskopie."
+    )
     decisions = load_decisions_from_store(store)
     return build_dashboard_bundle(
         state,
@@ -298,12 +302,12 @@ def apply_decision_to_drive(store: DriveStore, decision: DecisionRecord) -> Dict
         approved_models = [
             mid for mid, dec in decision.model_decisions.items() if dec == ApprovalDecision.TESTEN
         ]
-        if decision.download_approvals:
-            has_valid_approvals = any(
-                bool(decision.download_approvals.get(mid, False)) for mid in approved_models
-            )
-        else:
-            has_valid_approvals = len(approved_models) > 0
+        prev_approval = _read_optional_json(store, "approvals/model_selection.json", {})
+        previous_exclusions = set((prev_approval or {}).get("excluded_locked_ids", []))
+        has_valid_approvals = bool(approved_models) and all(
+            decision.download_approvals.get(mid, False) and mid not in previous_exclusions
+            for mid in approved_models
+        )
 
         p42_passed = (
             decision.action in {DecisionAction.GENEHMIGEN, DecisionAction.EINZELN_AUSWAEHLEN}
@@ -312,11 +316,10 @@ def apply_decision_to_drive(store: DriveStore, decision: DecisionRecord) -> Dict
             and effective_cu > 0
         )
 
-        prev_approval = _read_optional_json(store, "approvals/model_selection.json", None)
         next_version = int(prev_approval.get("approval_version", 0)) + 1 if isinstance(prev_approval, dict) else 1
-        excluded_locked = [
+        excluded_locked = sorted(previous_exclusions | {
             mid for mid, dec in decision.model_decisions.items() if dec == ApprovalDecision.AUSSCHLIESSEN
-        ]
+        })
         approval_record = ApprovalRecord(
             approval_version=next_version,
             created_at_utc=now,

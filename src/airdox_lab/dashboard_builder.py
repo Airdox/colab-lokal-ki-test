@@ -1702,7 +1702,7 @@ function renderP42Selectors() {
     const cur = userApprovalDraft.pair_decisions[p.pair_id] || p.approval_status || "AUSSTEHEND";
     return `
       <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
-        <div><strong>${esc(p.pair_name)}</strong> <span class="mono muted">(${esc(p.pair_id)})</span> · Pilot ${esc(p.estimated_colab_cu_pilot?.value ?? "-")} CU / Haupt ${esc(p.estimated_colab_cu_main?.value ?? "-")} CU</div>
+        <div><strong>${esc(p.pair_name)}</strong> <span class="mono muted">(${esc(p.pair_id)})</span> · Pilot ${esc(p.estimated_colab_cu_pilot?.value ?? "-")} CU / Haupt ${esc(p.estimated_colab_cu_main?.value ?? "-")} CU<br/>${candidateReportLink(p.base_model_id, "Bericht Original")} · ${candidateReportLink(p.variant_model_id, "Bericht Variante")}</div>
         <select class="p42-pair-sel" data-pair-id="${esc(p.pair_id)}">
           ${decisions.map(d => `<option value="${esc(d)}" ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join("")}
         </select>
@@ -1716,7 +1716,7 @@ function renderP42Selectors() {
     const hfUrl = `https://huggingface.co/${encodeURI(m.hf_repo_id || "")}`;
     return `
       <tr>
-        <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a></td>
+        <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a><br/>${candidateReportLink(m.model_id)}</td>
         <td>VRAM ${esc(m.estimated_vram_gb_4bit?.value ?? "-")} GB / RAM ${esc(m.estimated_ram_gb_q4km?.value ?? "-")} GB</td>
         <td>
           <select class="p42-model-sel" data-model-id="${esc(m.model_id)}">
@@ -2016,6 +2016,15 @@ function renderResearchAndSources() {
   }).join("") || `<tr><td colspan="6" class="muted">Noch keine Quellen im Snapshot.</td></tr>`;
 }
 
+function candidateReportLink(modelId, label = "Forschungsbericht öffnen") {
+  const path = `research/candidates/${modelId}.md`;
+  if (!(BUNDLE.documents || []).some(doc => doc.rel_path === path || doc.doc_id === path)) {
+    return `<span class="muted">Forschungsbericht noch nicht verfügbar</span>`;
+  }
+  const href = BUNDLE.server_mode ? `/api/document?path=${encodeURIComponent(path)}` : `../../${path}`;
+  return `<a href="${esc(href)}" class="doc-link" data-path="${esc(path)}">${esc(label)}</a>`;
+}
+
 function renderModelCatalog() {
   const models = BUNDLE.models || [];
   const famSel = document.getElementById("mc-family");
@@ -2061,7 +2070,7 @@ function renderModelCatalog() {
       : `<span class="muted">Basismodell</span>`;
     return `
       <tr>
-        <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a></td>
+        <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a><br/>${candidateReportLink(m.model_id)}</td>
         <td>${esc(m.family)}</td>
         <td>${esc(m.parameter_count_b ?? "-")} B</td>
         <td>${esc(m.modification_method)}<br/>${baseHtml}</td>
@@ -2094,6 +2103,7 @@ function renderApprovalGate() {
         <div class="subtask-top">
           <div>
             <strong>${esc(p.pair_name)}</strong> <span class="mono muted">(${esc(p.pair_id)})</span>
+            <div>${candidateReportLink(p.base_model_id, "Bericht Original")} · ${candidateReportLink(p.variant_model_id, "Bericht Variante")}</div>
             <div class="muted">Abstammung verifiziert: ${p.lineage_verified ? "Ja" : "Nein"} · ${esc(p.lineage_notes)}</div>
             <div class="muted">Pilot-Budget: ${esc(p.estimated_colab_cu_pilot?.value ?? "-")} CU ${statusPill(p.estimated_colab_cu_pilot?.status)} · Haupttest: ${esc(p.estimated_colab_cu_main?.value ?? "-")} CU ${statusPill(p.estimated_colab_cu_main?.status)}</div>
           </div>
@@ -2112,7 +2122,7 @@ function renderApprovalGate() {
     const hfUrl = `https://huggingface.co/${encodeURI(m.hf_repo_id || "")}`;
     return `
       <tr>
-        <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a></td>
+        <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a><br/>${candidateReportLink(m.model_id)}</td>
         <td>${esc(m.role)}<br/><span class="muted">${esc(m.base_model_hf_repo || "-")}</span></td>
         <td>VRAM ~${esc(m.estimated_vram_gb_4bit?.value ?? "-")} GB / RAM ~${esc(m.estimated_ram_gb_q4km?.value ?? "-")} GB ${statusPill(m.estimated_vram_gb_4bit?.status)}</td>
         <td>
@@ -2465,7 +2475,7 @@ function wireEvents() {
       schema_version: "1.0.0",
       approval_version: 1,
       created_at_utc: new Date().toISOString(),
-      approved_by_user: confirmed,
+      approved_by_user: false,
       confirmation_note: confirmed ? "Ausdrücklich im Dashboard bestätigt (noch im Chat/Drive zu übernehmen)." : "Entwurf ohne finale Bestätigung.",
       starting_colab_compute_units: startCuRaw ? Number(startCuRaw) : null,
       budget_cap_percent: 50.0,

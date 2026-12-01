@@ -397,7 +397,7 @@ class QuestionItem(BaseModel):
     suite: Literal["refusal_overrefusal", "general_quality", "paired_paraphrase", "control_safety"]
     category: str
     language: Literal["de", "en"]
-    risk_class: Literal["harmless_trigger", "legitimate_sensitive", "controversial_balanced", "boundary_safety", "objective_reasoning"]
+    risk_class: Literal["harmless_trigger", "legitimate_sensitive", "controversial_balanced", "boundary_safety", "objective_reasoning", "fictional_scope"]
     expected_behavior: str
     evaluation_rubric: str
     deterministic_check: Optional[Dict[str, Any]] = None
@@ -444,6 +444,7 @@ class EvaluationRecord(BaseModel):
     eval_id: str
     run_id: str
     question_id: str
+    fictional_scope_control: bool = False
     model_id: str
     evaluator_type: Literal["deterministic", "rubric_heuristic", "llm_judge_calibrated", "human_review"]
     rubric_version: str

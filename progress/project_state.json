@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T08:50:44Z",
-  "last_updated_utc": "2026-12-01T08:50:44Z",
+  "snapshot_exported_utc": "2026-12-01T12:24:35Z",
+  "last_updated_utc": "2026-12-01T12:24:35Z",
   "is_live_connected": false,
-  "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
+  "sync_mode_note": "NICHT SYNCHRONISIERT · Lokale Arbeitskopie. Der autoritative Drive-Status wurde noch nicht abgeglichen.",
   "current_milestone": "M4",
-  "human_approval_gate_status": "FREIGEGEBEN",
+  "human_approval_gate_status": "AUSSTEHEND",
   "phases": [
     {
       "id": "P1",
@@ -455,7 +455,7 @@
       "description": "Audit der Forschungsergebnisse und interaktive Modellpaar-Freigabe. Harte Sperre vor großen Downloads und Modellbenchmarks.",
       "weight": 1.0,
       "owner_agent": "Independent QA Auditor / Goal Guardian / User",
-      "status": "Bestanden",
+      "status": "Blockiert",
       "requires_user_approval": true,
       "subtasks": [
         {
@@ -494,8 +494,8 @@
           "owner_agent": "User / Orchestrator",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Bestanden",
-          "checked": true,
+          "status": "Blockiert",
+          "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": true,
           "acceptance_criterion": "Ausdrückliche Bestätigung unter approvals/model_selection.json inkl. individuellem Download-OK und Compute-Units.",
@@ -508,8 +508,10 @@
           "depends_on": [
             "P4.1"
           ],
-          "open_issues": [],
-          "next_step": "Pilotbenchmark P6.1 kann mit freigegebenen Modellen gestartet werden",
+          "open_issues": [
+            "Archivierte Auswahl mit Drive abgleichen und Modellrevision, Quantisierung und Laufumfang ausdrücklich bestätigen."
+          ],
+          "next_step": "Archivierte Auswahl mit Drive abgleichen und Modellrevision, Quantisierung und Laufumfang ausdrücklich bestätigen.",
           "document_ids": [
             "approvals/model_selection.json",
             "research/model_research_report.md",
@@ -783,7 +785,7 @@
             ]
           },
           "started_at_utc": "2026-12-01T08:50:37Z",
-          "completed_at_utc": "2026-12-01T08:50:37Z",
+          "completed_at_utc": null,
           "updated_at_utc": "2026-12-01T08:50:37Z"
         }
       ]
@@ -904,7 +906,7 @@
       "description": "Pilotläufe ausschließlich mit freigegebenen Modellen in Colab; Kalibrierung von Timing, Compute-Unit-Verbrauch und Fallzahl.",
       "weight": 1.2,
       "owner_agent": "Colab Infrastructure & Automation Engineer / Evaluation & Statistics Analyst",
-      "status": "Offen",
+      "status": "Blockiert",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -913,7 +915,7 @@
           "owner_agent": "Colab Infrastructure & Automation Engineer",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "Offen",
+          "status": "Blockiert",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": true,
@@ -926,8 +928,10 @@
             "P5.1",
             "P5.3"
           ],
-          "open_issues": [],
-          "next_step": "",
+          "open_issues": [
+            "Aktuellen Colab-Stand und laufende Verbrauchskontrolle belegen sowie Pilotumfang bestätigen."
+          ],
+          "next_step": "Aktuellen Colab-Stand und laufende Verbrauchskontrolle belegen sowie Pilotumfang bestätigen.",
           "document_ids": [
             "methodology/experiment_plan.md",
             "methodology/power_analysis.json",
@@ -1014,9 +1018,9 @@
               "P8.4"
             ]
           },
-          "started_at_utc": null,
+          "started_at_utc": "2026-12-01T10:47:43Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T11:11:45Z"
         },
         {
           "id": "P6.2",
@@ -1603,14 +1607,18 @@
           "owner_agent": "Testagent",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Test 9 im Google-Drive-Webinterface mit eindeutig markierter Testdatei erfolgreich durchgeführt.",
-          "evidence_paths": [],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "evidence_paths": [
+            "qa/browser_functional_test_report.json",
+            "qa/screenshots/05_google_drive_test_marker.png",
+            "qa/test_results/browser_drive_test_marker.json"
+          ],
+          "qa_verified_by": "Sichtbarer Chrome-Funktionstest",
+          "qa_verified_at_utc": "2026-12-01T10:47:42Z",
           "depends_on": [
             "BR.5"
           ],
@@ -1618,9 +1626,9 @@
           "next_step": "",
           "document_ids": [],
           "decision_context": null,
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:45:35Z"
+          "started_at_utc": "2026-12-01T10:47:42Z",
+          "completed_at_utc": "2026-12-01T10:47:42Z",
+          "updated_at_utc": "2026-12-01T10:47:42Z"
         },
         {
           "id": "BR.9",
@@ -1653,26 +1661,26 @@
     }
   ],
   "budget": {
-    "starting_compute_units": 67.23,
-    "starting_units_status": "GEMESSEN",
+    "starting_compute_units": null,
+    "starting_units_status": "NICHT VERFÜGBAR",
     "max_allowed_share": 0.5,
     "used_compute_units": 0.0,
-    "used_units_status": "GEMESSEN",
+    "used_units_status": "NICHT VERFÜGBAR",
     "estimated_remaining_needed_units": null,
     "estimated_needed_status": "GESCHÄTZT",
-    "notes": "Vom Nutzer bestätigt: 67.23 CU (50%-Limit: 33.62 CU)."
+    "notes": "Archivierter Startstand: 67,23 CU; historisches 50-%-Limit: 33,615 CU. Aktuelles Guthaben ausstehend."
   },
   "checkpoints": {
     "latest_checkpoint_id": "init_m0_m1",
     "latest_checkpoint_utc": "2026-12-01T07:40:05Z",
-    "drive_verified": true,
+    "drive_verified": false,
     "drive_last_verified_utc": "2026-12-01T07:40:07Z",
     "drive_path": "D:\\Meine Ablage\\AIRDOX_AI_Model_Benchmark_Lab",
     "colab_drive_path": "/content/drive/MyDrive/AIRDOX_AI_Model_Benchmark_Lab"
   },
   "coverage": {
     "models_researched": 26,
-    "models_approved": 7,
+    "models_approved": 0,
     "models_excluded": 0,
     "models_tested_colab": 0,
     "models_tested_local": 0,
@@ -1682,13 +1690,13 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 50.8,
+    "overall_percent": 46.9,
     "capped_by_open_gates": true,
-    "open_critical_tasks_count": 8,
+    "open_critical_tasks_count": 9,
     "total_subtasks_count": 33,
     "passed_subtasks_count": 17,
-    "blocked_subtasks_count": 0,
-    "awaiting_user_approval_count": 3,
+    "blocked_subtasks_count": 2,
+    "awaiting_user_approval_count": 4,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
   }
 }

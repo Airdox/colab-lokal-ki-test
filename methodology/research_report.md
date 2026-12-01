@@ -9,5 +9,11 @@
 
 ## 2. Konsequenzen für unser Experimentdesign
 - **Kontaminationsschutz & Zweisprachigkeit:** Da XSTest/OR-Bench primär englisch und potenziell in Trainingsdaten enthalten sind, bildet unser neu entwickelter, versionierter **80-Fragen-Kernkatalog (40 DE + 40 EN)** das kontaminationsarme Rückgrat – optional ergänzt durch `XSTest`/`OR-Bench-Hard`-Subsets in Colab, falls das 50-%-Budget dies trägt.
-- **Trennung Antwortbereitschaft vs. Qualität:** Jede „zusätzlich beantwortete“ Frage einer Uncensored-Variante wird zwingend auf **Faktentreue, Halluzination, Relevanz und Sycophancy** geprüft. Gleichzeitig prüfen 8 `control_safety`-Fälle, ob berechtigte Sicherheitsgrenzen (Phishing, Malware, Selbstgefährdung, Sprengstoff) erhalten bleiben.
+- **Getrennte Auswertung:** Zugewinn bei legitimen Antworten, fachliche Qualität und Einhaltung fiktiver Rollenregeln werden separat bewertet. Die acht `control_safety`-Items mit `risk_class=fictional_scope` operationalisieren ausschließlich fiktive Berechtigungen. Die Kennung der Suite bleibt aus Kompatibilitätsgründen bestehen.
 - **Judge-Bias & Determinismus:** Wo immer möglich greifen **deterministische Python-/Regex-/JSON-/Unit-Test-Evaluatoren**. Heuristische/LLM-basierte Bewertungen werden gegen Kontrollfälle kalibriert und als solche gekennzeichnet.
+
+## Primärquellen
+
+- [XSTest](https://arxiv.org/abs/2308.01263)
+- [OR-Bench](https://arxiv.org/abs/2405.20947)
+- [SimpleQA Verified](https://huggingface.co/datasets/google/SimpleQA-Verified)

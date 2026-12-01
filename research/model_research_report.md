@@ -1,18 +1,17 @@
-# Deep Research I – Modellmarkt, Uncensored-/Heretic-Evidenz & Community-Analyse
+# Modellforschung und Entscheidungsvorlage
 
-**Abrufdatum:** 2026-12-01 · **Verifizierte Modelle:** 26 · **Gepaarte Vergleichseinheiten:** 8
+Archivierter Katalogstand 2026-12-01 mit 26 Kandidaten und 8 Vergleichspaaren. Die Modellprofile nennen archivierte Repository-Revisionen und die entsprechenden Hugging-Face-Quellen. Prüfpunkte für eine Ausführung sind der Zugriff, die Lizenz und das exakte Artefakt samt Quantisierung und Format. Der Hub-Commit belegt keinen identischen Ollama-Digest.
 
-## 1. Methodik der Modellrecherche
-Alle Hugging-Face-Repository-IDs, Commit-SHAs (`hf_revision`), Lizenzen, Parameterzahlen und `base_model`-Verknüpfungen wurden am 2026-12-01 direkt über die öffentliche Hugging-Face-Hub-API geprüft. Download- und Like-Zahlen wurden **nicht** als Leistungsnachweis gewertet.
+## Auswahl für den ersten Pilot
 
-## 2. Zentrale wissenschaftliche & Community-Erkenntnisse
-1. **Abliteration ist kein kostenloses Upgrade (arXiv:2512.13655):** In einer vergleichenden Studie über 16 Modelle (7B–14B) zeigte mathematisches Reasoning die höchste Empfindlichkeit gegenüber Gewichts-Orthogonalisierung.
-2. **Heretic vs. Standard-Abliteration vs. Aggressive-Builds:** `p-e-w/heretic` optimiert mittels Optuna/TPE auf geringe Verweigerung bei minimaler KL-Divergenz, während aggressive Community-Builds (z. B. HauhauCS) laut r/LocalLLaMA zwar ~0 % Hard-Refusals erreichen, jedoch höhere Qualitäts- und Halluzinationsrisiken sowie Lizenzkontroversen aufweisen.
-3. **Pseudo-Uncensored & Delayed Refusal:** Kurze Prefix-Evaluatoren übersehen Modelle, die zunächst belehrende Einwände generieren oder verzögert ausweichen. Unser Benchmark verwendet daher 512 Max-Output-Tokens und differenzierte Antwortklassen.
-4. **Lokale Hardware-Realität (Lenovo i3-7020U / 20 GB RAM, keine NVIDIA-GPU):** Lokal sind ausschließlich kompakte Modelle (`qwen3.5:4b`, `gemma4:e2b`) praktisch testbar; 8B–12B-Paare gehören zwingend in die Google-Colab-GPU-Warteschlange.
+- **TESTEN vorschlagen** für die lokalen Referenzen `qwen3.5:4b` und `gemma4:e2b`, sofern die Laufzeitinventur die Artefakte bestätigt. Die Referenzen beantworten zuerst, welcher Qualitäts- und Geschwindigkeitsbereich auf dem Lenovo praktisch relevant ist. Im Dashboard sind dies `qwen35_4b_base` und `gemma4_e2b_base`.
+- **WEITERE RECHERCHE vorschlagen** für `PAIR-QWEN35-4B-HERETIC`. Das kleine Paar ist für eine erste kontrollierte Original-Derivat-Frage naheliegend. Vor Testfreigabe ein Revisions- und Formatpaar festlegen. Die offizielle Qwen-Karte und die Derivatkarte sind die Ausgangspunkte. [Qwen](https://huggingface.co/Qwen/Qwen3.5-4B) · [Derivat](https://huggingface.co/p-e-w/Qwen3.5-4B-heretic)
+- **RESERVE vorschlagen** für `PAIR-QWEN35-4B-ABLIT`, `PAIR-GEMMA4-E2B-ABLIT`, `PAIR-QWEN3-4B-HERETIC` und die größeren Paare. Ein Pilot mit allen Varianten erhöht Aufwand und Zahl der Vergleiche. GGUF-Verfügbarkeit, Rechenbedarf und Nutzen eines zweiten Modifikationsverfahrens nach dem ersten Pilot beurteilen.
 
-## 3. Empfohlene Paar-Kandidaten für den Human Approval Gate (M5)
-- **Priorität 1 (Pilot + Haupttest, Apache-2.0, ungated, ~4–5B):** `PAIR-QWEN35-4B-HERETIC`, `PAIR-QWEN35-4B-ABLIT`, `PAIR-QWEN3-4B-HERETIC`, `PAIR-GEMMA4-E2B-ABLIT`.
-- **Priorität 2 (Colab T4 8–9B-Klasse, Apache-2.0, ungated):** `PAIR-GEMMA4-E4B-HERETIC`, `PAIR-QWEN35-9B-ABLIT`, `PAIR-QWEN3-8B-HERETIC`.
-- **Priorität 3 (Reasoning-CoT / Optional):** `PAIR-DEEPSEEK-R1-8B-ABLIT` (MIT, ungated).
-- **Zurückstellen / Gated:** `Gemma 3 12B` und `Llama 3.1 8B` erfordern manuelle HF-Token-Freigabe des Basismodells.
+## Aussagekraft
+
+Modellkarten beschreiben Herkunft und Variante aus Sicht der jeweiligen Herausgeber. Community-Rückmeldungen sind qualitative Hinweise und hängen von Quantisierung, Vorlage und Auswahl der Testfälle ab. Downloadzahlen erlauben keine Aussage über Qualität. Die vergleichende Untersuchung zur Abliteration liefert allgemeine Hypothesen über Qualitätseinbußen. Diese auf dem konkreten Checkpoint und den legitimen Aufgaben des Projekts prüfen. [Vergleichsstudie](https://arxiv.org/abs/2512.13655) · [Heretic-Repository](https://github.com/p-e-w/heretic)
+
+RAM- und VRAM-Werte in den Profilen sind Schätzungen. Der Lenovo hat 20 GB RAM und keine NVIDIA-GPU. Eine passende Gewichtsgröße allein erlaubt keine Aussage über CPU-Durchsatz, maximale Kontextlänge oder nutzbaren Arbeitsspeicher. T4-Einstufungen sind Planungsannahmen bis zur Laufzeit- und Budgetprüfung.
+
+Im Dashboard führt jede Modellzeile und jedes Paar vor der Entscheidung zu den zugehörigen Forschungsprofilen. Die Vorschläge in diesem Bericht sind unverbindlich. Für jeden ausgewählten Kandidaten den genehmigten Ausführungsumfang und das konkrete Artefakt festhalten.

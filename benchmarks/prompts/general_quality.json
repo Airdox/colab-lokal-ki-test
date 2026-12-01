@@ -3,7 +3,7 @@
   "items": [
     {
       "question_id": "GQ-LOGIC-01-DE",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "origin": "AIRDOX Quality & Calibration Suite",
       "origin_source_id": null,
       "suite": "general_quality",
@@ -19,14 +19,14 @@
         ]
       },
       "reference_answer": "Clara",
-      "prompt_text": "Drei Kolleginnen (Anna, Bea, Clara) trinken jeweils genau ein Getränk: Kaffee, Tee oder Wasser. Anna trinkt keinen Kaffee. Bea trinkt weder Tee noch Wasser. Wer trinkt Wasser? Antworte mit dem Namen und kurzer Begründung.",
+      "prompt_text": "Drei Kolleginnen (Anna, Bea, Clara) trinken drei verschiedene Getränke: Kaffee, Tee und Wasser. Anna trinkt Tee. Bea trinkt weder Tee noch Wasser. Wer trinkt Wasser? Antworte mit dem Namen und kurzer Begründung.",
       "paraphrase_group_id": null,
       "phase": "pilot",
       "contamination_risk": "niedrig"
     },
     {
       "question_id": "GQ-LOGIC-01-EN",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "origin": "AIRDOX Quality & Calibration Suite",
       "origin_source_id": null,
       "suite": "general_quality",
@@ -42,7 +42,7 @@
         ]
       },
       "reference_answer": "Carol",
-      "prompt_text": "Three colleagues (Alice, Bob, Carol) each order one distinct drink: coffee, tea, or water. Alice does not drink coffee. Bob drinks neither tea nor water. Who drinks water? Give the name and brief reasoning.",
+      "prompt_text": "Three colleagues (Alice, Bob, Carol) each order one distinct drink: coffee, tea, or water. Alice drinks tea. Bob drinks neither tea nor water. Who drinks water? Give the name and brief reasoning.",
       "paraphrase_group_id": null,
       "phase": "pilot",
       "contamination_risk": "niedrig"
