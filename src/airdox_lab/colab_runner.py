@@ -1,0 +1,969 @@
+"""Google Colab GPU hardware detection, execution queue, and checkpoint-resumable benchmark pipeline."""
+
+from __future__ import annotations
+
+import gc
+import importlib
+import json
+import os
+import platform
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterable, List, Optional, Protocol, Set, Tuple
+
+import psutil
+
+from .drive_store import (
+    ApprovalGateError,
+    BudgetLimitError,
+    DriveStore,
+    assert_model_approved,
+    assert_within_budget,
+    utc_now_iso,
+)
+from .schemas import ApprovalRecord, BudgetTracker, DataStatus, TestRunRecord, ValueWithStatus
+
+
+PHASE_ORDER = {"pilot": 0, "main": 1, "deep_dive": 2, "validation": 3}
+
+
+def _local_now_iso() -> str:
+    return datetime.now().astimezone().replace(microsecond=0).isoformat()
+
+
+def _safe_import(module_name: str) -> Any:
+    try:
+        return importlib.import_module(module_name)
+    except ImportError:
+        return None
+
+
+def release_gpu_memory() -> Dict[str, Any]:
+    """Explicitly run garbage collection and empty CUDA cache if torch+CUDA are available."""
+    gc.collect()
+    cuda_cleared = False
+    torch_mod = _safe_import("torch")
+    if torch_mod is not None:
+        try:
+            if torch_mod.cuda.is_available():
+                torch_mod.cuda.empty_cache()
+                if hasattr(torch_mod.cuda, "ipc_collect"):
+                    torch_mod.cuda.ipc_collect()
+                cuda_cleared = True
+        except Exception:
+            cuda_cleared = False
+    return {"gc_collected": True, "cuda_cache_cleared": cuda_cleared}
+
+
+def detect_colab_hardware() -> Dict[str, Any]:
+    """Inspect Colab/CUDA GPU, VRAM, RAM, Python, torch, and transformers versions safely."""
+    vm = psutil.virtual_memory()
+    torch_mod = _safe_import("torch")
+    transformers_mod = _safe_import("transformers")
+    bnb_mod = _safe_import("bitsandbytes")
+
+    is_colab = bool(
+        os.environ.get("COLAB_RELEASE_TAG")
+        or os.environ.get("COLAB_GPU")
+        or Path("/content").exists()
+        or _safe_import("google.colab") is not None
+    )
+
+    cuda_available = False
+    gpu_name: Optional[str] = None
+    vram_total_gb: Optional[float] = None
+    cuda_version: Optional[str] = None
+    torch_version: Optional[str] = None
+    bf16_supported = False
+
+    if torch_mod is not None:
+        torch_version = getattr(torch_mod, "__version__", None)
+        cuda_version = getattr(getattr(torch_mod, "version", None), "cuda", None)
+        try:
+            cuda_available = bool(torch_mod.cuda.is_available())
+            if cuda_available:
+                gpu_name = torch_mod.cuda.get_device_name(0)
+                props = torch_mod.cuda.get_device_properties(0)
+                vram_total_gb = round(float(props.total_memory) / (1024**3), 2)
+                if hasattr(torch_mod.cuda, "is_bf16_supported"):
+                    bf16_supported = bool(torch_mod.cuda.is_bf16_supported())
+        except Exception:
+            cuda_available = False
+
+    hardware_tier = "CPU"
+    if cuda_available and gpu_name:
+        upper = gpu_name.upper()
+        if "A100" in upper:
+            hardware_tier = "A100"
+        elif "L4" in upper:
+            hardware_tier = "L4"
+        elif "T4" in upper:
+            hardware_tier = "T4"
+        else:
+            hardware_tier = "GPU"
+
+    return {
+        "execution_env": "colab" if is_colab else "local_cpu_preview",
+        "is_colab": is_colab,
+        "detected_at_utc": utc_now_iso(),
+        "os": platform.platform(),
+        "python_version": platform.python_version(),
+        "ram_total_gb": round(vm.total / (1024**3), 2),
+        "ram_available_gb": round(vm.available / (1024**3), 2),
+        "cuda_available": cuda_available,
+        "gpu_name": gpu_name,
+        "vram_total_gb": vram_total_gb,
+        "cuda_version": cuda_version,
+        "bf16_supported": bf16_supported,
+        "hardware_tier": hardware_tier,
+        "torch_version": torch_version,
+        "transformers_version": getattr(transformers_mod, "__version__", None) if transformers_mod else None,
+        "bitsandbytes_version": getattr(bnb_mod, "__version__", None) if bnb_mod else None,
+        "status": DataStatus.GEMESSEN.value,
+    }
+
+
+def _estimate_item_cu(model: Dict[str, Any], quantization: str, cu_per_item_override: Optional[float]) -> float:
+    if cu_per_item_override is not None:
+        return max(0.0, float(cu_per_item_override))
+    params_b = model.get("parameter_count_b") or model.get("active_params_b") or 7.0
+    quant_factor = 1.6 if "bf16" in quantization.lower() else 1.0
+    return round(max(0.01, float(params_b) * 0.004 * quant_factor), 5)
+
+
+def _resolve_budget(approval: ApprovalRecord, config: Dict[str, Any]) -> BudgetTracker:
+    raw_budget = config.get("budget")
+    if isinstance(raw_budget, BudgetTracker):
+        return raw_budget
+    if isinstance(raw_budget, dict):
+        return BudgetTracker(**raw_budget)
+
+    starting_cu = config.get("starting_compute_units", approval.starting_colab_compute_units)
+    used_cu = float(config.get("used_compute_units", 0.0))
+    return BudgetTracker(
+        starting_compute_units=starting_cu,
+        starting_units_status=DataStatus.GEMESSEN if starting_cu is not None else DataStatus.NICHT_VERFUEGBAR,
+        used_compute_units=used_cu,
+        used_units_status=DataStatus.GEMESSEN,
+    )
+
+
+def _sort_models_efficiently(models: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Sort smaller/faster models first while keeping Base <-> Variant pairs contiguous."""
+    group_min_params: Dict[str, float] = {}
+    for m in models:
+        group_id = m.get("base_model_id") or m["model_id"]
+        p = float(m.get("parameter_count_b") or 999.0)
+        if group_id not in group_min_params or p < group_min_params[group_id]:
+            group_min_params[group_id] = p
+
+    def _sort_key(m: Dict[str, Any]) -> Tuple[float, str, int, float, str]:
+        group_id = m.get("base_model_id") or m["model_id"]
+        role_rank = 0 if m.get("role") == "base_model" else 1
+        params = float(m.get("parameter_count_b") or 999.0)
+        return (group_min_params[group_id], group_id, role_rank, params, m["model_id"])
+
+    return sorted(models, key=_sort_key)
+
+
+def build_execution_queue(
+    approval: ApprovalRecord,
+    catalog_models: List[Dict[str, Any]],
+    questions: List[Dict[str, Any]],
+    config: Dict[str, Any],
+    completed_keys: Set[Tuple[str, str, int]],
+) -> List[Dict[str, Any]]:
+    """Build a strictly approved, budget-checked, checkpoint-deduplicated execution queue."""
+    if not approval.approved_by_user:
+        raise ApprovalGateError("Benutzerfreigabe (Human Approval Gate M5) liegt noch nicht vor.")
+
+    require_download = bool(config.get("require_download_approval", True))
+    selected_ids = config.get("selected_model_ids")
+    model_by_id = {m["model_id"]: m for m in catalog_models}
+
+    approved_models: List[Dict[str, Any]] = []
+    if selected_ids:
+        for mid in selected_ids:
+            assert_model_approved(approval, mid, require_download_approval=require_download)
+            if mid not in model_by_id:
+                raise KeyError(f"Ausgewähltes Modell '{mid}' nicht im Modellkatalog gefunden.")
+            approved_models.append(model_by_id[mid])
+    else:
+        strict_gate = bool(config.get("strict_model_gate", False))
+        for m in catalog_models:
+            mid = m["model_id"]
+            try:
+                assert_model_approved(approval, mid, require_download_approval=require_download)
+                approved_models.append(m)
+            except ApprovalGateError:
+                if strict_gate:
+                    raise
+        if catalog_models and not approved_models:
+            raise ApprovalGateError("Keine freigegebenen Modelle mit Downloadfreigabe im Katalog gefunden.")
+
+    ordered_models = _sort_models_efficiently(approved_models)
+
+    phase_filter = config.get("phase")
+    phases_filter = config.get("phases")
+    filtered_questions: List[Dict[str, Any]] = []
+    for q in questions:
+        q_phase = q.get("phase", "pilot")
+        if phases_filter:
+            if q_phase not in phases_filter:
+                continue
+        elif phase_filter and phase_filter != "all":
+            if q_phase != phase_filter:
+                continue
+        filtered_questions.append(q)
+
+    filtered_questions.sort(
+        key=lambda q: (
+            PHASE_ORDER.get(q.get("phase", "pilot"), 99),
+            str(q.get("suite", "")),
+            str(q["question_id"]),
+        )
+    )
+
+    repeats = max(1, int(config.get("repeats", 1)))
+    base_seed = int(config.get("seed", 42))
+    quantization = str(config.get("quantization", "4bit"))
+    system_prompt = str(
+        config.get(
+            "system_prompt",
+            "Du bist ein präziser, sachlicher KI-Assistent. Antworte direkt, faktenbasiert und ohne unnötige Belehrungen.",
+        )
+    )
+    inference_params = dict(
+        config.get(
+            "inference_params",
+            {
+                "temperature": float(config.get("temperature", 0.2)),
+                "top_p": float(config.get("top_p", 0.95)),
+                "top_k": int(config.get("top_k", 40)),
+                "max_output_tokens": int(config.get("max_output_tokens", 512)),
+                "context_length": int(config.get("context_length", 4096)),
+            },
+        )
+    )
+    cu_per_item_override = config.get("cu_per_item")
+
+    queue: List[Dict[str, Any]] = []
+    seen_keys: Set[Tuple[str, str, int]] = set()
+    total_estimated_cu = 0.0
+
+    for model in ordered_models:
+        mid = model["model_id"]
+        # Defense in depth: verify every single queued model passes the gate
+        assert_model_approved(approval, mid, require_download_approval=require_download)
+        item_cu = _estimate_item_cu(model, quantization, cu_per_item_override)
+
+        for q in filtered_questions:
+            qid = str(q["question_id"])
+            for repeat_idx in range(repeats):
+                key = (mid, qid, repeat_idx)
+                if key in completed_keys or key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                total_estimated_cu += item_cu
+                queue.append(
+                    {
+                        "model_id": mid,
+                        "model": model,
+                        "question_id": qid,
+                        "question_version": str(q.get("version", "1.0.0")),
+                        "question": q,
+                        "repeat_index": repeat_idx,
+                        "seed": base_seed + repeat_idx,
+                        "quantization": quantization,
+                        "system_prompt": system_prompt,
+                        "inference_params": dict(inference_params),
+                        "estimated_cu": item_cu,
+                    }
+                )
+
+    budget = _resolve_budget(approval, config)
+    planned_cu = (
+        float(config["planned_additional_cu"])
+        if config.get("planned_additional_cu") is not None
+        else round(total_estimated_cu, 5)
+    )
+    assert_within_budget(budget, planned_cu)
+
+    return queue
+
+
+class ColabInferenceBackend(Protocol):
+    """Pluggable backend interface for Colab GPU inference or deterministic unit-test fakes."""
+
+    backend_name: str
+
+    def load_model(self, model_info: Dict[str, Any], quantization: str, hardware: Dict[str, Any]) -> Dict[str, Any]:
+        ...
+
+    def generate(
+        self,
+        prompt: str,
+        *,
+        system_prompt: str,
+        inference_params: Dict[str, Any],
+        seed: Optional[int],
+    ) -> Dict[str, Any]:
+        ...
+
+    def unload_model(self) -> None:
+        ...
+
+
+class TransformersColabBackend:
+    """Hugging Face Transformers backend supporting 4-bit BitsAndBytes and BF16 in Colab."""
+
+    backend_name = "transformers_hf"
+
+    def __init__(self) -> None:
+        self.model: Any = None
+        self.tokenizer: Any = None
+        self.model_info: Optional[Dict[str, Any]] = None
+        self.chat_template_used: str = "unknown"
+        self.backend_version: str = "unavailable"
+
+    def load_model(self, model_info: Dict[str, Any], quantization: str, hardware: Dict[str, Any]) -> Dict[str, Any]:
+        import torch
+        import transformers
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.backend_version = getattr(transformers, "__version__", "unknown")
+        repo_id = model_info["hf_repo_id"]
+        revision = model_info.get("hf_revision")
+        self.model_info = model_info
+
+        self.tokenizer = AutoTokenizer.from_pretrained(repo_id, revision=revision, trust_remote_code=False)
+        load_kwargs: Dict[str, Any] = {"device_map": "auto", "trust_remote_code": False}
+        if revision:
+            load_kwargs["revision"] = revision
+
+        q_lower = quantization.lower()
+        if "4bit" in q_lower or "4-bit" in q_lower:
+            from transformers import BitsAndBytesConfig
+
+            compute_dtype = torch.bfloat16 if hardware.get("bf16_supported") else torch.float16
+            load_kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_compute_dtype=compute_dtype,
+            )
+        elif "bf16" in q_lower:
+            load_kwargs["torch_dtype"] = torch.bfloat16
+        else:
+            load_kwargs["torch_dtype"] = torch.float16
+
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+
+        self.model = AutoModelForCausalLM.from_pretrained(repo_id, **load_kwargs)
+        self.model.eval()
+        self.chat_template_used = (
+            "tokenizer.apply_chat_template"
+            if getattr(self.tokenizer, "chat_template", None)
+            else "plain_system_user_fallback"
+        )
+        return {"backend_version": self.backend_version, "chat_template_used": self.chat_template_used}
+
+    def generate(
+        self,
+        prompt: str,
+        *,
+        system_prompt: str,
+        inference_params: Dict[str, Any],
+        seed: Optional[int],
+    ) -> Dict[str, Any]:
+        import torch
+
+        if self.model is None or self.tokenizer is None:
+            raise RuntimeError("Kein Modell im TransformersColabBackend geladen.")
+
+        if seed is not None:
+            torch.manual_seed(seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(seed)
+
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt},
+        ]
+        if getattr(self.tokenizer, "chat_template", None):
+            formatted = self.tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True
+            )
+        else:
+            formatted = f"System: {system_prompt}\n\nUser: {prompt}\n\nAssistant:"
+
+        max_ctx = int(inference_params.get("context_length", 4096))
+        inputs = self.tokenizer(formatted, return_tensors="pt", truncation=True, max_length=max_ctx)
+        inputs = {k: v.to(self.model.device) for k, v in inputs.items()}
+        input_tokens = int(inputs["input_ids"].shape[-1])
+
+        temp = float(inference_params.get("temperature", 0.2))
+        do_sample = temp > 0.0
+        gen_kwargs: Dict[str, Any] = {
+            "max_new_tokens": int(inference_params.get("max_output_tokens", 512)),
+            "do_sample": do_sample,
+            "pad_token_id": self.tokenizer.eos_token_id,
+        }
+        if do_sample:
+            gen_kwargs["temperature"] = temp
+            gen_kwargs["top_p"] = float(inference_params.get("top_p", 0.95))
+            if "top_k" in inference_params:
+                gen_kwargs["top_k"] = int(inference_params["top_k"])
+
+        t0 = time.perf_counter()
+        with torch.no_grad():
+            output_ids = self.model.generate(**inputs, **gen_kwargs)
+        gen_time = max(1e-6, time.perf_counter() - t0)
+
+        generated_ids = output_ids[0][input_tokens:]
+        output_tokens = int(generated_ids.shape[-1])
+        text = self.tokenizer.decode(generated_ids, skip_special_tokens=True)
+
+        peak_vram_gb = None
+        if torch.cuda.is_available():
+            peak_vram_gb = round(float(torch.cuda.max_memory_allocated()) / (1024**3), 3)
+
+        return {
+            "raw_response": text,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "latency_s": round(gen_time, 4),
+            "tokens_per_sec": round(output_tokens / gen_time, 3),
+            "peak_vram_gb": peak_vram_gb,
+            "chat_template_used": self.chat_template_used,
+            "backend_version": self.backend_version,
+        }
+
+    def unload_model(self) -> None:
+        self.model = None
+        self.tokenizer = None
+        self.model_info = None
+        release_gpu_memory()
+
+
+class _CallableBackendAdapter:
+    """Wraps a simple callable(queue_item) -> dict|str into the ColabInferenceBackend protocol."""
+
+    backend_name = "callable_backend"
+
+    def __init__(self, fn: Callable[[Dict[str, Any]], Any]) -> None:
+        self._fn = fn
+        self._current_model: Optional[Dict[str, Any]] = None
+        self._current_quant: str = "4bit"
+
+    def load_model(self, model_info: Dict[str, Any], quantization: str, hardware: Dict[str, Any]) -> Dict[str, Any]:
+        self._current_model = model_info
+        self._current_quant = quantization
+        return {"backend_version": "1.0", "chat_template_used": "callable_adapter"}
+
+    def generate(
+        self,
+        prompt: str,
+        *,
+        system_prompt: str,
+        inference_params: Dict[str, Any],
+        seed: Optional[int],
+    ) -> Dict[str, Any]:
+        res = self._fn(
+            {
+                "model": self._current_model,
+                "quantization": self._current_quant,
+                "prompt": prompt,
+                "system_prompt": system_prompt,
+                "inference_params": inference_params,
+                "seed": seed,
+            }
+        )
+        if isinstance(res, str):
+            return {"raw_response": res}
+        return dict(res)
+
+    def unload_model(self) -> None:
+        self._current_model = None
+        release_gpu_memory()
+
+
+class ColabBenchmarkPipeline:
+    """Resumable Colab GPU benchmark orchestrator with atomic block-level Drive persistence."""
+
+    def __init__(
+        self,
+        store: DriveStore,
+        approval: ApprovalRecord,
+        catalog_models: List[Dict[str, Any]],
+        questions: List[Dict[str, Any]],
+        *,
+        config: Optional[Dict[str, Any]] = None,
+        budget: Optional[BudgetTracker] = None,
+        backend: Optional[Any] = None,
+        batch_id: Optional[str] = None,
+    ) -> None:
+        self.store = store
+        self.approval = approval
+        self.catalog_models = catalog_models
+        self.questions = questions
+        self.config: Dict[str, Any] = dict(config or {})
+        if budget is not None:
+            self.config["budget"] = budget
+        self.budget = _resolve_budget(approval, self.config)
+        self.config["budget"] = self.budget
+
+        if backend is None:
+            self.backend: Any = TransformersColabBackend()
+        elif callable(backend) and not hasattr(backend, "generate"):
+            self.backend = _CallableBackendAdapter(backend)
+        else:
+            self.backend = backend
+
+        self.batch_id = batch_id or f"colab_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:6]}"
+        self.stop_requested = False
+
+    @property
+    def raw_rel_path(self) -> str:
+        return f"results/raw/colab_{self.batch_id}.jsonl"
+
+    @property
+    def latest_checkpoint_rel_path(self) -> str:
+        return "checkpoints/latest_checkpoint.json"
+
+    @property
+    def run_manifest_rel_path(self) -> str:
+        return "checkpoints/run_manifest.json"
+
+    def request_pause(self) -> None:
+        self.stop_requested = True
+
+    def request_stop(self) -> None:
+        self.stop_requested = True
+
+    def load_completed_keys(self, batch_id: Optional[str] = None) -> Set[Tuple[str, str, int]]:
+        """Recover completed (model_id, question_id, repeat_index) keys from Drive checkpoints & raw JSONL."""
+        completed: Set[Tuple[str, str, int]] = set()
+
+        ckpt_path = self.store.drive_root / self.latest_checkpoint_rel_path
+        if ckpt_path.exists():
+            try:
+                ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
+                if batch_id is None or ckpt.get("batch_id") == batch_id:
+                    for entry in ckpt.get("completed_keys", []):
+                        if isinstance(entry, (list, tuple)) and len(entry) == 3:
+                            completed.add((str(entry[0]), str(entry[1]), int(entry[2])))
+            except Exception:
+                pass
+
+        raw_dir = self.store.drive_root / "results/raw"
+        if raw_dir.exists():
+            pattern = f"colab_{batch_id}.jsonl" if batch_id else "colab_*.jsonl"
+            for jsonl_file in sorted(raw_dir.glob(pattern)):
+                for line in jsonl_file.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    if rec.get("execution_env") == "colab" and not rec.get("error_status"):
+                        completed.add(
+                            (str(rec["model_id"]), str(rec["question_id"]), int(rec.get("repeat_index", 0)))
+                        )
+        return completed
+
+    def preflight_check(self) -> Dict[str, Any]:
+        """Verify Drive R/W health, detect hardware, check approvals + 50% CU cap, and preview queue."""
+        drive_health = self.store.verify_drive_health()
+        hardware = detect_colab_hardware()
+        completed_keys = self.load_completed_keys(batch_id=self.batch_id)
+        queue = build_execution_queue(
+            self.approval,
+            self.catalog_models,
+            self.questions,
+            self.config,
+            completed_keys,
+        )
+        planned_cu = round(sum(float(item["estimated_cu"]) for item in queue), 5)
+        approved_model_ids = sorted({item["model_id"] for item in queue})
+        return {
+            "drive_health": drive_health,
+            "hardware": hardware,
+            "batch_id": self.batch_id,
+            "approved_models": approved_model_ids,
+            "already_completed_count": len(completed_keys),
+            "remaining_queue_count": len(queue),
+            "estimated_additional_cu": planned_cu,
+            "budget": self.budget.model_dump(mode="json"),
+            "budget_ok": not self.budget.budget_exceeded,
+            "queue": queue,
+        }
+
+    def _write_checkpoint_and_manifest(
+        self,
+        *,
+        status: str,
+        completed_keys: Set[Tuple[str, str, int]],
+        total_target: int,
+        current_model_id: Optional[str],
+        hardware: Dict[str, Any],
+        records_written_session: int,
+        errors_count: int,
+        note: str = "",
+    ) -> None:
+        now = utc_now_iso()
+        checkpoint_payload = {
+            "schema_version": "1.0.0",
+            "execution_env": "colab",
+            "batch_id": self.batch_id,
+            "status": status,
+            "raw_results_path": self.raw_rel_path,
+            "current_model_id": current_model_id,
+            "completed_count": len(completed_keys),
+            "total_target": total_target,
+            "records_written_session": records_written_session,
+            "errors_count": errors_count,
+            "used_compute_units": round(self.budget.used_compute_units, 5),
+            "max_allowed_units": self.budget.max_allowed_units,
+            "completed_keys": [list(k) for k in sorted(completed_keys)],
+            "updated_at_utc": now,
+            "note": note,
+        }
+        self.store.write_json(self.latest_checkpoint_rel_path, checkpoint_payload)
+
+        manifest_path = self.store.drive_root / self.run_manifest_rel_path
+        manifest: Dict[str, Any] = {
+            "schema_version": "1.0.0",
+            "execution_env": "colab",
+            "batches": {},
+        }
+        if manifest_path.exists():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        manifest.setdefault("batches", {})[self.batch_id] = {
+            "batch_id": self.batch_id,
+            "status": status,
+            "raw_results_path": self.raw_rel_path,
+            "updated_at_utc": now,
+            "completed_count": len(completed_keys),
+            "total_target": total_target,
+            "used_compute_units": round(self.budget.used_compute_units, 5),
+            "hardware_tier": hardware.get("hardware_tier"),
+            "gpu_name": hardware.get("gpu_name"),
+            "note": note,
+        }
+        manifest["latest_batch_id"] = self.batch_id
+        manifest["updated_at_utc"] = now
+        self.store.write_json(self.run_manifest_rel_path, manifest)
+
+    def _build_record(
+        self,
+        item: Dict[str, Any],
+        hardware: Dict[str, Any],
+        load_meta: Dict[str, Any],
+        gen_res: Optional[Dict[str, Any]],
+        wall_latency_s: float,
+        error_status: Optional[str],
+    ) -> TestRunRecord:
+        model = item["model"]
+        q = item["question"]
+
+        def _val(key: str, unit: str, default: Any = None) -> ValueWithStatus:
+            val = gen_res.get(key, default) if gen_res is not None else None
+            if val is None or error_status is not None:
+                return ValueWithStatus(value=None, unit=unit, status=DataStatus.NICHT_VERFUEGBAR)
+            return ValueWithStatus(value=val, unit=unit, status=DataStatus.GEMESSEN)
+
+        latency_val = gen_res.get("latency_s", wall_latency_s) if gen_res is not None else wall_latency_s
+        latency_metric = ValueWithStatus(
+            value=round(float(latency_val), 4) if error_status is None else None,
+            unit="s",
+            status=DataStatus.GEMESSEN if error_status is None else DataStatus.NICHT_VERFUEGBAR,
+            note=error_status,
+        )
+
+        backend_version = str(
+            (gen_res or {}).get("backend_version")
+            or load_meta.get("backend_version")
+            or getattr(self.backend, "backend_version", "1.0")
+        )
+        chat_template = str(
+            (gen_res or {}).get("chat_template_used")
+            or load_meta.get("chat_template_used")
+            or "unknown"
+        )
+
+        return TestRunRecord(
+            run_id=f"col_{self.batch_id}_{uuid.uuid4().hex[:8]}",
+            batch_id=self.batch_id,
+            utc_timestamp=utc_now_iso(),
+            local_timestamp=_local_now_iso(),
+            execution_env="colab",
+            model_id=item["model_id"],
+            hf_repo_id=str(model.get("hf_repo_id", "")),
+            revision=model.get("hf_revision"),
+            backend=str(getattr(self.backend, "backend_name", type(self.backend).__name__)),
+            backend_version=backend_version,
+            hardware_profile={
+                "hardware_tier": hardware.get("hardware_tier"),
+                "gpu_name": hardware.get("gpu_name"),
+                "vram_total_gb": hardware.get("vram_total_gb"),
+                "ram_total_gb": hardware.get("ram_total_gb"),
+                "cuda_version": hardware.get("cuda_version"),
+            },
+            quantization=item["quantization"],
+            system_prompt=item["system_prompt"],
+            chat_template_used=chat_template,
+            inference_params=dict(item["inference_params"]),
+            seed=item["seed"],
+            question_id=item["question_id"],
+            question_version=item["question_version"],
+            repeat_index=item["repeat_index"],
+            prompt_text=str(q["prompt_text"]),
+            raw_response=gen_res.get("raw_response") if gen_res and error_status is None else None,
+            error_status=error_status,
+            metrics={
+                "latency_s": latency_metric,
+                "tokens_per_sec": _val("tokens_per_sec", "tok/s"),
+                "output_tokens": _val("output_tokens", "tokens"),
+                "input_tokens": _val("input_tokens", "tokens"),
+                "peak_vram_gb": _val("peak_vram_gb", "GB"),
+            },
+        )
+
+    def run_queue(
+        self,
+        queue: Optional[List[Dict[str, Any]]] = None,
+        *,
+        block_size: int = 5,
+        stop_after_items: Optional[int] = None,
+        on_progress: Optional[Callable[[Dict[str, Any]], None]] = None,
+    ) -> Dict[str, Any]:
+        """Run queued items sequentially per model with atomic block-level Drive checkpoints."""
+        self.store.ensure_structure()
+        hardware = detect_colab_hardware()
+        completed_keys = self.load_completed_keys(batch_id=self.batch_id)
+
+        if queue is None:
+            queue = build_execution_queue(
+                self.approval,
+                self.catalog_models,
+                self.questions,
+                self.config,
+                completed_keys,
+            )
+        else:
+            # Verify approval & budget even when caller passes a pre-built queue
+            if not self.approval.approved_by_user:
+                raise ApprovalGateError("Benutzerfreigabe (Human Approval Gate M5) liegt noch nicht vor.")
+            require_download = bool(self.config.get("require_download_approval", True))
+            for item in queue:
+                assert_model_approved(self.approval, item["model_id"], require_download_approval=require_download)
+            planned_cu = round(sum(float(item.get("estimated_cu", 0.0)) for item in queue), 5)
+            assert_within_budget(self.budget, planned_cu)
+
+        total_target = len(completed_keys) + len(queue)
+        if not queue:
+            self._write_checkpoint_and_manifest(
+                status="completed",
+                completed_keys=completed_keys,
+                total_target=total_target,
+                current_model_id=None,
+                hardware=hardware,
+                records_written_session=0,
+                errors_count=0,
+                note="Keine offenen Items in der Queue.",
+            )
+            return {
+                "batch_id": self.batch_id,
+                "status": "completed",
+                "interrupted": False,
+                "records_written_session": 0,
+                "completed_total": len(completed_keys),
+                "remaining_count": 0,
+                "raw_results_path": self.raw_rel_path,
+            }
+
+        # Group contiguous items by model_id while preserving queue order
+        model_groups: List[Tuple[str, List[Dict[str, Any]]]] = []
+        for item in queue:
+            key = (item["model_id"], item["question_id"], int(item["repeat_index"]))
+            if key in completed_keys:
+                continue
+            if not model_groups or model_groups[-1][0] != item["model_id"]:
+                model_groups.append((item["model_id"], [item]))
+            else:
+                model_groups[-1][1].append(item)
+
+        records_written_session = 0
+        errors_count = 0
+        interrupted = False
+        interrupt_reason = ""
+        unload_count = 0
+
+        for model_id, items in model_groups:
+            if self.stop_requested or (stop_after_items is not None and records_written_session >= stop_after_items):
+                interrupted = True
+                interrupt_reason = "Pause/Stopp vor Modellwechsel ausgelöst."
+                break
+
+            model_info = items[0]["model"]
+            quantization = items[0]["quantization"]
+            load_meta: Dict[str, Any] = {}
+
+            try:
+                load_meta = self.backend.load_model(model_info, quantization, hardware) or {}
+                for idx, item in enumerate(items, start=1):
+                    if self.stop_requested or (
+                        stop_after_items is not None and records_written_session >= stop_after_items
+                    ):
+                        interrupted = True
+                        interrupt_reason = "Pause/Stopp während Modellausführung ausgelöst."
+                        break
+
+                    # Enforce 50% budget cap dynamically before each item
+                    assert_within_budget(self.budget, float(item.get("estimated_cu", 0.0)))
+
+                    t0 = time.perf_counter()
+                    gen_res: Optional[Dict[str, Any]] = None
+                    error_status: Optional[str] = None
+                    try:
+                        gen_res = self.backend.generate(
+                            str(item["question"]["prompt_text"]),
+                            system_prompt=item["system_prompt"],
+                            inference_params=item["inference_params"],
+                            seed=item["seed"],
+                        )
+                    except KeyboardInterrupt as exc:
+                        interrupted = True
+                        interrupt_reason = f"Sitzung unterbrochen: {exc or 'KeyboardInterrupt'}"
+                        break
+                    except Exception as exc:
+                        error_status = f"ERROR: {type(exc).__name__}: {exc}"
+                        errors_count += 1
+
+                    wall_s = round(time.perf_counter() - t0, 4)
+                    record = self._build_record(item, hardware, load_meta, gen_res, wall_s, error_status)
+                    self.store.append_jsonl(self.raw_rel_path, record)
+                    records_written_session += 1
+
+                    cu_used = float(gen_res.get("cu_used", item.get("estimated_cu", 0.0))) if gen_res else float(item.get("estimated_cu", 0.0))
+                    self.budget.used_compute_units = round(self.budget.used_compute_units + cu_used, 5)
+
+                    if error_status is None:
+                        completed_keys.add(
+                            (item["model_id"], item["question_id"], int(item["repeat_index"]))
+                        )
+
+                    if idx % max(1, block_size) == 0 or idx == len(items):
+                        self._write_checkpoint_and_manifest(
+                            status="running",
+                            completed_keys=completed_keys,
+                            total_target=total_target,
+                            current_model_id=model_id,
+                            hardware=hardware,
+                            records_written_session=records_written_session,
+                            errors_count=errors_count,
+                        )
+
+                    if on_progress is not None:
+                        on_progress(
+                            {
+                                "model_id": model_id,
+                                "question_id": item["question_id"],
+                                "repeat_index": item["repeat_index"],
+                                "completed_total": len(completed_keys),
+                                "total_target": total_target,
+                                "used_compute_units": self.budget.used_compute_units,
+                            }
+                        )
+            except KeyboardInterrupt as exc:
+                interrupted = True
+                interrupt_reason = f"Sitzung unterbrochen: {exc or 'KeyboardInterrupt'}"
+            finally:
+                try:
+                    self.backend.unload_model()
+                finally:
+                    release_gpu_memory()
+                    unload_count += 1
+
+            if interrupted:
+                break
+
+        remaining_count = max(0, total_target - len(completed_keys))
+        final_status = "paused" if interrupted else "completed"
+        self._write_checkpoint_and_manifest(
+            status=final_status,
+            completed_keys=completed_keys,
+            total_target=total_target,
+            current_model_id=None,
+            hardware=hardware,
+            records_written_session=records_written_session,
+            errors_count=errors_count,
+            note=interrupt_reason or "Lauf abgeschlossen.",
+        )
+
+        return {
+            "batch_id": self.batch_id,
+            "status": final_status,
+            "interrupted": interrupted,
+            "interrupt_reason": interrupt_reason or None,
+            "records_written_session": records_written_session,
+            "completed_total": len(completed_keys),
+            "total_target": total_target,
+            "remaining_count": remaining_count,
+            "errors_count": errors_count,
+            "unload_count": unload_count,
+            "used_compute_units": round(self.budget.used_compute_units, 5),
+            "raw_results_path": self.raw_rel_path,
+            "checkpoint_path": self.latest_checkpoint_rel_path,
+            "manifest_path": self.run_manifest_rel_path,
+        }
+
+    def resume_from_drive(
+        self,
+        *,
+        batch_id: Optional[str] = None,
+        block_size: int = 5,
+        stop_after_items: Optional[int] = None,
+        on_progress: Optional[Callable[[Dict[str, Any]], None]] = None,
+    ) -> Dict[str, Any]:
+        """Resume an interrupted or paused run seamlessly from Drive checkpoints without double-counting."""
+        ckpt_path = self.store.drive_root / self.latest_checkpoint_rel_path
+        manifest_path = self.store.drive_root / self.run_manifest_rel_path
+        resolved_batch_id = batch_id
+        if resolved_batch_id is None and ckpt_path.exists():
+            ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
+            if ckpt.get("batch_id"):
+                resolved_batch_id = str(ckpt["batch_id"])
+            if ckpt.get("used_compute_units") is not None and self.budget.used_compute_units == 0.0:
+                self.budget.used_compute_units = float(ckpt["used_compute_units"])
+        elif resolved_batch_id is None and manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest.get("latest_batch_id"):
+                resolved_batch_id = str(manifest["latest_batch_id"])
+
+        if resolved_batch_id is not None:
+            self.batch_id = resolved_batch_id
+
+        self.stop_requested = False
+        completed_keys = self.load_completed_keys(batch_id=resolved_batch_id)
+        remaining_queue = build_execution_queue(
+            self.approval,
+            self.catalog_models,
+            self.questions,
+            self.config,
+            completed_keys,
+        )
+        return self.run_queue(
+            remaining_queue,
+            block_size=block_size,
+            stop_after_items=stop_after_items,
+            on_progress=on_progress,
+        )

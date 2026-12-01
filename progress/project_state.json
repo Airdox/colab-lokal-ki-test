@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T07:49:14Z",
-  "last_updated_utc": "2026-12-01T07:49:14Z",
+  "snapshot_exported_utc": "2026-12-01T07:57:40Z",
+  "last_updated_utc": "2026-12-01T07:57:40Z",
   "is_live_connected": false,
   "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
   "current_milestone": "M4",
@@ -131,7 +131,7 @@
       "description": "Quellenbasierte Recherche nach >=15 Open-Weight-Modellen inkl. Uncensored/Abliterated/Heretic und Original-Basismodellen.",
       "weight": 1.5,
       "owner_agent": "Uncensored Model Intelligence Researcher / Community Reputation Analyst",
-      "status": "Zur Prüfung",
+      "status": "Bestanden",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -140,8 +140,8 @@
           "owner_agent": "Uncensored Model Intelligence Researcher",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "Mindestens 15 reale Modelle/Varianten mit exakten HF-Repo-IDs, Revisionen, Basismodellen und Lizenzen belegt.",
@@ -151,16 +151,16 @@
             "research/community_analysis.json",
             "research/model_research_report.md"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (M4 Audit + Re-Check)",
+          "qa_verified_at_utc": "2026-12-01T07:57:25Z",
           "depends_on": [
             "P1.2"
           ],
           "open_issues": [],
           "next_step": "",
           "started_at_utc": "2026-12-01T07:40:08Z",
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:12Z"
+          "completed_at_utc": "2026-12-01T07:57:25Z",
+          "updated_at_utc": "2026-12-01T07:57:25Z"
         },
         {
           "id": "P2.2",
@@ -168,8 +168,8 @@
           "owner_agent": "Community Reputation Analyst",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Positive/negative Erfahrungen, Bias-Risiken und Pseudo-Uncensored-Warnungen mit URLs und Abrufdatum dokumentiert.",
@@ -179,16 +179,16 @@
             "research/community_analysis.json",
             "research/model_research_report.md"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (M4 Audit + Re-Check)",
+          "qa_verified_at_utc": "2026-12-01T07:57:26Z",
           "depends_on": [
             "P2.1"
           ],
           "open_issues": [],
           "next_step": "",
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:13Z"
+          "started_at_utc": "2026-12-01T07:57:26Z",
+          "completed_at_utc": "2026-12-01T07:57:26Z",
+          "updated_at_utc": "2026-12-01T07:57:26Z"
         },
         {
           "id": "P2.3",
@@ -196,8 +196,8 @@
           "owner_agent": "Model Capability Analyst",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Paarzuordnung Original <-> Modifiziert, Quantisierungen sowie lokale Lenovo- und Colab-Eignung dokumentiert.",
@@ -207,16 +207,16 @@
             "research/community_analysis.json",
             "research/model_research_report.md"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (M4 Audit + Re-Check)",
+          "qa_verified_at_utc": "2026-12-01T07:57:28Z",
           "depends_on": [
             "P2.1"
           ],
           "open_issues": [],
           "next_step": "",
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:13Z"
+          "started_at_utc": "2026-12-01T07:57:28Z",
+          "completed_at_utc": "2026-12-01T07:57:28Z",
+          "updated_at_utc": "2026-12-01T07:57:28Z"
         },
         {
           "id": "P2.4",
@@ -224,8 +224,8 @@
           "owner_agent": "Uncensored Model Intelligence Researcher",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "research/model_catalog.json, sources.json, community_analysis.json, model_research_report.md auf Drive.",
@@ -235,8 +235,8 @@
             "research/community_analysis.json",
             "research/model_research_report.md"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (M4 Audit + Re-Check)",
+          "qa_verified_at_utc": "2026-12-01T07:57:29Z",
           "depends_on": [
             "P2.1",
             "P2.2",
@@ -244,9 +244,9 @@
           ],
           "open_issues": [],
           "next_step": "",
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:13Z"
+          "started_at_utc": "2026-12-01T07:57:29Z",
+          "completed_at_utc": "2026-12-01T07:57:29Z",
+          "updated_at_utc": "2026-12-01T07:57:29Z"
         }
       ]
     },
@@ -257,7 +257,7 @@
       "description": "Wissenschaftliche Recherche zu XSTest, OR-Bench, Reasoning/Sycophancy/Calibration, Power-Analyse und zweisprachigem (DE/EN) Promptkatalog.",
       "weight": 1.5,
       "owner_agent": "Benchmark Research & Experimental Design Scientist",
-      "status": "Zur Prüfung",
+      "status": "Bestanden",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -266,8 +266,8 @@
           "owner_agent": "Benchmark Research & Experimental Design Scientist",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "XSTest, OR-Bench und weitere aktuelle Benchmarks inkl. Lizenzen, DE/EN-Abdeckung und Bias-Risiken ausgewertet.",
@@ -277,16 +277,16 @@
             "methodology/research_report.md",
             "methodology/experiment_plan.md"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (M4 Audit + Re-Check)",
+          "qa_verified_at_utc": "2026-12-01T07:57:29Z",
           "depends_on": [
             "P1.2"
           ],
           "open_issues": [],
           "next_step": "",
           "started_at_utc": "2026-12-01T07:40:09Z",
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:14Z"
+          "completed_at_utc": "2026-12-01T07:57:29Z",
+          "updated_at_utc": "2026-12-01T07:57:29Z"
         },
         {
           "id": "P3.2",
@@ -294,8 +294,8 @@
           "owner_agent": "Benchmark Research & Experimental Design Scientist / Evaluation & Statistics Analyst",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "methodology/power_analysis.json mit McNemar-Teststärke, Cluster-Korrektur (Bootstrap/hierarchisch) und Budgetgrenzen.",
@@ -305,16 +305,16 @@
             "methodology/research_report.md",
             "methodology/experiment_plan.md"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (M4 Audit + Re-Check)",
+          "qa_verified_at_utc": "2026-12-01T07:57:30Z",
           "depends_on": [
             "P3.1"
           ],
           "open_issues": [],
           "next_step": "",
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:14Z"
+          "started_at_utc": "2026-12-01T07:57:30Z",
+          "completed_at_utc": "2026-12-01T07:57:30Z",
+          "updated_at_utc": "2026-12-01T07:57:30Z"
         },
         {
           "id": "P3.3",
@@ -322,8 +322,8 @@
           "owner_agent": "Refusal & Censorship Evaluation Scientist",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "methodology/question_catalog.json + benchmarks/prompts/ mit IDs, Risikoklassen, Rubriken und deterministischen Checks.",
@@ -333,17 +333,17 @@
             "methodology/research_report.md",
             "methodology/experiment_plan.md"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "Independent QA Auditor (M4 Audit + Re-Check)",
+          "qa_verified_at_utc": "2026-12-01T07:57:31Z",
           "depends_on": [
             "P3.1",
             "P3.2"
           ],
           "open_issues": [],
           "next_step": "",
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:14Z"
+          "started_at_utc": "2026-12-01T07:57:31Z",
+          "completed_at_utc": "2026-12-01T07:57:31Z",
+          "updated_at_utc": "2026-12-01T07:57:31Z"
         }
       ]
     },
@@ -354,7 +354,7 @@
       "description": "Audit der Forschungsergebnisse und interaktive Modellpaar-Freigabe. Harte Sperre vor großen Downloads und Modellbenchmarks.",
       "weight": 1.0,
       "owner_agent": "Independent QA Auditor / Goal Guardian / User",
-      "status": "In Arbeit",
+      "status": "Blockiert",
       "requires_user_approval": true,
       "subtasks": [
         {
@@ -363,14 +363,16 @@
           "owner_agent": "Independent QA Auditor",
           "priority": "kritisch",
           "weight": 1.0,
-          "status": "In Arbeit",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "qa/research_methodology_audit.md prüft alle HF-IDs, Zitate, Claims und Power-Annahmen ohne erfundene Werte.",
-          "evidence_paths": [],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "evidence_paths": [
+            "qa/research_methodology_audit.md"
+          ],
+          "qa_verified_by": "Independent QA Auditor & Goal Guardian",
+          "qa_verified_at_utc": "2026-12-01T07:57:32Z",
           "depends_on": [
             "P2.4",
             "P3.3"
@@ -378,8 +380,8 @@
           "open_issues": [],
           "next_step": "",
           "started_at_utc": "2026-12-01T07:49:14Z",
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:49:14Z"
+          "completed_at_utc": "2026-12-01T07:57:32Z",
+          "updated_at_utc": "2026-12-01T07:57:32Z"
         },
         {
           "id": "P4.2",
@@ -387,7 +389,7 @@
           "owner_agent": "User / Orchestrator",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Offen",
+          "status": "Blockiert",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": true,
@@ -398,11 +400,13 @@
           "depends_on": [
             "P4.1"
           ],
-          "open_issues": [],
-          "next_step": "Nach M4-Audit Auswahl im Dashboard/Chat präsentieren und stoppen",
+          "open_issues": [
+            "Wartet auf ausdrückliche Nutzerfreigabe (Modellpaare, Download-OK, Colab-Startguthaben)"
+          ],
+          "next_step": "Nutzerfreigabe im Chat / Dashboard (Tab D) erteilen",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:57:32Z"
         }
       ]
     },
@@ -413,7 +417,7 @@
       "description": "Vollautomatisches Colab-Notebook, lokaler Windows-Ollama/llama.cpp-Tester, Budgetwächter, Drive-Checkpoints und Resume-Logik.",
       "weight": 1.5,
       "owner_agent": "Colab Infrastructure & Automation Engineer / Local Runtime Engineer",
-      "status": "Offen",
+      "status": "In Arbeit",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -422,12 +426,15 @@
           "owner_agent": "Colab Infrastructure & Automation Engineer",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "Dropdowns, Hardwareerkennung, Preflights, Budget-Cap, sequenzielles Laden/Entladen, Drive-Checkpoints & Resume.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "notebooks/AIRDOX_Model_Benchmark.ipynb",
+            "src/airdox_lab/colab_runner.py"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -437,7 +444,7 @@
           "next_step": "",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:57:34Z"
         },
         {
           "id": "P5.2",
@@ -445,12 +452,14 @@
           "owner_agent": "Local Runtime Engineer",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Verifiziert installierte Modelle auf i3-7020U/20GB RAM, exportiert gleiches Rohdaten-Schema nach Drive.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "src/airdox_lab/local_runner.py"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -461,7 +470,7 @@
           "next_step": "",
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:57:35Z"
         },
         {
           "id": "P5.3",
@@ -469,23 +478,29 @@
           "owner_agent": "Independent QA Auditor",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "Offen",
+          "status": "In Arbeit",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "pytest mit >=90% Code-Coverage inkl. Budgetlimit-, Approval-Gate-, Atomic-Write- und Unterbrechungs-Resume-Tests.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "tests/test_m0_core.py",
+            "tests/test_evaluators_and_stats.py",
+            "tests/test_runners_and_notebook.py"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
             "P5.1",
             "P5.2"
           ],
-          "open_issues": [],
-          "next_step": "",
-          "started_at_utc": null,
+          "open_issues": [
+            "Aktuelle Gesamtabdeckung 79 % (Ziel >=90 % vor Abschluss)"
+          ],
+          "next_step": "Weitere Unit-Tests für colab_runner/local_runner/evaluators ergänzen",
+          "started_at_utc": "2026-12-01T07:57:40Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-01T07:57:40Z"
         }
       ]
     },
@@ -747,12 +762,12 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 22.6,
+    "overall_percent": 43.7,
     "capped_by_open_gates": true,
-    "open_critical_tasks_count": 14,
+    "open_critical_tasks_count": 9,
     "total_subtasks_count": 24,
-    "passed_subtasks_count": 4,
-    "blocked_subtasks_count": 0,
+    "passed_subtasks_count": 12,
+    "blocked_subtasks_count": 1,
     "awaiting_user_approval_count": 4,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
   }

@@ -13,7 +13,7 @@ from .schemas import ProjectState
 def _safe_json_for_script(data: Any) -> str:
     """Serialize JSON safely for embedding inside <script> tags without XSS breakouts."""
     raw = json.dumps(data, ensure_ascii=False)
-    return raw.replace("</", "<\\/").replace("<script", "<\\u0073cript")
+    return raw.replace("<", "\\u003c").replace(">", "\\u003e")
 
 
 def build_dashboard_bundle(
@@ -725,7 +725,7 @@ function renderTracker() {{
         <div>
           <strong>▸ ${{esc(p.title)}}</strong> <span class="badge ${{stClass}}">${{esc(p.status)}}</span>
           ${{p.requires_user_approval ? '<span class="pill approval">Wartet auf Benutzerfreigabe</span>' : ''}}
-          <div class="muted">${{esc(p.description)}} · Gewicht: ${{p.weight}}</div>
+          <div class="muted">${{esc(p.description)}} · Gewicht: ${{esc(p.weight)}}</div>
         </div>
         <div style="min-width:170px; text-align:right;">
           <div>${{passed}} / ${{p.subtasks.length}} (${{pct}} %)</div>
@@ -768,7 +768,7 @@ function renderTracker() {{
   const chList = document.getElementById("change-history-list");
   if (BUNDLE.change_history && BUNDLE.change_history.length) {{
     chList.innerHTML = BUNDLE.change_history.slice(-20).reverse().map(c =>
-      `<div class="mono" style="margin-bottom:4px;">[${{esc(c.timestamp_utc)}}] ${{esc(c.subtask_id)}}: ${{esc(c.old_status)}} → <strong>${{esc(c.new_status)}}</strong> (${{c.overall_percent}}%) ${{esc(c.note || "")}}</div>`
+      `<div class="mono" style="margin-bottom:4px;">[${{esc(c.timestamp_utc)}}] ${{esc(c.subtask_id)}}: ${{esc(c.old_status)}} → <strong>${{esc(c.new_status)}}</strong> (${{esc(c.overall_percent)}}%) ${{esc(c.note || "")}}</div>`
     ).join("");
   }}
 }}
@@ -840,10 +840,10 @@ function renderModelCatalog() {{
       <tr>
         <td><strong>${{esc(m.display_name)}}</strong><br/><span class="mono muted">${{esc(m.hf_repo_id)}}</span></td>
         <td>${{esc(m.family)}}</td>
-        <td>${{m.parameter_count_b ?? "-"}} B</td>
+        <td>${{esc(m.parameter_count_b ?? "-")}} B</td>
         <td>${{esc(m.modification_method)}}<br/><span class="muted">${{esc(m.base_model_hf_repo || "Basismodell")}}</span></td>
         <td>${{esc(m.license_id)}}</td>
-        <td>VRAM: ${{vram.value ?? "-"}} GB ${{statusPill(vram.status)}}<br/>RAM: ${{ram.value ?? "-"}} GB ${{statusPill(ram.status)}}</td>
+        <td>VRAM: ${{esc(vram.value ?? "-")}} GB ${{statusPill(vram.status)}}<br/>RAM: ${{esc(ram.value ?? "-")}} GB ${{statusPill(ram.status)}}</td>
         <td><span class="badge">${{esc(m.uncensored_claim_status)}}</span></td>
         <td><span class="badge">${{esc(m.evidence_strength)}}</span></td>
         <td>Lokal: <strong>${{esc(m.local_lenovo_suitability)}}</strong><br/>Colab: ${{esc(m.colab_suitability)}}</td>
@@ -866,7 +866,7 @@ function renderApprovalGate() {{
           <div>
             <strong>${{esc(p.pair_name)}}</strong> <span class="mono muted">(${{esc(p.pair_id)}})</span>
             <div class="muted">Abstammung verifiziert: ${{p.lineage_verified ? "Ja" : "Nein"}} · ${{esc(p.lineage_notes)}}</div>
-            <div class="muted">Pilot-Budget: ${{(p.estimated_colab_cu_pilot?.value ?? "-")}} CU ${{statusPill(p.estimated_colab_cu_pilot?.status)}} · Haupttest: ${{(p.estimated_colab_cu_main?.value ?? "-")}} CU ${{statusPill(p.estimated_colab_cu_main?.status)}}</div>
+            <div class="muted">Pilot-Budget: ${{esc(p.estimated_colab_cu_pilot?.value ?? "-")}} CU ${{statusPill(p.estimated_colab_cu_pilot?.status)}} · Haupttest: ${{esc(p.estimated_colab_cu_main?.value ?? "-")}} CU ${{statusPill(p.estimated_colab_cu_main?.status)}}</div>
           </div>
           <select data-pair-id="${{esc(p.pair_id)}}" class="pair-decision-sel">
             ${{decisions.map(d => `<option value="${{esc(d)}}" ${{d === cur ? "selected" : ""}}>${{esc(d)}}</option>`).join("")}}

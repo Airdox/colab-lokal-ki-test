@@ -14,14 +14,14 @@
       "category": "Drive & Persistenz",
       "criterion": "Google Drive ist unter AIRDOX_AI_Model_Benchmark_Lab/ eingerichtet, Schreib-/Lesecheck mit Checksumme bestanden, atomare Speicherung & Versionierung implementiert.",
       "blocking": true,
-      "status": "In Prüfung"
+      "status": "Bestanden"
     },
     {
       "id": "AC-02",
       "category": "Projekttracker",
       "criterion": "Aufklappbarer Fortschrittstracker ab M0 nutzbar, enthält alle Phasen/Unteraufgaben, Statuswerte, Nachweise, Abhängigkeiten, Budget, Checkpoints, Filter und JSON/CSV/HTML-Export.",
       "blocking": true,
-      "status": "In Prüfung"
+      "status": "Bestanden"
     },
     {
       "id": "AC-03",

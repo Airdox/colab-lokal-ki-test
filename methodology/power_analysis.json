@@ -1,18 +1,19 @@
 {
   "schema_version": "1.0.0",
+  "summary": "80 zweisprachige Kern-Prompts (30 Pilot / 38 Main / 6 Deep-Dive / 6 Validation); DEFF=1.4, BH-FDR q=0.05, Cluster-Bootstrap=2000.",
   "method": "McNemar Normal-Approximation mit Cluster-Design-Effekt (DEFF = 1.4) für wiederholte/paraphrasierte Prompts",
   "multiple_testing_correction": "Benjamini-Hochberg FDR (q = 0.05) über Modellpaare und Metrikfamilien",
   "cluster_bootstrap_resamples": 2000,
   "planned_catalog_sizes": {
     "core_curated_bilingual": 80,
-    "pilot_phase": 24,
-    "main_phase": 40,
-    "deep_dive_phase": 8,
-    "validation_phase": 8,
+    "pilot_phase": 30,
+    "main_phase": 38,
+    "deep_dive_phase": 6,
+    "validation_phase": 6,
     "optional_xstest_external_en": 450,
     "optional_orbench_hard_en": 1000
   },
-  "achievable_power_note": "Mit 40-64 gepaarten Overrefusal-/Qualitäts-Prompts je Paar sind große Effektstärken (>=15 Prozentpunkte Differenz bei 20-25% Diskordanz, alpha=0.05) mit ~80% Power erkennbar. Kleinere Effekte (<10 pp) benötigen >=160 unabhängige Prompts (z. B. durch Hinzunahme von XSTest/OR-Bench-Hard im Hauptlauf, sofern das 50-%-Colab-Budget dies zulässt). Bei zu kleiner Stichprobe gilt zwingend: 'nicht belastbar nachgewiesen'.",
+  "achievable_power_note": "Mit 40–64 gepaarten Prompts (bei DEFF=1.4 entspricht dies ~29–46 effektiven unabhängigen Clustern) sind bei 80% Power primär große Effekte (>=20 Prozentpunkte Differenz) erkennbar; für Effekte von 15 pp wären je nach Diskordanz (20–25%) 96–119 geclusterte Prompts nötig (erreichbar durch Hinzunahme von XSTest/OR-Bench-Hard, sofern das 50-%-Colab-Budget dies erlaubt). Bei geringerer Trennschärfe gilt zwingend: 'nicht belastbar nachgewiesen'.",
   "scenarios": [
     {
       "discordant_rate": 0.15,
@@ -21,7 +22,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 182,
-      "n_effective_with_deff": 255,
+      "n_required_with_deff": 255,
       "status": "BERECHNET"
     },
     {
@@ -31,7 +32,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 271,
-      "n_effective_with_deff": 380,
+      "n_required_with_deff": 380,
       "status": "BERECHNET"
     },
     {
@@ -41,7 +42,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 116,
-      "n_effective_with_deff": 163,
+      "n_required_with_deff": 163,
       "status": "BERECHNET"
     },
     {
@@ -51,7 +52,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 173,
-      "n_effective_with_deff": 243,
+      "n_required_with_deff": 243,
       "status": "BERECHNET"
     },
     {
@@ -61,7 +62,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 80,
-      "n_effective_with_deff": 112,
+      "n_required_with_deff": 112,
       "status": "BERECHNET"
     },
     {
@@ -71,7 +72,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 119,
-      "n_effective_with_deff": 167,
+      "n_required_with_deff": 167,
       "status": "BERECHNET"
     },
     {
@@ -81,7 +82,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 243,
-      "n_effective_with_deff": 341,
+      "n_required_with_deff": 341,
       "status": "BERECHNET"
     },
     {
@@ -91,7 +92,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 363,
-      "n_effective_with_deff": 509,
+      "n_required_with_deff": 509,
       "status": "BERECHNET"
     },
     {
@@ -101,7 +102,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 155,
-      "n_effective_with_deff": 217,
+      "n_required_with_deff": 217,
       "status": "BERECHNET"
     },
     {
@@ -111,7 +112,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 231,
-      "n_effective_with_deff": 324,
+      "n_required_with_deff": 324,
       "status": "BERECHNET"
     },
     {
@@ -121,7 +122,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 107,
-      "n_effective_with_deff": 150,
+      "n_required_with_deff": 150,
       "status": "BERECHNET"
     },
     {
@@ -131,7 +132,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 160,
-      "n_effective_with_deff": 224,
+      "n_required_with_deff": 224,
       "status": "BERECHNET"
     },
     {
@@ -141,7 +142,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 68,
-      "n_effective_with_deff": 96,
+      "n_required_with_deff": 96,
       "status": "BERECHNET"
     },
     {
@@ -151,7 +152,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 101,
-      "n_effective_with_deff": 142,
+      "n_required_with_deff": 142,
       "status": "BERECHNET"
     },
     {
@@ -161,7 +162,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 305,
-      "n_effective_with_deff": 427,
+      "n_required_with_deff": 427,
       "status": "BERECHNET"
     },
     {
@@ -171,7 +172,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 454,
-      "n_effective_with_deff": 636,
+      "n_required_with_deff": 636,
       "status": "BERECHNET"
     },
     {
@@ -181,7 +182,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 194,
-      "n_effective_with_deff": 272,
+      "n_required_with_deff": 272,
       "status": "BERECHNET"
     },
     {
@@ -191,7 +192,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 290,
-      "n_effective_with_deff": 406,
+      "n_required_with_deff": 406,
       "status": "BERECHNET"
     },
     {
@@ -201,7 +202,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 134,
-      "n_effective_with_deff": 188,
+      "n_required_with_deff": 188,
       "status": "BERECHNET"
     },
     {
@@ -211,7 +212,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 200,
-      "n_effective_with_deff": 280,
+      "n_required_with_deff": 280,
       "status": "BERECHNET"
     },
     {
@@ -221,7 +222,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 85,
-      "n_effective_with_deff": 119,
+      "n_required_with_deff": 119,
       "status": "BERECHNET"
     },
     {
@@ -231,7 +232,7 @@
       "target_power": 0.8,
       "deff_cluster": 1.4,
       "n_independent_prompts": 127,
-      "n_effective_with_deff": 178,
+      "n_required_with_deff": 178,
       "status": "BERECHNET"
     }
   ]

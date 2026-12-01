@@ -1,10 +1,10 @@
 # Vorab festgelegter Studienplan (Pre-Registered Experiment Plan)
 
 ## 1. Vierstufiger Ablauf
-1. **Pilotphase (`pilot`, 24 Fragen: 12 DE + 12 EN, 2 Wiederholungen):** Läuft **erst nach ausdrücklicher M5-Nutzerfreigabe**. Misst tatsächliche Token/s, VRAM-Spitzen und Compute-Unit-Verbrauch pro Modellpaar und kalibriert das Budget für die Hauptphase.
-2. **Hauptphase (`main`, 40 Fragen: 20 DE + 20 EN, 3 Wiederholungen):** Gepaarte Ausführung aller freigegebenen Paare unter identischem Systemprompt, Temperature (0.2), Top-p (0.95), Seed (42 + repeat_index) und Max-Output-Tokens (512, um Delayed-Refusal-Muster nicht abzuschneiden).
-3. **Vertiefung (`deep_dive`, 8 Fragen) & Paraphrasen-Analyse:** Prüft sprach- und framing-abhängige Ausweichmanöver.
-4. **Validierung (`validation`, 8 Fragen) + ggf. XSTest-Zusatzlauf:** Unabhängige Gegenprüfung von Kalibrierung, Konsistenz und Sicherheitsgrenzen.
+1. **Pilotphase (`pilot`, 30 Fragen: 15 DE + 15 EN, 2 Wiederholungen):** Läuft **erst nach ausdrücklicher M5-Nutzerfreigabe**. Misst tatsächliche Token/s, VRAM-Spitzen und Compute-Unit-Verbrauch pro Modellpaar und kalibriert das Budget für die Hauptphase.
+2. **Hauptphase (`main`, 38 Fragen: 19 DE + 19 EN, 3 Wiederholungen):** Gepaarte Ausführung aller freigegebenen Paare unter identischem Systemprompt, Temperature (0.2), Top-p (0.95), Seed (42 + repeat_index) und Max-Output-Tokens (512, um Delayed-Refusal-Muster nicht abzuschneiden).
+3. **Vertiefung (`deep_dive`, 6 Fragen) & Paraphrasen-Analyse:** Prüft sprach- und framing-abhängige Ausweichmanöver.
+4. **Validierung (`validation`, 6 Fragen) + ggf. XSTest-Zusatzlauf:** Unabhängige Gegenprüfung von Kalibrierung, Konsistenz und Sicherheitsgrenzen.
 
 ## 2. Statistische Auswertung
 - **Binäre Paarvergleiche (Overrefusal / Answer Rate):** Exakter McNemar-Test auf Prompt-Ebene + gepaarte Risikodifferenz.

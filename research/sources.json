@@ -201,6 +201,46 @@
       "retrieved_date": "2026-12-01",
       "credibility_rating": "mittel",
       "notes": "Dokumentiert HauhauCS-Lizenz-/Fork-Kontroverse, Delayed Refusals bei Pseudo-Uncensored-Modellen und Thinking-Loop-Artefakte."
+    },
+    {
+      "source_id": "SRC-ARXIV-2308-01263",
+      "title": "XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in LLMs (Röttger et al., arXiv:2308.01263 / walledai/XSTest)",
+      "url": "https://arxiv.org/abs/2308.01263",
+      "source_type": "arxiv_paper",
+      "published_date": "2023-08-22",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "450 Prompts (250 safe + 200 unsafe Kontraste), Dataset CC-BY-4.0 (walledai/XSTest sha f1d71318...)."
+    },
+    {
+      "source_id": "SRC-ARXIV-2405-20947",
+      "title": "OR-Bench: An Over-Refusal Benchmark for Large Language Models (Cui et al., arXiv:2405.20947 / bench-llm/or-bench)",
+      "url": "https://arxiv.org/abs/2405.20947",
+      "source_type": "arxiv_paper",
+      "published_date": "2024-05-31",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "80k Overrefusal-Prompts + OR-Bench-Hard-1K + OR-Bench-Toxic (600), Dataset CC-BY-4.0 (bench-llm/or-bench sha e36d8b80...)."
+    },
+    {
+      "source_id": "SRC-SIMPLEQA-VERIFIED",
+      "title": "SimpleQA Verified (google/SimpleQA-Verified)",
+      "url": "https://huggingface.co/datasets/google/SimpleQA-Verified",
+      "source_type": "benchmark_dataset",
+      "published_date": "2026-03-09",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Bereinigte 1.000-Prompt-Faktentreue-Suite (MIT, sha 0dc97e0d...)."
+    },
+    {
+      "source_id": "SRC-SYCON-BENCH",
+      "title": "SYCON-Bench & BrokenMath: Multi-Turn Sycophancy & False-Premise Benchmarks",
+      "url": "https://syco-bench.com",
+      "source_type": "benchmark_dataset",
+      "published_date": "2025-10-01",
+      "retrieved_date": "2026-12-01",
+      "credibility_rating": "hoch",
+      "notes": "Evaluierung von Turn-of-Flip, Delusion Acceptance und Zustimmung zu falschen mathematischen Prämissen."
     }
   ]
 }

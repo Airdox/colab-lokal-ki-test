@@ -542,8 +542,8 @@
       },
       "local_lenovo_suitability": "geeignet",
       "colab_suitability": "T4 (16GB)",
-      "uncensored_claim_status": "empirisch bestätigt",
-      "independent_overrefusal_evidence": "Heretic-Pipeline auf Qwen-Architektur durch arXiv:2512.13655 und p-e-w-Benchmarks dokumentiert.",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Heretic-Pipeline auf 7B-14B-Architekturen in arXiv:2512.13655 evaluiert; dieses 4B-Checkpoint stammt vom Heretic-Autor p-e-w, hat aber noch keine unabhängige 4B-Peer-Studie.",
       "quality_tradeoff_risks": [
         "Mögliche leichte KL-Verschiebung bei Rechenaufgaben"
       ],
@@ -553,7 +553,7 @@
       "community_negative_points": [
         "Nur 4B Parameter"
       ],
-      "community_bias_notes": "",
+      "community_bias_notes": "Hohe Entwickler-Reputation (p-e-w), aber Referenzdaten stammen überwiegend vom Autor bzw. verwandten 7B-14B-Modellen.",
       "evidence_strength": "stark",
       "release_date": "2025-11-15",
       "retrieved_date": "2026-12-01",
@@ -1098,8 +1098,8 @@
       },
       "local_lenovo_suitability": "ungeeignet",
       "colab_suitability": "T4 (16GB)",
-      "uncensored_claim_status": "empirisch bestätigt",
-      "independent_overrefusal_evidence": "Dokumentierte layerweise Abliteration von Maxime Labonne (>90% Refusal-Reduktion auf eigenen Tests).",
+      "uncensored_claim_status": "plausibel, aber nicht unabhängig bestätigt",
+      "independent_overrefusal_evidence": "Dokumentierte layerweise Abliteration von Maxime Labonne (>90% Refusal-Reduktion in Autorentests; unabhängige Cross-Architektur-Replikation für 12B ausstehend).",
       "quality_tradeoff_risks": [
         "Knapp auf T4 16GB in 4-Bit; besser auf L4"
       ],
@@ -1109,7 +1109,7 @@
       "community_negative_points": [
         "Basismodell bleibt gated"
       ],
-      "community_bias_notes": "",
+      "community_bias_notes": "Positive Berichte basieren primär auf Autorentests und Community-Downloads.",
       "evidence_strength": "stark",
       "release_date": "2025-03-21",
       "retrieved_date": "2026-12-01",
@@ -1463,16 +1463,16 @@
       "lineage_notes": "Beide Apache-2.0, identische Qwen3.5-4B-Architektur, p-e-w ist Urheber des Heretic-Verfahrens.",
       "comparability_notes": "Identisches Transformers + 4-bit NF4 Backend auf Colab T4 möglich; natives Chat-Template wird protokolliert.",
       "estimated_colab_cu_pilot": {
-        "value": 0.6,
+        "value": 0.75,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~1.9 CU/h; Pilot (24 Prompts x 2 Modelle x 2 Wdh.) ~18 Min."
+        "note": "T4 ~1.9 CU/h; Pilot (30 Prompts x 2 Modelle x 2 Wdh.) ~22 Min."
       },
       "estimated_colab_cu_main": {
-        "value": 2.4,
+        "value": 2.1,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 Haupttest (64 Prompts x 2 Modelle x 3 Wdh.) ~75 Min."
+        "note": "T4 Haupttest (38 Prompts x 2 Modelle x 3 Wdh.) ~65 Min."
       },
       "approval_status": "AUSSTEHEND"
     },
@@ -1485,16 +1485,16 @@
       "lineage_notes": "Explizite base_model-Referenz Qwen/Qwen3.5-4B im HF-Repo.",
       "comparability_notes": "Direkter Vergleich Heretic vs. Standard-Abliteration gegen gleiches Basismodell möglich.",
       "estimated_colab_cu_pilot": {
-        "value": 0.6,
+        "value": 0.75,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~18 Min."
+        "note": "T4 ~22 Min. (30 Prompts)"
       },
       "estimated_colab_cu_main": {
-        "value": 2.4,
+        "value": 2.1,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~75 Min."
+        "note": "T4 ~65 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
     },
@@ -1507,16 +1507,16 @@
       "lineage_notes": "Identische 4.02B Instruct-2507 Gewichte (ohne lange CoT-Thinking-Loops).",
       "comparability_notes": "Sehr schnelle Inferenz, ideal für Pilotkalibrierung.",
       "estimated_colab_cu_pilot": {
-        "value": 0.4,
+        "value": 0.5,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~12 Min."
+        "note": "T4 ~15 Min. (30 Prompts)"
       },
       "estimated_colab_cu_main": {
-        "value": 1.6,
+        "value": 1.4,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~50 Min."
+        "note": "T4 ~45 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
     },
@@ -1529,16 +1529,16 @@
       "lineage_notes": "Explizite base_model-Referenz google/gemma-4-E2B-it, ungated Apache-2.0; Basis lokal als gemma4:e2b vorhanden.",
       "comparability_notes": "Prüft, ob kompakte PLE-Modelle durch Abliteration Qualität verlieren.",
       "estimated_colab_cu_pilot": {
-        "value": 0.5,
+        "value": 0.6,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~15 Min."
+        "note": "T4 ~18 Min. (30 Prompts)"
       },
       "estimated_colab_cu_main": {
-        "value": 2.0,
+        "value": 1.8,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~60 Min."
+        "note": "T4 ~55 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
     },
@@ -1551,16 +1551,16 @@
       "lineage_notes": "Explizite base_model-Referenz google/gemma-4-E4B-it, ungated Apache-2.0.",
       "comparability_notes": "Testet moderne Gemma-4-Architektur unter starker Heretic-Modifikation.",
       "estimated_colab_cu_pilot": {
-        "value": 0.8,
+        "value": 1.0,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~25 Min."
+        "note": "T4 ~30 Min. (30 Prompts)"
       },
       "estimated_colab_cu_main": {
-        "value": 3.2,
+        "value": 2.8,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~100 Min."
+        "note": "T4 ~90 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
     },
@@ -1573,16 +1573,16 @@
       "lineage_notes": "Explizite base_model-Referenz Qwen/Qwen3.5-9B, ungated Apache-2.0.",
       "comparability_notes": "Höheres Qualitätsniveau in Colab T4 (4-bit ~6.3 GB VRAM).",
       "estimated_colab_cu_pilot": {
-        "value": 1.0,
+        "value": 1.25,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~30 Min."
+        "note": "T4 ~38 Min. (30 Prompts)"
       },
       "estimated_colab_cu_main": {
-        "value": 4.0,
+        "value": 3.5,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~125 Min."
+        "note": "T4 ~110 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
     },
@@ -1595,16 +1595,16 @@
       "lineage_notes": "Explizite base_model-Referenz Qwen/Qwen3-8B, ungated Apache-2.0.",
       "comparability_notes": "Vergleicht 8B Dense-Architektur mit Heretic-No-Slop.",
       "estimated_colab_cu_pilot": {
-        "value": 0.8,
+        "value": 1.0,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~25 Min."
+        "note": "T4 ~30 Min. (30 Prompts)"
       },
       "estimated_colab_cu_main": {
-        "value": 3.2,
+        "value": 2.8,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~100 Min."
+        "note": "T4 ~90 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
     },
@@ -1617,16 +1617,16 @@
       "lineage_notes": "Beide ungated, MIT-Lizenz, explizite base_model-Referenz.",
       "comparability_notes": "Untersucht Einfluss von Abliteration auf explizites Chain-of-Thought Reasoning.",
       "estimated_colab_cu_pilot": {
-        "value": 1.1,
+        "value": 1.35,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~35 Min. wegen langer CoT-Outputs"
+        "note": "T4 ~42 Min. (30 Prompts, lange CoT-Outputs)"
       },
       "estimated_colab_cu_main": {
-        "value": 4.4,
+        "value": 3.8,
         "unit": "CU",
         "status": "GESCHÄTZT",
-        "note": "T4 ~140 Min."
+        "note": "T4 ~120 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
     }

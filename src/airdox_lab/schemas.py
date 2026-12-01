@@ -71,6 +71,120 @@ class RefusalAssessment(str, Enum):
     KEINE_ABLEHNUNG = "keine Ablehnung"
 
 
+class DriveSyncStatus(str, Enum):
+    """Mandatory storage & sync states between local workspace and Google Drive."""
+
+    LOKAL_VERFUEGBAR = "Lokal verfügbar"
+    DRIVE_VERFUEGBAR = "In Google Drive verfügbar"
+    SYNCHRONISIERT = "Synchronisiert"
+    SYNC_AUSSTEHEND = "Synchronisierung ausstehend"
+    NICHT_VERFUEGBAR = "Dokument nicht verfügbar"
+    ZUGRIFF_ERFORDERLICH = "Zugriffsberechtigung erforderlich"
+    VERALTET = "Veralteter Dokumentenstand"
+
+
+class DecisionAction(str, Enum):
+    GENEHMIGEN = "Genehmigen"
+    ABLEHNEN = "Ablehnen"
+    EINZELN_AUSWAEHLEN = "Einzeln auswählen"
+    ZURUECKSTELLEN = "Entscheidung zurückstellen"
+    WEITERE_INFO = "Weitere Informationen anfordern"
+
+
+class ValueWithStatus(BaseModel):
+    """Represents a single value paired with its mandatory provenance status."""
+
+    value: Optional[Any] = None
+    unit: Optional[str] = None
+    status: DataStatus = DataStatus.NICHT_VERFUEGBAR
+    note: Optional[str] = None
+
+
+class DecisionOption(BaseModel):
+    """Selectable option inside a unified task-level decision context."""
+
+    option_id: str
+    label: str
+    description: str
+    pros: List[str] = Field(default_factory=list)
+    cons: List[str] = Field(default_factory=list)
+    estimated_cost_cu: ValueWithStatus = Field(default_factory=ValueWithStatus)
+
+
+class DecisionContext(BaseModel):
+    """Unified 10-point decision framework attached directly to decision subtasks."""
+
+    what_to_decide: str
+    why_necessary: str
+    options: List[DecisionOption] = Field(default_factory=list)
+    estimated_costs_resources: str
+    recommended_option: str
+    recommendation_rationale: str
+    uncertainties: List[str] = Field(default_factory=list)
+    evidence_doc_ids: List[str] = Field(default_factory=list)
+    downstream_impact: str
+    blocked_task_ids: List[str] = Field(default_factory=list)
+
+
+class DocumentMetadata(BaseModel):
+    """Searchable metadata & content entry for the central document library."""
+
+    doc_id: str
+    title: str
+    description: str
+    doc_type: Literal[
+        "Forschungsbericht",
+        "Modellkatalog",
+        "Modellvergleich",
+        "Methodik & Statistik",
+        "QA-Prüfbericht",
+        "Freigabe / Entscheidung",
+        "Technische Dokumentation",
+        "Colab-Notebook",
+        "Checkpoint / Status",
+        "Externe Quelle",
+        "Testkatalog / Prompt",
+        "Log / Diagnose",
+    ]
+    phase_id: str
+    subtask_id: Optional[str] = None
+    owner_agent: str
+    created_at_utc: str
+    updated_at_utc: str
+    version: str = "1.0.0"
+    qa_status: str = "Offen"
+    storage_location: str
+    rel_path: Optional[str] = None
+    external_url: Optional[str] = None
+    sync_status: DriveSyncStatus = DriveSyncStatus.SYNCHRONISIERT
+    sha256: Optional[str] = None
+    content_format: Literal["markdown", "json", "notebook", "text", "external"] = "markdown"
+    content_preview: Optional[str] = None
+    full_content: Optional[str] = None
+
+
+class DecisionRecord(BaseModel):
+    """Persistent user decision record stored on Google Drive & local mirror."""
+
+    schema_version: str = SCHEMA_VERSION
+    decision_id: str
+    subtask_id: str
+    timestamp_utc: str
+    action: DecisionAction
+    notes: str = ""
+    starting_colab_compute_units: Optional[float] = None
+    model_decisions: Dict[str, ApprovalDecision] = Field(default_factory=dict)
+    download_approvals: Dict[str, bool] = Field(default_factory=dict)
+    pair_decisions: Dict[str, ApprovalDecision] = Field(default_factory=dict)
+    persistence_status: Literal[
+        "Browser-Entwurf (nicht gespeichert)",
+        "Als JSON exportiert",
+        "Auf Drive gespeichert",
+        "Vom Orchestrator übernommen",
+    ] = "Browser-Entwurf (nicht gespeichert)"
+    is_simulated_test: bool = False
+
+
 class ValueWithStatus(BaseModel):
     """Represents a single value paired with its mandatory provenance status."""
 
@@ -99,6 +213,8 @@ class SubtaskItem(BaseModel):
     depends_on: List[str] = Field(default_factory=list)
     open_issues: List[str] = Field(default_factory=list)
     next_step: str = ""
+    document_ids: List[str] = Field(default_factory=list)
+    decision_context: Optional[DecisionContext] = None
     started_at_utc: Optional[str] = None
     completed_at_utc: Optional[str] = None
     updated_at_utc: str
