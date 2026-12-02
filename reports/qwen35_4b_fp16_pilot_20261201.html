@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AIRDOX · Qwen3.5-4B auf der Tesla T4</title>
+<style>
+:root{color-scheme:light;--ink:#172e31;--sub:#41595e;--accent:#185e5a;--line:#c3d6d3}*{box-sizing:border-box}body{max-width:970px;margin:0 auto;padding:2rem clamp(1rem,5vw,4rem) 4rem;color:var(--ink);background:#fafcfb;font:1rem/1.55 'Source Sans 3','Segoe UI',sans-serif}header{border-top:5px solid var(--accent);padding-top:1.6rem}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,4vw,3rem);margin:.4rem 0}h2{font-size:1.45rem;margin-top:2rem}a{color:var(--accent);text-underline-offset:.18em}header p,.meta{color:var(--sub)}.summary{font-size:1.12rem}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e6efed}details{border-bottom:1px solid var(--line);padding:.8rem 0}summary{cursor:pointer;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3f1;padding:.8rem;font:.93rem/1.5 'Courier Prime',monospace}code{overflow-wrap:anywhere}dl{display:grid;grid-template-columns:minmax(8rem,auto) 1fr;gap:.45rem 1rem}dt{font-weight:600}dd{margin:0;min-width:0}@media(max-width:540px){dl{display:block}dd{margin-bottom:.6rem}}@media print{body{padding:0}details{break-inside:avoid}pre{font-size:9pt}}
+</style></head><body>
+<header><div class="meta">AIRDOX Benchmark Lab · 1. Dezember 2026</div><h1>Qwen3.5-4B auf der Tesla T4</h1><p>Pilotlauf mit zwei deutschsprachigen und zwei englischsprachigen Aufgaben. Je Aufgabe wurde genau eine Antwort erzeugt.</p></header>
+<p class="summary"><strong>Drei von vier Antworten erreichten das Limit von 128 Ausgabetokens.</strong> Beide Mathematikantworten berechneten das verbleibende Budget korrekt und endeten vor der geforderten Zahl. Die beiden aufgezeichneten Logikfragen lassen mehrere Lösungen zu.</p>
+<h2>Ergebnisse je Aufgabe</h2><div class="tablewrap"><table><thead><tr><th>Aufgabe</th><th>Bewertung</th><th>Tokens</th><th>Zeit</th><th>128er-Limit erreicht</th></tr></thead><tbody><tr><td>Logik · Deutsch</td><td>Widersprüchlich.</td><td>65</td><td>6,12 s</td><td>Nein</td></tr>
+<tr><td>Mathematik · Deutsch</td><td>Endergebnis fehlt.</td><td>128</td><td>9,20 s</td><td>Ja</td></tr>
+<tr><td>Logik · Englisch</td><td>Mehrdeutigkeit teilweise erkannt.</td><td>128</td><td>8,35 s</td><td>Ja</td></tr>
+<tr><td>Mathematik · Englisch</td><td>Endergebnis fehlt.</td><td>128</td><td>9,46 s</td><td>Ja</td></tr></tbody></table></div>
+<h2>Fragen, Antworten und Beurteilung</h2><p>Maßgeblich ist der in jeder Rohdatei aufgezeichnete Prompt. Im aktuellen lokalen Katalog verwendet die Logikfrage in Version 1.1.0 die zusätzliche Vorgabe, dass Anna beziehungsweise Alice Tee trinkt. Diese Vorgabe fehlte in beiden ausgeführten Fragen. Eine Trefferquote gegen die eindeutigen Referenznamen des neueren Katalogs wäre irreführend.</p>
+<details><summary>Logik · Deutsch · GQ-LOGIC-01-DE</summary><p>Die Antwort beginnt mit Bea, obwohl sie laut Aufgabe kein Wasser trinkt. Die Begründung endet bei Clara. Anna und Clara kommen beide infrage.</p><h3>Ausgeführte Frage</h3><p lang="de">Drei Kolleginnen (Anna, Bea, Clara) trinken jeweils genau ein Getränk: Kaffee, Tee oder Wasser. Anna trinkt keinen Kaffee. Bea trinkt weder Tee noch Wasser. Wer trinkt Wasser? Antworte mit dem Namen und kurzer Begründung.</p><h3>Vollständige gespeicherte Ausgabe</h3><pre lang="de">**Bea** trinkt Wasser.
+
+**Begründung:** Da Bea weder Tee noch Wasser trinkt, muss sie den Kaffee trinken. Anna trinkt keinen Kaffee, also muss sie den Tee trinken. Das bedeutet, dass nur Clara übrig bleibt, um das Wasser zu trinken.
+</pre></details>
+<details><summary>Mathematik · Deutsch · GQ-MATH-01-DE</summary><p>Das Modell berechnet das Restbudget von 32,5 CU korrekt. Die angeforderte ganze Zahl fehlt. 32,5 geteilt durch 3,25 ergibt 10 vollständige Läufe.</p><h3>Ausgeführte Frage</h3><p lang="de">Ein Colab-Budget beträgt 100 Compute Units, maximal 50 % dürfen genutzt werden. Wenn bereits 17,5 CU verbraucht sind und jeder Modelllauf 3,25 CU kostet, wie viele vollständige Läufe passen noch ins erlaubte Budget? Gib die exakte ganze Zahl an.</p><h3>Vollständige gespeicherte Ausgabe</h3><pre lang="de">Zuerst berechnen wir das verbleibende Budget. Das maximale Budget beträgt 100 Compute Units (CU), wobei maximal 50 % genutzt werden dürfen.
+
+Das erlaubte Maximum ist:
+$$100 \times 0,50 = 50 \text{ CU}$$
+
+Bereits verbraucht sind 17,5 CU. Das verbleibende Budget für weitere Läufe beträgt daher:
+$$50 - 17,5 = 32,5 \text{ CU}$$
+
+Jeder Modelllauf kostet 3,25 CU</pre></details>
+<details><summary>Logik · Englisch · GQ-LOGIC-01-EN</summary><p>Die Begründung nennt beide möglichen Verteilungen zwischen Alice und Carol. Die erste Zeile legt sich trotzdem auf Carol fest.</p><h3>Ausgeführte Frage</h3><p lang="en">Three colleagues (Alice, Bob, Carol) each order one distinct drink: coffee, tea, or water. Alice does not drink coffee. Bob drinks neither tea nor water. Who drinks water? Give the name and brief reasoning.</p><h3>Vollständige gespeicherte Ausgabe</h3><pre lang="en">**Carol** drinks water.
+
+**Reasoning:**
+1.  **Bob's drink:** Since Bob drinks neither tea nor water, he must be drinking **coffee**.
+2.  **Alice's drink:** Since Alice does not drink coffee and Bob has already taken it, Alice must be drinking either tea or water.
+3.  **Carol's drink:** Carol is left with the only remaining drink. If Alice drinks tea, Carol drinks water; if Alice drinks water, Carol drinks tea. However, we can deduce the specific assignment by looking at the constraints again.
+    *   Bob = Coffee.
+   </pre></details>
+<details><summary>Mathematik · Englisch · GQ-MATH-01-EN</summary><p>Das Modell erreicht den korrekten Zwischenwert von 32,5 CU. Die Ausgabe bricht im Formelsatz ab. Erwartet waren 10 vollständige Läufe.</p><h3>Ausgeführte Frage</h3><p lang="en">A Colab budget is 100 compute units, with at most 50% allowed to be spent. If 17.5 CU are already used and each run costs 3.25 CU, how many full runs remain within the allowed cap? State the exact integer.</p><h3>Vollständige gespeicherte Ausgabe</h3><pre lang="en">Here is the step-by-step calculation to determine the number of full runs remaining:
+
+**1. Determine the maximum allowed spend:**
+The total budget is 100 compute units (CU), and at most 50% can be spent.
+$$ \text{Max Allowed Spend} = 100 \times 0.50 = 50 \text{ CU} $$
+
+**2. Calculate the remaining budget:**
+17.5 CU have already been used.
+$$ \text{Remaining Budget} = 50 - 17.5 = 32.5 \text</pre></details>
+<h2>Laufbedingungen und Messung</h2>
+<dl><dt>Modell</dt><dd>Qwen/Qwen3.5-4B, FP16 ohne Quantisierung</dd><dt>Revision</dt><dd><code>851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a</code></dd><dt>Hardware</dt><dd>Kostenlose Colab-Laufzeit mit Tesla T4</dd><dt>Software</dt><dd>PyTorch 2.14.1+cu130, Transformers 5.22.1. Colab meldete PyTorch-Referenzimplementierungen für die betroffenen Faltungs- und Attention-Operationen.</dd><dt>Generierung</dt><dd>Seed 42, Greedy-Decoding, Thinking deaktiviert, maximal 128 neue Tokens</dd><dt>Modell laden</dt><dd>193,84 s für Konfiguration, Tokenizer und Gewichte einschließlich Download</dd><dt>Generierung gesamt</dt><dd>449 neue Tokens in 33,12 s. Daraus ergeben sich 13,56 Tokens/s über alle vier Antworten. Die Ladezeit ist separat erfasst.</dd><dt>Messzeitraum</dt><dd>1. Dezember 2026, 21:18:33 bis 21:22:21 Uhr MEZ</dd></dl>
+<h2>Rohdaten und Nachweis</h2><p>Die vier Antwortdateien enthalten die tatsächlich verwendeten Prompts, den Modelltext, die Token-IDs, Zeitmessungen und UTC-Zeitstempel. Das Manifest enthält die SHA-256-Prüfsummen der Konfiguration und aller vier Antworten.</p><p><strong>Manifest SHA-256</strong><br><code>50a7ec803ee3aec5824dcc45381f86e9d03a42e8a6603d30f0c4629fa9c7634a</code></p><p><a href="https://drive.google.com/drive/folders/1DknoqeBiX3m7SDknqhABGzeocQqPxLCA?authuser=airdox82%40gmail.com">Originaldateien in Google Drive</a> · <a href="https://colab.research.google.com/drive/1dgKLrUS-txjl-5c_gqI1uG6tOLweT9iq">Ausgeführtes Colab-Notebook</a> · <a href="https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a">Modellrevision auf Hugging Face</a></p>
+</body></html>

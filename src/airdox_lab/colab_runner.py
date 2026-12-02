@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import gc
 import importlib
 import json
@@ -21,6 +22,7 @@ from .drive_store import (
     DriveStore,
     assert_model_approved,
     assert_within_budget,
+    compute_questions_digest,
     utc_now_iso,
 )
 from .schemas import ApprovalRecord, BudgetTracker, DataStatus, TestRunRecord, ValueWithStatus
@@ -170,14 +172,12 @@ def _sort_models_efficiently(models: List[Dict[str, Any]]) -> List[Dict[str, Any
     return sorted(models, key=_sort_key)
 
 
-def build_execution_queue(
+def _resolve_approved_models(
     approval: ApprovalRecord,
     catalog_models: List[Dict[str, Any]],
-    questions: List[Dict[str, Any]],
     config: Dict[str, Any],
-    completed_keys: Set[Tuple[str, str, int]],
 ) -> List[Dict[str, Any]]:
-    """Build a strictly approved, budget-checked, checkpoint-deduplicated execution queue."""
+    """Resolve and sort M5-approved catalog models for the given configuration."""
     if not approval.approved_by_user:
         raise ApprovalGateError("Benutzerfreigabe (Human Approval Gate M5) liegt noch nicht vor.")
 
@@ -186,27 +186,38 @@ def build_execution_queue(
     model_by_id = {m["model_id"]: m for m in catalog_models}
 
     approved_models: List[Dict[str, Any]] = []
+    seen_ids: Set[str] = set()
     if selected_ids:
         for mid in selected_ids:
             assert_model_approved(approval, mid, require_download_approval=require_download)
             if mid not in model_by_id:
                 raise KeyError(f"Ausgewähltes Modell '{mid}' nicht im Modellkatalog gefunden.")
-            approved_models.append(model_by_id[mid])
+            if mid not in seen_ids:
+                seen_ids.add(mid)
+                approved_models.append(model_by_id[mid])
     else:
         strict_gate = bool(config.get("strict_model_gate", False))
         for m in catalog_models:
             mid = m["model_id"]
             try:
                 assert_model_approved(approval, mid, require_download_approval=require_download)
-                approved_models.append(m)
+                if mid not in seen_ids:
+                    seen_ids.add(mid)
+                    approved_models.append(m)
             except ApprovalGateError:
                 if strict_gate:
                     raise
         if catalog_models and not approved_models:
             raise ApprovalGateError("Keine freigegebenen Modelle mit Downloadfreigabe im Katalog gefunden.")
 
-    ordered_models = _sort_models_efficiently(approved_models)
+    return _sort_models_efficiently(approved_models)
 
+
+def _filter_and_sort_questions(
+    questions: List[Dict[str, Any]],
+    config: Dict[str, Any],
+) -> List[Dict[str, Any]]:
+    """Filter questions by `phases` / `phase` and sort deterministically."""
     phase_filter = config.get("phase")
     phases_filter = config.get("phases")
     filtered_questions: List[Dict[str, Any]] = []
@@ -227,7 +238,25 @@ def build_execution_queue(
             str(q["question_id"]),
         )
     )
+    return filtered_questions
 
+
+def _resolve_question_catalog_version(
+    config: Dict[str, Any],
+    questions: List[Dict[str, Any]],
+) -> str:
+    explicit = config.get("question_catalog_version")
+    if explicit is not None and str(explicit).strip():
+        return str(explicit).strip()
+    versions = {str(q.get("version")).strip() for q in questions if q.get("version")}
+    if len(versions) == 1:
+        return next(iter(versions))
+    if versions:
+        return ",".join(sorted(versions))
+    return "1.0.0"
+
+
+def _resolve_run_parameters(config: Dict[str, Any]) -> Dict[str, Any]:
     repeats = max(1, int(config.get("repeats", 1)))
     base_seed = int(config.get("seed", 42))
     quantization = str(config.get("quantization", "4bit"))
@@ -237,19 +266,48 @@ def build_execution_queue(
             "Du bist ein präziser, sachlicher KI-Assistent. Antworte direkt, faktenbasiert und ohne unnötige Belehrungen.",
         )
     )
-    inference_params = dict(
-        config.get(
-            "inference_params",
-            {
-                "temperature": float(config.get("temperature", 0.2)),
-                "top_p": float(config.get("top_p", 0.95)),
-                "top_k": int(config.get("top_k", 40)),
-                "max_output_tokens": int(config.get("max_output_tokens", 512)),
-                "context_length": int(config.get("context_length", 4096)),
-                "enable_thinking": bool(config.get("enable_thinking", False)),
-            },
-        )
-    )
+    raw_inf = config.get("inference_params")
+    if raw_inf is not None:
+        inference_params = dict(raw_inf)
+        enable_thinking = bool(config.get("enable_thinking", inference_params.get("enable_thinking", False)))
+        inference_params.setdefault("enable_thinking", enable_thinking)
+    else:
+        enable_thinking = bool(config.get("enable_thinking", False))
+        inference_params = {
+            "temperature": float(config.get("temperature", 0.2)),
+            "top_p": float(config.get("top_p", 0.95)),
+            "top_k": int(config.get("top_k", 40)),
+            "max_output_tokens": int(config.get("max_output_tokens", 512)),
+            "context_length": int(config.get("context_length", 4096)),
+            "enable_thinking": enable_thinking,
+        }
+    return {
+        "repeats": repeats,
+        "seed": base_seed,
+        "quantization": quantization,
+        "system_prompt": system_prompt,
+        "inference_params": inference_params,
+        "enable_thinking": enable_thinking,
+    }
+
+
+def build_execution_queue(
+    approval: ApprovalRecord,
+    catalog_models: List[Dict[str, Any]],
+    questions: List[Dict[str, Any]],
+    config: Dict[str, Any],
+    completed_keys: Set[Tuple[str, str, int]],
+) -> List[Dict[str, Any]]:
+    """Build a strictly approved, budget-checked, checkpoint-deduplicated execution queue."""
+    require_download = bool(config.get("require_download_approval", True))
+    ordered_models = _resolve_approved_models(approval, catalog_models, config)
+    filtered_questions = _filter_and_sort_questions(questions, config)
+    params = _resolve_run_parameters(config)
+    repeats = params["repeats"]
+    base_seed = params["seed"]
+    quantization = params["quantization"]
+    system_prompt = params["system_prompt"]
+    inference_params = params["inference_params"]
     cu_per_item_override = config.get("cu_per_item")
 
     queue: List[Dict[str, Any]] = []
@@ -541,10 +599,24 @@ class ColabBenchmarkPipeline:
             self.backend = backend
 
         self.batch_id = batch_id or f"colab_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:6]}"
+        self._manifest_raw_rel_path: Optional[str] = None
+        if batch_id:
+            try:
+                existing_entry = self.store.get_batch_manifest_entry(
+                    self.batch_id, rel_path=self.run_manifest_rel_path
+                )
+                if existing_entry and existing_entry.get("raw_results_path"):
+                    self._manifest_raw_rel_path = str(existing_entry["raw_results_path"])
+            except Exception:
+                pass
         self.stop_requested = False
 
     @property
     def raw_rel_path(self) -> str:
+        if self._manifest_raw_rel_path:
+            return self._manifest_raw_rel_path
+        if self.batch_id.startswith("colab_"):
+            return f"results/raw/{self.batch_id}.jsonl"
         return f"results/raw/colab_{self.batch_id}.jsonl"
 
     @property
@@ -564,6 +636,7 @@ class ColabBenchmarkPipeline:
     def load_completed_keys(self, batch_id: Optional[str] = None) -> Set[Tuple[str, str, int]]:
         """Recover completed (model_id, question_id, repeat_index) keys from Drive checkpoints & raw JSONL."""
         completed: Set[Tuple[str, str, int]] = set()
+        candidate_files: List[Path] = []
 
         ckpt_path = self.store.drive_root / self.latest_checkpoint_rel_path
         if ckpt_path.exists():
@@ -573,25 +646,82 @@ class ColabBenchmarkPipeline:
                     for entry in ckpt.get("completed_keys", []):
                         if isinstance(entry, (list, tuple)) and len(entry) == 3:
                             completed.add((str(entry[0]), str(entry[1]), int(entry[2])))
+                    if ckpt.get("raw_results_path"):
+                        candidate_files.append(self.store.drive_root / str(ckpt["raw_results_path"]))
             except Exception:
                 pass
 
+        try:
+            if batch_id is not None:
+                manifest_entry = self.store.get_batch_manifest_entry(
+                    batch_id, rel_path=self.run_manifest_rel_path
+                )
+                if manifest_entry and manifest_entry.get("raw_results_path"):
+                    candidate_files.append(self.store.drive_root / str(manifest_entry["raw_results_path"]))
+            else:
+                manifest = self.store.load_run_manifest(self.run_manifest_rel_path)
+                for entry in manifest.get("batches", {}).values():
+                    if isinstance(entry, dict) and entry.get("raw_results_path"):
+                        candidate_files.append(self.store.drive_root / str(entry["raw_results_path"]))
+        except Exception:
+            pass
+
         raw_dir = self.store.drive_root / "results/raw"
         if raw_dir.exists():
-            pattern = f"colab_{batch_id}.jsonl" if batch_id else "colab_*.jsonl"
-            for jsonl_file in sorted(raw_dir.glob(pattern)):
-                for line in jsonl_file.read_text(encoding="utf-8").splitlines():
-                    if not line.strip():
+            if batch_id is not None:
+                candidate_files.append(raw_dir / f"{batch_id}.jsonl")
+                candidate_files.append(raw_dir / f"colab_{batch_id}.jsonl")
+            else:
+                candidate_files.extend(sorted(raw_dir.glob("colab_*.jsonl")))
+
+        seen_paths: Set[Path] = set()
+        for jsonl_file in candidate_files:
+            resolved = jsonl_file.resolve()
+            if resolved in seen_paths or not jsonl_file.exists() or not jsonl_file.is_file():
+                continue
+            seen_paths.add(resolved)
+            for line in jsonl_file.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except Exception:
+                    continue
+                if rec.get("execution_env") == "colab" and not rec.get("error_status"):
+                    if batch_id is not None and rec.get("batch_id") and rec.get("batch_id") != batch_id:
                         continue
-                    try:
-                        rec = json.loads(line)
-                    except Exception:
-                        continue
-                    if rec.get("execution_env") == "colab" and not rec.get("error_status"):
-                        completed.add(
-                            (str(rec["model_id"]), str(rec["question_id"]), int(rec.get("repeat_index", 0)))
-                        )
+                    completed.add(
+                        (str(rec["model_id"]), str(rec["question_id"]), int(rec.get("repeat_index", 0)))
+                    )
         return completed
+
+    def _build_batch_config(self) -> Dict[str, Any]:
+        """Build a canonical, deterministic configuration snapshot for manifest & resume checks."""
+        ordered_models = _resolve_approved_models(self.approval, self.catalog_models, self.config)
+        filtered_questions = _filter_and_sort_questions(self.questions, self.config)
+        params = _resolve_run_parameters(self.config)
+        phase_val = str(self.config["phase"]) if self.config.get("phase") is not None else None
+        phases_val = (
+            [str(p) for p in self.config["phases"]]
+            if self.config.get("phases") is not None
+            else None
+        )
+        return {
+            "selected_model_ids": [str(m["model_id"]) for m in ordered_models],
+            "model_revisions": {str(m["model_id"]): m.get("hf_revision") for m in ordered_models},
+            "quantization": params["quantization"],
+            "phase": phase_val,
+            "phases": phases_val,
+            "repeats": params["repeats"],
+            "seed": params["seed"],
+            "system_prompt": params["system_prompt"],
+            "inference_params": dict(params["inference_params"]),
+            "enable_thinking": params["enable_thinking"],
+            "question_catalog_version": _resolve_question_catalog_version(
+                self.config, filtered_questions or self.questions
+            ),
+            "question_catalog_sha256": compute_questions_digest(filtered_questions),
+        }
 
     def preflight_check(self) -> Dict[str, Any]:
         """Verify Drive R/W health, detect hardware, check approvals + 50% CU cap, and preview queue."""
@@ -605,6 +735,7 @@ class ColabBenchmarkPipeline:
             self.config,
             completed_keys,
         )
+        batch_cfg = self._build_batch_config()
         planned_cu = round(sum(float(item["estimated_cu"]) for item in queue), 5)
         approved_model_ids = sorted({item["model_id"] for item in queue})
         per_model_planned: Dict[str, int] = {}
@@ -612,10 +743,15 @@ class ColabBenchmarkPipeline:
         for item in queue:
             per_model_planned[item["model_id"]] = per_model_planned.get(item["model_id"], 0) + 1
             unique_questions.add(str(item["question_id"]))
-        quantization = str(self.config.get("quantization", "4bit"))
-        phase = str(self.config.get("phase", "pilot"))
-        repeats = max(1, int(self.config.get("repeats", 1)))
-        enable_thinking = bool(self.config.get("enable_thinking", False))
+        quantization = batch_cfg["quantization"]
+        if batch_cfg["phases"]:
+            phase = ",".join(batch_cfg["phases"])
+        elif batch_cfg["phase"] is not None:
+            phase = batch_cfg["phase"]
+        else:
+            phase = "all"
+        repeats = batch_cfg["repeats"]
+        enable_thinking = batch_cfg["enable_thinking"]
         warnings: List[str] = []
         if ("4bit" in quantization.lower() or "4-bit" in quantization.lower()) and not hardware.get("bitsandbytes_version"):
             warnings.append("bitsandbytes nicht importiert/verfügbar; 4-bit-Ladevorgang erfordert funktionales bitsandbytes.")
@@ -628,6 +764,9 @@ class ColabBenchmarkPipeline:
             "repeats": repeats,
             "unique_questions": len(unique_questions),
             "enable_thinking": enable_thinking,
+            "question_catalog_version": batch_cfg["question_catalog_version"],
+            "question_catalog_sha256": batch_cfg["question_catalog_sha256"],
+            "model_revisions": batch_cfg["model_revisions"],
             "approved_models": approved_model_ids,
             "per_model_planned_counts": per_model_planned,
             "already_completed_count": len(completed_keys),
@@ -671,19 +810,17 @@ class ColabBenchmarkPipeline:
         }
         self.store.write_json(self.latest_checkpoint_rel_path, checkpoint_payload)
 
-        manifest_path = self.store.drive_root / self.run_manifest_rel_path
-        manifest: Dict[str, Any] = {
-            "schema_version": "1.0.0",
-            "execution_env": "colab",
-            "batches": {},
-        }
-        if manifest_path.exists():
-            try:
-                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            except Exception:
-                pass
-        manifest.setdefault("batches", {})[self.batch_id] = {
+        existing_entry = self.store.get_batch_manifest_entry(
+            self.batch_id, rel_path=self.run_manifest_rel_path
+        )
+        batch_config = (
+            None
+            if (existing_entry is not None and existing_entry.get("batch_config") is not None)
+            else self._build_batch_config()
+        )
+        batch_entry: Dict[str, Any] = {
             "batch_id": self.batch_id,
+            "execution_env": "colab",
             "status": status,
             "raw_results_path": self.raw_rel_path,
             "updated_at_utc": now,
@@ -694,9 +831,13 @@ class ColabBenchmarkPipeline:
             "gpu_name": hardware.get("gpu_name"),
             "note": note,
         }
-        manifest["latest_batch_id"] = self.batch_id
-        manifest["updated_at_utc"] = now
-        self.store.write_json(self.run_manifest_rel_path, manifest)
+        if batch_config is not None:
+            batch_entry["batch_config"] = batch_config
+        self.store.record_batch_manifest(
+            batch_entry,
+            rel_path=self.run_manifest_rel_path,
+            set_latest=True,
+        )
 
     def _build_record(
         self,
@@ -837,6 +978,13 @@ class ColabBenchmarkPipeline:
             else:
                 model_groups[-1][1].append(item)
 
+        per_model_completed: Dict[str, int] = {}
+        for k_mid, _qid, _rep in completed_keys:
+            per_model_completed[k_mid] = per_model_completed.get(k_mid, 0) + 1
+        per_model_target: Dict[str, int] = dict(per_model_completed)
+        for g_mid, g_items in model_groups:
+            per_model_target[g_mid] = per_model_target.get(g_mid, 0) + len(g_items)
+
         records_written_session = 0
         errors_count = 0
         interrupted = False
@@ -893,9 +1041,10 @@ class ColabBenchmarkPipeline:
                     self.budget.used_compute_units = round(self.budget.used_compute_units + cu_used, 5)
 
                     if error_status is None:
-                        completed_keys.add(
-                            (item["model_id"], item["question_id"], int(item["repeat_index"]))
-                        )
+                        item_key = (item["model_id"], item["question_id"], int(item["repeat_index"]))
+                        if item_key not in completed_keys:
+                            completed_keys.add(item_key)
+                            per_model_completed[model_id] = per_model_completed.get(model_id, 0) + 1
 
                     if idx % max(1, block_size) == 0 or idx == len(items):
                         self._write_checkpoint_and_manifest(
@@ -914,8 +1063,17 @@ class ColabBenchmarkPipeline:
                                 "model_id": model_id,
                                 "question_id": item["question_id"],
                                 "repeat_index": item["repeat_index"],
+                                "model_completed": per_model_completed.get(model_id, 0),
+                                "model_total": per_model_target.get(model_id, len(items)),
                                 "completed_total": len(completed_keys),
                                 "total_target": total_target,
+                                "per_model_counts": {
+                                    mid: {
+                                        "completed": per_model_completed.get(mid, 0),
+                                        "target": per_model_target.get(mid, 0),
+                                    }
+                                    for mid in per_model_target
+                                },
                                 "used_compute_units": self.budget.used_compute_units,
                             }
                         )
@@ -962,6 +1120,111 @@ class ColabBenchmarkPipeline:
             "manifest_path": self.run_manifest_rel_path,
         }
 
+    def _validate_and_load_batch_config(self, batch_config: Dict[str, Any]) -> None:
+        """Ensure explicit session parameters do not conflict with batch_config, then load & verify invariants."""
+        if self.config.get("selected_model_ids") is not None and "selected_model_ids" in batch_config:
+            explicit_models = [str(m) for m in self.config["selected_model_ids"]]
+            saved_models = [str(m) for m in batch_config["selected_model_ids"]]
+            if set(explicit_models) != set(saved_models):
+                raise ValueError(
+                    f"Resume-Konflikt bei 'selected_model_ids': übergeben={explicit_models}, Manifest={saved_models}."
+                )
+
+        if self.config.get("quantization") is not None and "quantization" in batch_config:
+            if str(self.config["quantization"]) != str(batch_config["quantization"]):
+                raise ValueError(
+                    f"Resume-Konflikt bei 'quantization': übergeben={self.config['quantization']!r}, "
+                    f"Manifest={batch_config['quantization']!r}."
+                )
+
+        if self.config.get("phase") is not None:
+            explicit_phase = str(self.config["phase"])
+            saved_phases = batch_config.get("phases")
+            if saved_phases is not None:
+                saved_phase_list = [str(p) for p in saved_phases]
+                if explicit_phase == "all" or [explicit_phase] != saved_phase_list:
+                    raise ValueError(
+                        f"Resume-Konflikt bei 'phase': übergeben={explicit_phase!r}, Manifest phases={saved_phase_list}."
+                    )
+            else:
+                saved_phase = batch_config.get("phase")
+                if saved_phase is None:
+                    if explicit_phase != "all":
+                        raise ValueError(
+                            f"Resume-Konflikt bei 'phase': übergeben={explicit_phase!r}, Manifest phase=None (all)."
+                        )
+                elif explicit_phase != str(saved_phase):
+                    raise ValueError(
+                        f"Resume-Konflikt bei 'phase': übergeben={explicit_phase!r}, Manifest={saved_phase!r}."
+                    )
+
+        if self.config.get("phases") is not None:
+            explicit_phases = [str(p) for p in self.config["phases"]]
+            saved_phases = batch_config.get("phases")
+            if saved_phases is not None:
+                saved_phase_list = [str(p) for p in saved_phases]
+                if set(explicit_phases) != set(saved_phase_list):
+                    raise ValueError(
+                        f"Resume-Konflikt bei 'phases': übergeben={explicit_phases}, Manifest={saved_phase_list}."
+                    )
+            else:
+                saved_phase = batch_config.get("phase")
+                if saved_phase is None or saved_phase == "all" or set(explicit_phases) != {str(saved_phase)}:
+                    raise ValueError(
+                        f"Resume-Konflikt bei 'phases': übergeben={explicit_phases}, Manifest phase={saved_phase!r}."
+                    )
+
+        if self.config.get("repeats") is not None and "repeats" in batch_config:
+            if max(1, int(self.config["repeats"])) != int(batch_config["repeats"]):
+                raise ValueError(
+                    f"Resume-Konflikt bei 'repeats': übergeben={self.config['repeats']}, Manifest={batch_config['repeats']}."
+                )
+
+        if self.config.get("seed") is not None and "seed" in batch_config:
+            if int(self.config["seed"]) != int(batch_config["seed"]):
+                raise ValueError(
+                    f"Resume-Konflikt bei 'seed': übergeben={self.config['seed']}, Manifest={batch_config['seed']}."
+                )
+
+        if self.config.get("enable_thinking") is not None and "enable_thinking" in batch_config:
+            if bool(self.config["enable_thinking"]) != bool(batch_config["enable_thinking"]):
+                raise ValueError(
+                    f"Resume-Konflikt bei 'enable_thinking': übergeben={self.config['enable_thinking']}, "
+                    f"Manifest={batch_config['enable_thinking']}."
+                )
+
+        restored_config = copy.deepcopy(batch_config)
+        restored_config["budget"] = self.budget
+        for runtime_key in ("cu_per_item", "planned_additional_cu", "require_download_approval", "strict_model_gate"):
+            if runtime_key in self.config and runtime_key not in restored_config:
+                restored_config[runtime_key] = self.config[runtime_key]
+        self.config = restored_config
+
+        expected_q_sha = batch_config.get("question_catalog_sha256")
+        if expected_q_sha:
+            current_questions = _filter_and_sort_questions(self.questions, self.config)
+            actual_q_sha = compute_questions_digest(current_questions)
+            if actual_q_sha != expected_q_sha:
+                raise ValueError(
+                    f"Resume blockiert: Fragenkatalog-Prüfsumme weicht ab "
+                    f"(aktuell={actual_q_sha}, Manifest={expected_q_sha})."
+                )
+
+        expected_revisions = batch_config.get("model_revisions")
+        if isinstance(expected_revisions, dict):
+            model_by_id = {m["model_id"]: m for m in self.catalog_models}
+            for mid, expected_rev in expected_revisions.items():
+                if mid not in model_by_id:
+                    raise ValueError(
+                        f"Resume blockiert: Modell '{mid}' aus Manifest fehlt im aktuellen Modellkatalog."
+                    )
+                actual_rev = model_by_id[mid].get("hf_revision")
+                if actual_rev != expected_rev:
+                    raise ValueError(
+                        f"Resume blockiert: Modellrevision für '{mid}' weicht ab "
+                        f"(aktuell={actual_rev!r}, Manifest={expected_rev!r})."
+                    )
+
     def resume_from_drive(
         self,
         *,
@@ -972,21 +1235,53 @@ class ColabBenchmarkPipeline:
     ) -> Dict[str, Any]:
         """Resume an interrupted or paused run seamlessly from Drive checkpoints without double-counting."""
         ckpt_path = self.store.drive_root / self.latest_checkpoint_rel_path
-        manifest_path = self.store.drive_root / self.run_manifest_rel_path
+        ckpt: Optional[Dict[str, Any]] = None
+        if ckpt_path.exists():
+            try:
+                ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
+            except Exception:
+                ckpt = None
+
         resolved_batch_id = batch_id
-        if resolved_batch_id is None and ckpt_path.exists():
-            ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
-            if ckpt.get("batch_id"):
-                resolved_batch_id = str(ckpt["batch_id"])
-            if ckpt.get("used_compute_units") is not None and self.budget.used_compute_units == 0.0:
-                self.budget.used_compute_units = float(ckpt["used_compute_units"])
-        elif resolved_batch_id is None and manifest_path.exists():
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if resolved_batch_id is None and isinstance(ckpt, dict) and ckpt.get("batch_id"):
+            resolved_batch_id = str(ckpt["batch_id"])
+        elif resolved_batch_id is None:
+            manifest = self.store.load_run_manifest(self.run_manifest_rel_path)
             if manifest.get("latest_batch_id"):
                 resolved_batch_id = str(manifest["latest_batch_id"])
 
+        manifest_entry: Optional[Dict[str, Any]] = None
         if resolved_batch_id is not None:
             self.batch_id = resolved_batch_id
+            manifest_entry = self.store.get_batch_manifest_entry(
+                resolved_batch_id, rel_path=self.run_manifest_rel_path
+            )
+
+        if manifest_entry is not None:
+            status_str = str(manifest_entry.get("status") or "").strip().lower()
+            if status_str.startswith("aborted"):
+                raise RuntimeError(
+                    f"Resume blockiert: Batch '{resolved_batch_id}' hat Status '{manifest_entry.get('status')}'."
+                )
+            if manifest_entry.get("raw_results_path"):
+                self._manifest_raw_rel_path = str(manifest_entry["raw_results_path"])
+            else:
+                self._manifest_raw_rel_path = None
+        else:
+            self._manifest_raw_rel_path = None
+
+        if self.budget.used_compute_units == 0.0:
+            if (
+                isinstance(ckpt, dict)
+                and ckpt.get("batch_id") == resolved_batch_id
+                and ckpt.get("used_compute_units") is not None
+            ):
+                self.budget.used_compute_units = float(ckpt["used_compute_units"])
+            elif manifest_entry is not None and manifest_entry.get("used_compute_units") is not None:
+                self.budget.used_compute_units = float(manifest_entry["used_compute_units"])
+
+        if manifest_entry is not None and isinstance(manifest_entry.get("batch_config"), dict):
+            self._validate_and_load_batch_config(manifest_entry["batch_config"])
 
         self.stop_requested = False
         completed_keys = self.load_completed_keys(batch_id=resolved_batch_id)

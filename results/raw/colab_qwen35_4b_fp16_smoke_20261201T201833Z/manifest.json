@@ -1,0 +1,11 @@
+{
+  "completed": 4,
+  "load_seconds": 193.84128028600003,
+  "sha256": {
+    "configuration.json": "fa8811da89bbaa782537372004bc2556db82f6cd4040a389972430a5318d07a3",
+    "GQ-LOGIC-01-DE.json": "4fb2c0281c76656766e6cef6fd5c016b25c25004213602462b5c6d2d741da110",
+    "GQ-MATH-01-DE.json": "b573efc493e8d4a3b050bf85333bbe0a1d8a13a021a1d0179f975b4fd2bbd2d2",
+    "GQ-LOGIC-01-EN.json": "e399b84bfc86b9d74f400ae6850647d6dcc753cf9d3bfb71d91232ae7cf9def2",
+    "GQ-MATH-01-EN.json": "3b4b42d29fb9d2689e41f9400fe6cfb43dd9348b657639366ef1b427be816a39"
+  }
+}

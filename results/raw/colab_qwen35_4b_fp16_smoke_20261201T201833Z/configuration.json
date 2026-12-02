@@ -1,0 +1,19 @@
+{
+  "repo": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "dtype": "float16",
+  "quantization": null,
+  "seed": 42,
+  "max_new_tokens": 128,
+  "do_sample": false,
+  "enable_thinking": false,
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.22.1",
+  "question_ids": [
+    "GQ-LOGIC-01-DE",
+    "GQ-MATH-01-DE",
+    "GQ-LOGIC-01-EN",
+    "GQ-MATH-01-EN"
+  ]
+}

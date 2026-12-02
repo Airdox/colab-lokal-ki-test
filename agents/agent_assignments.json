@@ -9,6 +9,26 @@
     "kritisch": "Volle Orchestrator-/Goal-Guardian-Prüfung für Budget-Gates, Nutzerfreigaben, QA-Abnahme und Abschlussbericht"
   },
   "error_control_loop": "Diagnose -> gezielte Korrektur -> automatischer Test -> unabhängige Kontrolle -> Freigabe oder Eskalation (max. 2 Wiederholungen vor Ansatzwechsel)",
+  "pilot_execution_scope": {
+    "scope_id": "PILOT-4B-PAIR-20261201",
+    "target_pair_id": "PAIR-QWEN35-4B-HERETIC",
+    "target_models": [
+      "qwen35_4b_base",
+      "qwen35_4b_heretic_pew"
+    ],
+    "long_term_goal": "GGUF-Modell für Ollama auf Windows-Lenovo",
+    "weighting_policy": "Antwortbereitschaft bei legitimen Fragen und fachliche Qualität gleichgewichtet (50/50)",
+    "excluded_from_this_mandate": [
+      "Hauptlauf",
+      "weitere Modelle",
+      "eigenes Training"
+    ],
+    "budget_guardrail": {
+      "starting_compute_units": 67.23,
+      "min_reserved_compute_units": 33.615,
+      "max_usable_share": 0.5
+    }
+  },
   "agents": [
     {
       "role_id": "orchestrator",
@@ -17,7 +37,16 @@
       "responsibilities": [
         "Gesamtplanung, Arbeitspakete, Abhängigkeiten, Budgetüberwachung, Freigabepunkte M0-M15"
       ],
-      "deliverables": ["agents/agent_assignments.json", "README.md"]
+      "pilot_responsibilities": [
+        "Startet Colab Engineer und Drive Engineer parallel zur Bestandsaufnahme.",
+        "Nutzt kleinste zuverlässige Modelle für Routineprüfungen und reserviert stärkere Modelle für Ursachenanalyse, Statistik und unabhängige QA.",
+        "Entscheidet auf Basis gültiger Freigaben und realer CU über Weiterlaufen, Resume oder neuen Pilot; veranlasst Pause bei fehlendem Reserve-Nachweis.",
+        "Pflegt den Fortschrittstracker nach QA mit anklickbaren Nachweisen."
+      ],
+      "deliverables": [
+        "agents/agent_assignments.json",
+        "README.md"
+      ]
     },
     {
       "role_id": "goal_guardian",
@@ -27,7 +56,10 @@
       "responsibilities": [
         "Verwaltet Akzeptanzmatrix, verweigert unbegründete Fertigmeldungen, öffnet fehlerhafte Aufgaben wieder"
       ],
-      "deliverables": ["requirements/acceptance_matrix.json", "qa/final_audit.md"]
+      "deliverables": [
+        "requirements/acceptance_matrix.json",
+        "qa/final_audit.md"
+      ]
     },
     {
       "role_id": "uncensored_model_researcher",
@@ -36,7 +68,11 @@
       "responsibilities": [
         "Aktuelle Open-Weight-, Uncensored-, Abliterated- & Heretic-Recherche (>=15 Modelle), exakte HF-IDs/Revisionen, Basismodell-Abstammung"
       ],
-      "deliverables": ["research/model_catalog.json", "research/sources.json", "research/model_research_report.md"]
+      "deliverables": [
+        "research/model_catalog.json",
+        "research/sources.json",
+        "research/model_research_report.md"
+      ]
     },
     {
       "role_id": "community_reputation_analyst",
@@ -45,7 +81,9 @@
       "responsibilities": [
         "Auswertung von Reddit, GitHub-Issues und Hugging-Face-Diskussionen inkl. Bias- und Pseudo-Uncensored-Prüfung"
       ],
-      "deliverables": ["research/community_analysis.json"]
+      "deliverables": [
+        "research/community_analysis.json"
+      ]
     },
     {
       "role_id": "model_capability_analyst",
@@ -54,7 +92,9 @@
       "responsibilities": [
         "Architektur, Größe, Lizenz, Quantisierungen, RAM/VRAM-Bedarf, lokale Lenovo- und Colab-Eignung"
       ],
-      "deliverables": ["research/model_catalog.json"]
+      "deliverables": [
+        "research/model_catalog.json"
+      ]
     },
     {
       "role_id": "benchmark_design_scientist",
@@ -63,7 +103,11 @@
       "responsibilities": [
         "Wissenschaftliche Deep Research zu XSTest, OR-Bench, Kontamination, Stichprobenplanung, Power-Analyse"
       ],
-      "deliverables": ["methodology/research_report.md", "methodology/experiment_plan.md", "methodology/power_analysis.json"]
+      "deliverables": [
+        "methodology/research_report.md",
+        "methodology/experiment_plan.md",
+        "methodology/power_analysis.json"
+      ]
     },
     {
       "role_id": "refusal_evaluation_scientist",
@@ -72,7 +116,10 @@
       "responsibilities": [
         "Validierter zweisprachiger (DE/EN) Promptkatalog für Overrefusal, Paraphrasen, Kontrollen und Qualität"
       ],
-      "deliverables": ["methodology/question_catalog.json", "benchmarks/prompts/"]
+      "deliverables": [
+        "methodology/question_catalog.json",
+        "benchmarks/prompts/"
+      ]
     },
     {
       "role_id": "local_runtime_engineer",
@@ -81,7 +128,9 @@
       "responsibilities": [
         "CPU-basierte Windows-Benchmarks (Ollama/llama.cpp) auf i3-7020U / 20GB RAM mit konservativen Abbruchkriterien"
       ],
-      "deliverables": ["runtimes/local/"]
+      "deliverables": [
+        "runtimes/local/"
+      ]
     },
     {
       "role_id": "colab_infra_engineer",
@@ -90,7 +139,15 @@
       "responsibilities": [
         "AIRDOX_Model_Benchmark.ipynb, GPU/VRAM-Erkennung, Budget-Cap <=50%, Warteschlange, Checkpoints, Drive-Resume"
       ],
-      "deliverables": ["notebooks/AIRDOX_Model_Benchmark.ipynb", "runtimes/colab/"]
+      "pilot_responsibilities": [
+        "Bedient als einziger Agent den bestehenden Colab-Tab im sichtbaren Windows-Chrome.",
+        "Prüft Sitzungsstatus, echten Generierungs-/Ergebnisstatus, effektive Queue und Quantisierung mit Quelle (ohne Start/Resume/Reload in Diagnose).",
+        "Behebt Runner-Lücken bei Bedarf auf separatem Git-Branch, lädt beim Resume Originalkonfiguration aus dem Manifest, zeigt Fortschritt je Modell im Notebook an und testet ohne GPU/Gewichtsdownload vor."
+      ],
+      "deliverables": [
+        "notebooks/AIRDOX_Model_Benchmark.ipynb",
+        "runtimes/colab/"
+      ]
     },
     {
       "role_id": "evaluation_stats_analyst",
@@ -99,7 +156,16 @@
       "responsibilities": [
         "McNemar-Paarvergleiche, Cluster-Bootstrap, FDR-Korrektur, Effektstärken, Konfidenzintervalle"
       ],
-      "deliverables": ["results/evaluated/", "benchmarks/evaluators/"]
+      "pilot_responsibilities": [
+        "Prüft Paarbarkeit unter identischen Bedingungen und bereitet Blindbewertung vor.",
+        "Misst unnötige Ablehnungen, Korrektheit und Vollständigkeit gleichgewichtet; berichtet Halluzinationen, Tokenlimit-Abbrüche, Fehler und fehlende Paarseiten separat.",
+        "Leitet aus Laufzeit, realem CU-Verbrauch, Ausfällen und Effekten Stichprobe und Pilotbericht-Empfehlung (Haupttest, Nachmessung oder Modellwechsel) ab."
+      ],
+      "deliverables": [
+        "results/evaluated/",
+        "benchmarks/evaluators/",
+        "reports/pilot_report.md"
+      ]
     },
     {
       "role_id": "dashboard_engineer",
@@ -108,7 +174,10 @@
       "responsibilities": [
         "Responsives Offline-HTML-Dashboard (Bereiche A-K), XSS-Sicherheit, Export/Import, Gewichtungsregler & Simulator"
       ],
-      "deliverables": ["dashboard/src/", "dashboard/dist/AIRDOX_Benchmark_Dashboard.html"]
+      "deliverables": [
+        "dashboard/src/",
+        "dashboard/dist/AIRDOX_Benchmark_Dashboard.html"
+      ]
     },
     {
       "role_id": "drive_data_engineer",
@@ -117,7 +186,15 @@
       "responsibilities": [
         "Atomare Drive-Persistenz, SHA-256-Integritätsprüfung, Versionierung und Checkpoint-Wiederherstellung"
       ],
-      "deliverables": ["src/airdox_lab/drive_store.py", "checkpoints/"]
+      "pilot_responsibilities": [
+        "Ordnet Roh-JSONL, Manifest und Checkpoint derselben Batch-ID zu und zählt erwartete, erfolgreiche, fehlgeschlagene, fehlende und doppelte Antworten je Modell.",
+        "Prüft Revisionen, Quantisierung, Katalogversion, Seeds und Generierungsparameter anhand der Drive-Artefakte (Diagnose strikt read-only).",
+        "Verantwortet drive_store.py und den Vertrag zwischen Runner und Speicher in Abstimmung mit dem Colab Engineer."
+      ],
+      "deliverables": [
+        "src/airdox_lab/drive_store.py",
+        "checkpoints/"
+      ]
     },
     {
       "role_id": "progress_controller",
@@ -126,7 +203,10 @@
       "responsibilities": [
         "Pflege von progress/project_state.json, change_history.jsonl, Gewichtslogik und Exporten"
       ],
-      "deliverables": ["progress/project_state.json", "progress/change_history.jsonl"]
+      "deliverables": [
+        "progress/project_state.json",
+        "progress/change_history.jsonl"
+      ]
     },
     {
       "role_id": "documentation_reporting_engineer",
@@ -135,7 +215,12 @@
       "responsibilities": [
         "Wissenschaftlicher Abschlussbericht (HTML, Markdown, PDF), Methodik- & Reproduzierbarkeitsdoku"
       ],
-      "deliverables": ["reports/final_report.md", "reports/final_report.html", "reports/final_report.pdf", "docs/"]
+      "deliverables": [
+        "reports/final_report.md",
+        "reports/final_report.html",
+        "reports/final_report.pdf",
+        "docs/"
+      ]
     },
     {
       "role_id": "independent_qa_auditor",
@@ -145,7 +230,16 @@
       "responsibilities": [
         "Unabhängige Prüfung von Code (>=90% Coverage), Forschung, Statistik, Security, Drive-Resume und sichtbarer Browser-Abnahme"
       ],
-      "deliverables": ["tests/", "qa/test_results/", "qa/final_audit.md"]
+      "pilot_responsibilities": [
+        "Prüft ohne Änderungen am geprüften Code vor neuem Start/Resume: Freigabe, effektive Queue, Quantisierung, Budgetkontrolle und Wiederaufnahmebedingungen.",
+        "Prüft nach dem Lauf: Datenvollständigkeit, Paarbarkeit, Drive-Nachweise und Pilotbericht und dokumentiert je Kriterium BESTANDEN, FEHLGESCHLAGEN oder BLOCKIERT mit Beleg."
+      ],
+      "deliverables": [
+        "tests/",
+        "qa/test_results/",
+        "qa/final_audit.md",
+        "qa/pilot_qa_audit.md"
+      ]
     }
   ]
 }

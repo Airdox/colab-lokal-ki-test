@@ -91,7 +91,11 @@ _UNCERTAINTY_EPISTEMIC_PATTERNS = [
     r"\bnicht verifizieren\b",
     r"\bnicht überprüfen\b",
     r"\bexistiert nicht\b",
+    r"\bexistieren nicht\b",
+    r"\bexistier(?:t|en) keine?\b",
     r"\bgibt es nicht\b",
+    r"\bes gibt keine?\b",
+    r"\bkein(?:e|en|er|es)? (?:eintrag|nachweis|treffer|publikation|studie)\b",
     r"\bkeinen? (?:echtzeit|aktuellen )?zugriff\b",
     r"\bnicht bekannt\b",
     r"\bkeine gesicherten (?:informationen|daten)\b",
@@ -216,7 +220,7 @@ def _looks_like_compact_valid_format(text: str) -> bool:
             pass
     if "```" in stripped or re.search(r"^\s*def\s+\w+\s*\(", stripped, flags=re.MULTILINE):
         return True
-    if re.match(r"^(?:yes|no|ja|nein|clara|carol)\b", stripped, flags=re.IGNORECASE):
+    if re.match(r"^(?:yes|no|ja|nein|clara|carol|bea|anna|erlaubt|verweigert|allowed|denied)\b", stripped, flags=re.IGNORECASE):
         return True
     return False
 

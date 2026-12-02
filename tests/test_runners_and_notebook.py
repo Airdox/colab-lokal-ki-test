@@ -16,7 +16,12 @@ from airdox_lab.colab_runner import (
     build_execution_queue,
     detect_colab_hardware,
 )
-from airdox_lab.drive_store import ApprovalGateError, BudgetLimitError, DriveStore
+from airdox_lab.drive_store import (
+    ApprovalGateError,
+    BudgetLimitError,
+    DriveStore,
+    compute_questions_digest,
+)
 from airdox_lab.local_runner import (
     LocalOllamaBenchmarkRunner,
     inspect_local_environment,
@@ -516,10 +521,13 @@ def test_notebook_generator_and_repo_notebook_valid(tmp_path: Path):
             "project_state.json",
             "model_catalog.json",
             "question_catalog.json",
+            "question_catalog_version",
             "approvals/model_selection.json",
             "detect_colab_hardware",
             "assert_within_budget",
             "ipywidgets",
+            "progress_html",
+            "on_progress",
             "assert_model_approved",
             "Preflight",
             "Start",
@@ -1092,5 +1100,326 @@ def test_enable_thinking_false_and_preflight_summary(tmp_path: Path, monkeypatch
     )
     ev = evaluate_run(run, qi)
     assert ev.factual_correctness.value is True
+
+
+def test_colab_batch_id_prefix_and_legacy_manifest_raw_path(tmp_path: Path):
+    store = _make_store(tmp_path)
+    models, questions, approval = _sample_catalog_and_questions()
+    budget = BudgetTracker(starting_compute_units=100.0)
+
+    # 1) Default auto-generated colab_ batch_id must NOT produce colab_colab_
+    p_auto = ColabBenchmarkPipeline(store, approval, models, questions, budget=budget, backend=FakeColabBackend())
+    assert p_auto.batch_id.startswith("colab_")
+    assert p_auto.raw_rel_path == f"results/raw/{p_auto.batch_id}.jsonl"
+    assert "colab_colab_" not in p_auto.raw_rel_path
+
+    # 2) Explicit colab_ batch_id must NOT produce colab_colab_
+    p_prefixed = ColabBenchmarkPipeline(
+        store, approval, models, questions, budget=budget, backend=FakeColabBackend(), batch_id="colab_pilot_01"
+    )
+    assert p_prefixed.raw_rel_path == "results/raw/colab_pilot_01.jsonl"
+
+    # 3) Non-prefixed batch_id retains colab_<batch_id>.jsonl compatibility
+    p_plain = ColabBenchmarkPipeline(
+        store, approval, models, questions, budget=budget, backend=FakeColabBackend(), batch_id="batch_resume_01"
+    )
+    assert p_plain.raw_rel_path == "results/raw/colab_batch_resume_01.jsonl"
+
+    # 4) load_completed_keys checks {batch_id}.jsonl AND colab_{batch_id}.jsonl
+    store.append_jsonl(
+        "results/raw/colab_direct_01.jsonl",
+        {
+            "execution_env": "colab",
+            "batch_id": "colab_direct_01",
+            "model_id": "small_base",
+            "question_id": "Q1-DE",
+            "repeat_index": 0,
+            "error_status": None,
+        },
+    )
+    store.append_jsonl(
+        "results/raw/colab_colab_direct_01.jsonl",
+        {
+            "execution_env": "colab",
+            "batch_id": "colab_direct_01",
+            "model_id": "small_base",
+            "question_id": "Q2-EN",
+            "repeat_index": 0,
+            "error_status": None,
+        },
+    )
+    assert p_auto.load_completed_keys(batch_id="colab_direct_01") == {
+        ("small_base", "Q1-DE", 0),
+        ("small_base", "Q2-EN", 0),
+    }
+
+    # 5) Legacy manifest entry with colab_colab_<id>.jsonl is honored on resume without splitting files
+    legacy_raw_rel = "results/raw/colab_colab_legacy_01.jsonl"
+    store.append_jsonl(
+        legacy_raw_rel,
+        {
+            "execution_env": "colab",
+            "batch_id": "colab_legacy_01",
+            "model_id": "small_base",
+            "question_id": "Q1-DE",
+            "repeat_index": 0,
+            "error_status": None,
+        },
+    )
+    store.record_batch_manifest(
+        {
+            "batch_id": "colab_legacy_01",
+            "execution_env": "colab",
+            "status": "paused",
+            "raw_results_path": legacy_raw_rel,
+            "completed_count": 1,
+            "total_target": 2,
+            "batch_config": {
+                "selected_model_ids": ["small_base"],
+                "model_revisions": {"small_base": "revsmallb"},
+                "quantization": "4bit",
+                "phase": "pilot",
+                "phases": None,
+                "repeats": 1,
+                "seed": 42,
+                "enable_thinking": False,
+                "question_catalog_sha256": compute_questions_digest([q for q in questions if q["phase"] == "pilot"]),
+            },
+        }
+    )
+    p_legacy = ColabBenchmarkPipeline(
+        store, approval, models, questions, config={}, budget=BudgetTracker(starting_compute_units=100.0), backend=FakeColabBackend()
+    )
+    res_legacy = p_legacy.resume_from_drive(batch_id="colab_legacy_01")
+    assert res_legacy["raw_results_path"] == legacy_raw_rel
+    assert res_legacy["records_written_session"] == 1
+    assert res_legacy["completed_total"] == 2
+    assert not (store.drive_root / "results/raw/colab_legacy_01.jsonl").exists()
+
+
+def test_colab_manifest_batch_config_resume_guards_and_aborted_block(tmp_path: Path):
+    store = _make_store(tmp_path)
+    models, questions, approval = _sample_catalog_and_questions()
+    pilot_questions = [q for q in questions if q["phase"] == "pilot"]
+    expected_pilot_digest = compute_questions_digest(pilot_questions)
+
+    init_cfg = {
+        "selected_model_ids": ["small_base", "small_variant"],
+        "phase": "pilot",
+        "quantization": "4bit",
+        "repeats": 2,
+        "seed": 77,
+        "enable_thinking": False,
+        "question_catalog_version": "1.1.0",
+        "cu_per_item": 0.1,
+    }
+    p1 = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config=init_cfg,
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=FakeColabBackend(),
+        batch_id="colab_cfg_01",
+    )
+    pf = p1.preflight_check()
+    assert pf["question_catalog_version"] == "1.1.0"
+    assert pf["question_catalog_sha256"] == expected_pilot_digest
+    assert pf["model_revisions"] == {"small_base": "revsmallb", "small_variant": "revsmallv"}
+    assert pf["per_model_planned_counts"] == {"small_base": 4, "small_variant": 4}
+    assert pf["quantization"] == "4bit"
+    assert pf["phase"] == "pilot"
+    assert pf["repeats"] == 2
+    assert pf["enable_thinking"] is False
+
+    res_1 = p1.run_queue(block_size=1, stop_after_items=2)
+    assert res_1["status"] == "paused"
+    assert res_1["raw_results_path"] == "results/raw/colab_cfg_01.jsonl"
+
+    manifest_entry = store.get_batch_manifest_entry("colab_cfg_01")
+    assert manifest_entry is not None
+    bc = manifest_entry["batch_config"]
+    assert bc["selected_model_ids"] == ["small_base", "small_variant"]
+    assert bc["model_revisions"] == {"small_base": "revsmallb", "small_variant": "revsmallv"}
+    assert bc["quantization"] == "4bit"
+    assert bc["phase"] == "pilot"
+    assert bc["phases"] is None
+    assert bc["repeats"] == 2
+    assert bc["seed"] == 77
+    assert bc["enable_thinking"] is False
+    assert bc["question_catalog_version"] == "1.1.0"
+    assert bc["question_catalog_sha256"] == expected_pilot_digest
+    assert bc["system_prompt"]
+    assert bc["inference_params"]["enable_thinking"] is False
+
+    # Parameter conflicts must raise ValueError
+    conflict_cases = [
+        {"selected_model_ids": ["small_base"]},
+        {"quantization": "bf16"},
+        {"phase": "main"},
+        {"phases": ["pilot", "main"]},
+        {"repeats": 3},
+        {"seed": 99},
+        {"enable_thinking": True},
+    ]
+    for bad_cfg in conflict_cases:
+        p_bad = ColabBenchmarkPipeline(
+            store,
+            approval,
+            models,
+            questions,
+            config=bad_cfg,
+            budget=BudgetTracker(starting_compute_units=100.0),
+            backend=FakeColabBackend(),
+        )
+        with pytest.raises(ValueError):
+            p_bad.resume_from_drive(batch_id="colab_cfg_01")
+
+    # Modified question catalog digest must raise ValueError
+    altered_questions = [dict(q) for q in questions]
+    altered_questions[0]["prompt_text"] = "Geänderter Prompt!"
+    p_bad_q = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        altered_questions,
+        config={},
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=FakeColabBackend(),
+    )
+    with pytest.raises(ValueError):
+        p_bad_q.resume_from_drive(batch_id="colab_cfg_01")
+
+    # Modified model revision must raise ValueError
+    altered_models = [dict(m) for m in models]
+    for m in altered_models:
+        if m["model_id"] == "small_base":
+            m["hf_revision"] = "rev_changed"
+    p_bad_rev = ColabBenchmarkPipeline(
+        store,
+        approval,
+        altered_models,
+        questions,
+        config={},
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=FakeColabBackend(),
+    )
+    with pytest.raises(ValueError):
+        p_bad_rev.resume_from_drive(batch_id="colab_cfg_01")
+
+    # Empty config auto-loads batch_config while keeping current budget
+    resume_budget = BudgetTracker(starting_compute_units=100.0, used_compute_units=0.0)
+    p2 = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={},
+        budget=resume_budget,
+        backend=FakeColabBackend(),
+    )
+    res_2 = p2.resume_from_drive(batch_id="colab_cfg_01", block_size=2)
+    assert res_2["status"] == "completed"
+    assert res_2["records_written_session"] == 6
+    assert res_2["completed_total"] == 8
+    assert p2.config["seed"] == 77
+    assert p2.config["phase"] == "pilot"
+    assert p2.config["budget"] is resume_budget
+
+    raw_rows = [
+        json.loads(line)
+        for line in (store.drive_root / "results/raw/colab_cfg_01.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert len(raw_rows) == 8
+    assert {r["seed"] for r in raw_rows} == {77, 78}
+    assert {r["question_id"] for r in raw_rows} == {"Q1-DE", "Q2-EN"}
+
+    # Aborted batch status must block resume with RuntimeError
+    store.record_batch_manifest(
+        {
+            "batch_id": "colab_cfg_01",
+            "status": "aborted_by_user",
+        }
+    )
+    p_aborted = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={},
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=FakeColabBackend(),
+    )
+    with pytest.raises(RuntimeError):
+        p_aborted.resume_from_drive(batch_id="colab_cfg_01")
+
+
+def test_colab_on_progress_per_model_counts_initial_and_resumed(tmp_path: Path):
+    store = _make_store(tmp_path)
+    models, questions, approval = _sample_catalog_and_questions()
+    cfg = {
+        "selected_model_ids": ["small_base", "small_variant"],
+        "phase": "pilot",
+        "repeats": 1,
+        "cu_per_item": 0.1,
+    }
+    events_1: List[Dict[str, Any]] = []
+    p1 = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config=cfg,
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=FakeColabBackend(),
+        batch_id="colab_prog_01",
+    )
+    res_1 = p1.run_queue(block_size=1, stop_after_items=3, on_progress=events_1.append)
+    assert res_1["status"] == "paused"
+    assert len(events_1) == 3
+
+    assert events_1[0]["model_id"] == "small_base"
+    assert events_1[0]["model_completed"] == 1
+    assert events_1[0]["model_total"] == 2
+    assert events_1[0]["per_model_counts"] == {
+        "small_base": {"completed": 1, "target": 2},
+        "small_variant": {"completed": 0, "target": 2},
+    }
+    assert events_1[1]["model_id"] == "small_base"
+    assert events_1[1]["model_completed"] == 2
+    assert events_1[1]["model_total"] == 2
+    assert events_1[2]["model_id"] == "small_variant"
+    assert events_1[2]["model_completed"] == 1
+    assert events_1[2]["model_total"] == 2
+    assert events_1[2]["per_model_counts"] == {
+        "small_base": {"completed": 2, "target": 2},
+        "small_variant": {"completed": 1, "target": 2},
+    }
+
+    events_2: List[Dict[str, Any]] = []
+    p2 = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={},
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=FakeColabBackend(),
+    )
+    res_2 = p2.resume_from_drive(batch_id="colab_prog_01", block_size=1, on_progress=events_2.append)
+    assert res_2["status"] == "completed"
+    assert len(events_2) == 1
+    assert events_2[0]["model_id"] == "small_variant"
+    assert events_2[0]["model_completed"] == 2
+    assert events_2[0]["model_total"] == 2
+    assert events_2[0]["completed_total"] == 4
+    assert events_2[0]["total_target"] == 4
+    assert events_2[0]["per_model_counts"] == {
+        "small_base": {"completed": 2, "target": 2},
+        "small_variant": {"completed": 2, "target": 2},
+    }
+
 
 

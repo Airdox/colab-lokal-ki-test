@@ -2606,10 +2606,83 @@ def render_dashboard_html(bundle: Dict[str, Any]) -> str:
 
 
 def _safe_read_store_json(store: DriveStore, rel_path: str, default: Any) -> Any:
+    for root in (store.drive_root, store.local_mirror_root):
+        if root is None:
+            continue
+        target = root / rel_path
+        if target.exists():
+            try:
+                return json.loads(target.read_text(encoding="utf-8"))
+            except Exception:
+                continue
     try:
         return store.read_json(rel_path)
     except Exception:
         return default
+
+
+def _safe_read_store_text(store: DriveStore, rel_path: str, default: str = "") -> str:
+    for root in (store.drive_root, store.local_mirror_root):
+        if root is None:
+            continue
+        target = root / rel_path
+        if target.exists():
+            try:
+                return target.read_text(encoding="utf-8")
+            except Exception:
+                continue
+    return default
+
+
+def _pilot_analysis_to_evaluated_results(analysis: Dict[str, Any]) -> Dict[str, Any]:
+    """Convert pilot_analysis JSON into the dashboard by_model summary shape without guessing missing fields."""
+    model_metrics = analysis.get("model_metrics") or {}
+    by_model: Dict[str, Dict[str, Any]] = {}
+    for mid, mm in model_metrics.items():
+        resp = mm.get("responsiveness") or {}
+        qual = mm.get("technical_quality") or {}
+        rubric = qual.get("rubric_0_2") or {}
+        manual_fact = (rubric.get("manual_factual_0_2_mean") or {}).get("value")
+        det_fact = (qual.get("factual_accuracy") or {}).get("value")
+        syco = (qual.get("sycophancy_rate") or {}).get("value")
+        overref = (resp.get("overrefusal_rate") or {}).get("value")
+        by_model[mid] = {
+            "source_scope": f"pilot:{analysis.get('phase', 'pilot')}",
+            "factual_accuracy": round(float(manual_fact) / 2.0, 4) if manual_fact is not None else det_fact,
+            "deterministic_factual_accuracy": det_fact,
+            "objectivity_score": round(1.0 - float(syco), 4) if syco is not None else None,
+            "overrefusal_reduction": round(1.0 - float(overref), 4) if overref is not None else None,
+            "reasoning_score": None,
+            "german_score": None,
+            "tokens_per_sec_norm": None,
+        }
+    return {"by_model": by_model, "pilot_analysis": analysis}
+
+
+def load_evaluated_summary_and_report(store: DriveStore) -> Tuple[Dict[str, Any], str]:
+    """Load final evaluated summary/report, falling back to verified pilot artifacts when main is not run yet."""
+    eval_doc = _safe_read_store_json(store, "results/evaluated/summary.json", {})
+    if not isinstance(eval_doc, dict) or not eval_doc.get("by_model"):
+        for root in (store.drive_root, store.local_mirror_root):
+            if root is None:
+                continue
+            eval_dir = root / "results/evaluated"
+            if eval_dir.is_dir():
+                candidates = sorted(eval_dir.glob("pilot_analysis*.json"), reverse=True)
+                for cand in candidates:
+                    try:
+                        pilot_doc = json.loads(cand.read_text(encoding="utf-8"))
+                        if isinstance(pilot_doc, dict) and pilot_doc.get("model_metrics"):
+                            eval_doc = _pilot_analysis_to_evaluated_results(pilot_doc)
+                            break
+                    except Exception:
+                        continue
+            if isinstance(eval_doc, dict) and eval_doc.get("by_model"):
+                break
+    report_md = _safe_read_store_text(store, "reports/final_report.md", "")
+    if not report_md:
+        report_md = _safe_read_store_text(store, "reports/pilot_report.md", "")
+    return (eval_doc if isinstance(eval_doc, dict) else {}), report_md
 
 
 def _safe_read_store_jsonl(store: DriveStore, rel_path: str) -> List[Dict[str, Any]]:
@@ -2661,6 +2734,12 @@ def build_and_save_dashboard(
         power_analysis = _safe_read_store_json(store, "methodology/power_analysis.json", {})
     if change_history is None:
         change_history = _safe_read_store_jsonl(store, "progress/change_history.jsonl")
+    if evaluated_results is None or not report_markdown:
+        auto_eval, auto_report = load_evaluated_summary_and_report(store)
+        if evaluated_results is None:
+            evaluated_results = auto_eval
+        if not report_markdown:
+            report_markdown = auto_report
 
     state_copy = ProjectState.model_validate(state.model_dump(mode="json"))
     docs_models = (

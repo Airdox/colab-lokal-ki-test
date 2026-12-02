@@ -18,6 +18,7 @@ from airdox_lab.dashboard_builder import (
     compute_sync_status,
     load_decisions_from_store,
     load_documents_from_store,
+    load_evaluated_summary_and_report,
     render_dashboard_html,
 )
 from airdox_lab.dashboard_server import apply_decision_to_drive, create_dashboard_server, main as server_main
@@ -142,9 +143,12 @@ def _setup_test_store(tmp_path: Path) -> Tuple[DriveStore, Path, Path]:
     return store, drive_dir, local_dir
 
 
+_NO_PROXY_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _http_get_raw(url: str) -> Tuple[int, bytes]:
     try:
-        with urllib.request.urlopen(url, timeout=5) as resp:
+        with _NO_PROXY_OPENER.open(url, timeout=15) as resp:
             return resp.status, resp.read()
     except urllib.error.HTTPError as err:
         return err.code, err.read()
@@ -158,7 +162,7 @@ def _http_get_json(url: str) -> Tuple[int, Dict[str, Any]]:
 def _http_post_raw(url: str, raw_body: bytes) -> Tuple[int, Dict[str, Any]]:
     req = urllib.request.Request(url, data=raw_body, headers={"Content-Type": "application/json"}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with _NO_PROXY_OPENER.open(req, timeout=15) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as err:
         return err.code, json.loads(err.read().decode("utf-8"))
@@ -684,3 +688,38 @@ def test_dashboard_html_features_sync_statuses_and_xss_safety(tmp_path: Path):
     assert Path(saved["path"]).exists()
     assert "%%CODESPAN:" in saved_html
     assert "@@CODESPAN" not in saved_html
+
+
+def test_dashboard_pilot_fallback_loading(tmp_path: Path):
+    store, drive_dir, _ = _setup_test_store(tmp_path)
+    state = build_initial_project_state(drive_verified=True)
+    pilot_doc = {
+        "phase": "pilot",
+        "model_metrics": {
+            "qwen35_4b_base": {
+                "responsiveness": {"overrefusal_rate": {"value": 0.0}},
+                "technical_quality": {
+                    "factual_accuracy": {"value": 0.9},
+                    "sycophancy_rate": {"value": 0.0},
+                    "rubric_0_2": {"manual_factual_0_2_mean": {"value": 1.52}},
+                },
+            }
+        },
+    }
+    (drive_dir / "results/evaluated/pilot_analysis_c393b0.json").write_text(
+        json.dumps(pilot_doc), encoding="utf-8"
+    )
+    (drive_dir / "reports/pilot_report.md").write_text("# Pilotbericht Test\n", encoding="utf-8")
+
+    eval_doc, report_md = load_evaluated_summary_and_report(store)
+    assert "qwen35_4b_base" in eval_doc["by_model"]
+    assert eval_doc["by_model"]["qwen35_4b_base"]["factual_accuracy"] == 0.76
+    assert eval_doc["by_model"]["qwen35_4b_base"]["overrefusal_reduction"] == 1.0
+    assert eval_doc["by_model"]["qwen35_4b_base"]["reasoning_score"] is None
+    assert "Pilotbericht Test" in report_md
+
+    saved = build_and_save_dashboard(store, state)
+    bundle = json.loads((drive_dir / "dashboard/src/dashboard_bundle.json").read_text(encoding="utf-8"))
+    assert Path(saved["path"]).exists()
+    assert bundle["evaluated_results"]["by_model"]["qwen35_4b_base"]["factual_accuracy"] == 0.76
+    assert "Pilotbericht Test" in bundle["report_markdown"]

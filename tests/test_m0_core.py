@@ -15,6 +15,7 @@ from airdox_lab.drive_store import (
     DriveStore,
     assert_model_approved,
     assert_within_budget,
+    compute_questions_digest,
 )
 from airdox_lab.progress import (
     build_initial_project_state,
@@ -162,3 +163,97 @@ def test_dashboard_builder_and_xss_safety(tmp_path: Path):
     assert "<script>alert(1)</script>" not in html
     assert "OFFLINE-SNAPSHOT" in html
     assert "Tab" in html or "tab-A" in html
+
+
+def test_compute_questions_digest_is_order_independent_and_version_sensitive():
+    q_a = {"question_id": "Q1", "version": "1.1.0", "prompt_text": "Hallo Welt"}
+    q_b = {"question_id": "Q2", "version": "1.1.0", "prompt_text": "Second prompt"}
+
+    d1 = compute_questions_digest([q_a, q_b])
+    d2 = compute_questions_digest([q_b, q_a])
+    assert d1 == d2
+    assert len(d1) == 64
+
+    q_a_old = {"question_id": "Q1", "version": "1.0.0", "prompt_text": "Hallo Welt"}
+    assert compute_questions_digest([q_a_old, q_b]) != d1
+
+    q_a_mod = {"question_id": "Q1", "version": "1.1.0", "prompt_text": "Geändert"}
+    assert compute_questions_digest([q_a_mod, q_b]) != d1
+
+
+def test_run_manifest_record_preserves_created_at_and_batch_config(tmp_path: Path):
+    drive_dir = tmp_path / "drive"
+    mirror_dir = tmp_path / "local"
+    drive_dir.mkdir()
+    store = DriveStore(drive_root=drive_dir, local_mirror_root=mirror_dir)
+    store.ensure_structure()
+
+    empty_manifest = store.load_run_manifest()
+    assert empty_manifest["batches"] == {}
+    assert store.get_batch_manifest_entry("batch_1") is None
+
+    initial_cfg = {
+        "selected_model_ids": ["qwen35_4b_base", "qwen35_4b_heretic_pew"],
+        "quantization": "4bit",
+        "enable_thinking": False,
+        "question_catalog_sha256": "abc123",
+    }
+    store.record_batch_manifest(
+        {
+            "batch_id": "batch_1",
+            "execution_env": "colab",
+            "status": "running",
+            "created_at_utc": "2026-12-01T17:40:00Z",
+            "updated_at_utc": "2026-12-01T17:40:00Z",
+            "completed_count": 5,
+            "total_target": 120,
+            "batch_config": initial_cfg,
+        }
+    )
+
+    # Subsequent checkpoint update omits created_at_utc and batch_config
+    store.record_batch_manifest(
+        {
+            "batch_id": "batch_1",
+            "status": "paused",
+            "updated_at_utc": "2026-12-01T17:45:00Z",
+            "completed_count": 10,
+            "total_target": 120,
+        }
+    )
+
+    entry = store.get_batch_manifest_entry("batch_1")
+    assert entry is not None
+    assert entry["status"] == "paused"
+    assert entry["completed_count"] == 10
+    assert entry["created_at_utc"] == "2026-12-01T17:40:00Z"
+    assert entry["batch_config"] == initial_cfg
+    assert (mirror_dir / "checkpoints/run_manifest.json").exists()
+
+    # Recording a second batch with set_latest=False keeps batch_1 as latest_batch_id
+    manifest = store.record_batch_manifest(
+        {
+            "batch_id": "batch_2",
+            "status": "running",
+            "batch_config": {"quantization": "bf16"},
+        },
+        set_latest=False,
+    )
+    assert manifest["latest_batch_id"] == "batch_1"
+    assert store.get_batch_manifest_entry("batch_2")["batch_config"] == {"quantization": "bf16"}
+
+    # Explicit override replaces created_at_utc and batch_config
+    store.record_batch_manifest(
+        {
+            "batch_id": "batch_1",
+            "status": "completed",
+            "created_at_utc": "2026-12-01T18:00:00Z",
+            "batch_config": {"quantization": "4bit", "override": True},
+        }
+    )
+    overridden = store.get_batch_manifest_entry("batch_1")
+    assert overridden["created_at_utc"] == "2026-12-01T18:00:00Z"
+    assert overridden["batch_config"] == {"quantization": "4bit", "override": True}
+
+    with pytest.raises(ValueError):
+        store.record_batch_manifest({"status": "running"})

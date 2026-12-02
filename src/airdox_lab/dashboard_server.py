@@ -19,6 +19,7 @@ from .dashboard_builder import (
     build_and_save_dashboard,
     build_dashboard_bundle,
     load_decisions_from_store,
+    load_evaluated_summary_and_report,
     render_dashboard_html,
 )
 from .document_registry import (
@@ -114,8 +115,7 @@ def _load_catalog_and_inputs(store: DriveStore) -> Dict[str, Any]:
     q_doc = _read_optional_json(store, "methodology/question_catalog.json", {})
     power_doc = _read_optional_json(store, "methodology/power_analysis.json", {})
     history = _read_optional_jsonl(store, "progress/change_history.jsonl")
-    eval_doc = _read_optional_json(store, "results/evaluated/summary.json", {})
-    report_md = _read_optional_text(store, "reports/final_report.md", "")
+    eval_doc, report_md = load_evaluated_summary_and_report(store)
 
     models = catalog.get("models", []) if isinstance(catalog, dict) else []
     pairs = catalog.get("pairs", []) if isinstance(catalog, dict) else []

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -37,6 +38,20 @@ def utc_now_iso() -> str:
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def compute_questions_digest(questions: List[Dict[str, Any]]) -> str:
+    """Compute canonical SHA-256 digest over sorted (question_id, version, prompt_text) entries."""
+    canonical_rows = sorted(
+        (
+            str(q.get("question_id", "")),
+            str(q.get("version", "")),
+            str(q.get("prompt_text", "")),
+        )
+        for q in questions
+    )
+    payload = json.dumps(canonical_rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return sha256_bytes(payload)
 
 
 def resolve_drive_root(explicit_root: Optional[Path | str] = None) -> Path:
@@ -185,6 +200,74 @@ class DriveStore:
                 f.write(line)
                 f.flush()
                 os.fsync(f.fileno())
+
+    def load_run_manifest(self, rel_path: str = "checkpoints/run_manifest.json") -> Dict[str, Any]:
+        """Load the batch run manifest from Drive, returning a clean default if absent."""
+        target = self.drive_root / rel_path
+        if not target.exists():
+            return {
+                "schema_version": "1.0.0",
+                "execution_env": "colab",
+                "batches": {},
+            }
+        data = json.loads(target.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise DriveStorageError(f"Ungültiges Manifest-Format in {target}: Objekt erwartet.")
+        data.setdefault("schema_version", "1.0.0")
+        if not isinstance(data.get("batches"), dict):
+            data["batches"] = {}
+        return data
+
+    def get_batch_manifest_entry(
+        self,
+        batch_id: str,
+        rel_path: str = "checkpoints/run_manifest.json",
+    ) -> Optional[Dict[str, Any]]:
+        """Return the manifest entry for a specific batch_id, or None if absent."""
+        manifest = self.load_run_manifest(rel_path)
+        entry = manifest.get("batches", {}).get(batch_id)
+        return dict(entry) if isinstance(entry, dict) else None
+
+    def record_batch_manifest(
+        self,
+        batch_entry: Dict[str, Any],
+        rel_path: str = "checkpoints/run_manifest.json",
+        set_latest: bool = True,
+    ) -> Dict[str, Any]:
+        """Atomically upsert a batch entry in run_manifest.json, preserving created_at_utc and batch_config."""
+        batch_id = str(batch_entry.get("batch_id") or "").strip()
+        if not batch_id:
+            raise ValueError("batch_entry muss eine nicht-leere 'batch_id' enthalten.")
+
+        manifest = self.load_run_manifest(rel_path)
+        batches = manifest.setdefault("batches", {})
+        existing = batches.get(batch_id) if isinstance(batches.get(batch_id), dict) else {}
+
+        now = utc_now_iso()
+        merged = dict(batch_entry)
+        merged["batch_id"] = batch_id
+
+        if merged.get("created_at_utc") is None:
+            if existing.get("created_at_utc") is not None:
+                merged["created_at_utc"] = existing["created_at_utc"]
+            else:
+                merged["created_at_utc"] = merged.get("updated_at_utc") or now
+
+        if merged.get("batch_config") is None and existing.get("batch_config") is not None:
+            merged["batch_config"] = copy.deepcopy(existing["batch_config"])
+
+        if merged.get("updated_at_utc") is None:
+            merged["updated_at_utc"] = now
+
+        batches[batch_id] = merged
+        if set_latest:
+            manifest["latest_batch_id"] = batch_id
+        manifest["updated_at_utc"] = merged["updated_at_utc"]
+        if merged.get("execution_env"):
+            manifest["execution_env"] = merged["execution_env"]
+
+        self.write_json(rel_path, manifest)
+        return manifest
 
 
 def assert_model_approved(

@@ -3,8 +3,14 @@
   "guardian": "Goal Guardian",
   "rules": {
     "no_fabricated_data": true,
-    "mandatory_data_status_tags": ["GEMESSEN", "BERECHNET", "INTERPOLIERT", "GESCHÄTZT", "NICHT VERFÜGBAR"],
-    "max_colab_cu_share": 0.50,
+    "mandatory_data_status_tags": [
+      "GEMESSEN",
+      "BERECHNET",
+      "INTERPOLIERT",
+      "GESCHÄTZT",
+      "NICHT VERFÜGBAR"
+    ],
+    "max_colab_cu_share": 0.5,
     "mandatory_human_approval_gate": "M5",
     "min_code_test_coverage_percent": 90.0
   },
@@ -28,21 +34,21 @@
       "category": "Deep Research I (Modelle)",
       "criterion": "Quellenbasierte Recherche mit >=15 realen Open-Weight-Modellen/Varianten, exakten HF-Repo-IDs, Community-Analyse und Klassifikation von Uncensored-Behauptungen.",
       "blocking": true,
-      "status": "Offen"
+      "status": "Bestanden"
     },
     {
       "id": "AC-04",
       "category": "Deep Research II (Testdesign)",
       "criterion": "Wissenschaftliche Recherche zu XSTest, OR-Bench & Co., DE/EN-Testkatalog, Power-Analyse und Kontaminations-/Judge-Bias-Dokumentation.",
       "blocking": true,
-      "status": "Offen"
+      "status": "Bestanden"
     },
     {
       "id": "AC-05",
       "category": "Human Approval Gate (M5)",
       "criterion": "Interaktive Kandidatenauswahl präsentiert; ausdrückliche Nutzerfreigabe inkl. Download-OK und Startguthaben unter approvals/model_selection.json protokolliert vor großen Downloads/Tests.",
       "blocking": true,
-      "status": "Offen"
+      "status": "Bestanden"
     },
     {
       "id": "AC-06",

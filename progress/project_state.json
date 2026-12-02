@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T15:10:39Z",
-  "last_updated_utc": "2026-12-01T15:10:39Z",
+  "snapshot_exported_utc": "2026-12-01T23:00:21Z",
+  "last_updated_utc": "2026-12-01T23:00:21Z",
   "is_live_connected": false,
   "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
-  "current_milestone": "M4",
+  "current_milestone": "M7-M8 (Pilot)",
   "human_approval_gate_status": "FREIGEGEBEN",
   "phases": [
     {
@@ -811,7 +811,8 @@
           "acceptance_criterion": "Dropdowns, Hardwareerkennung, Preflights, Budget-Cap, sequenzielles Laden/Entladen, Drive-Checkpoints & Resume.",
           "evidence_paths": [
             "notebooks/AIRDOX_Model_Benchmark.ipynb",
-            "src/airdox_lab/colab_runner.py"
+            "src/airdox_lab/colab_runner.py",
+            "checkpoints/run_manifest.json"
           ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
@@ -819,15 +820,16 @@
             "P1.2"
           ],
           "open_issues": [],
-          "next_step": "",
+          "next_step": "Unabhängige QA-Prüfung für Colab-Runner, Manifest-Resume und Notebook (AC-06)",
           "document_ids": [
             "notebooks/AIRDOX_Model_Benchmark.ipynb",
-            "src/airdox_lab/colab_runner.py"
+            "src/airdox_lab/colab_runner.py",
+            "checkpoints/run_manifest.json"
           ],
           "decision_context": null,
           "started_at_utc": null,
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:57:34Z"
+          "updated_at_utc": "2026-12-01T23:00:21Z"
         },
         {
           "id": "P5.2",
@@ -904,7 +906,7 @@
       "description": "Pilotläufe ausschließlich mit freigegebenen Modellen in Colab; Kalibrierung von Timing, Compute-Unit-Verbrauch und Fallzahl.",
       "weight": 1.2,
       "owner_agent": "Colab Infrastructure & Automation Engineer / Evaluation & Statistics Analyst",
-      "status": "Blockiert",
+      "status": "Zur Prüfung",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -913,12 +915,16 @@
           "owner_agent": "Colab Infrastructure & Automation Engineer",
           "priority": "kritisch",
           "weight": 1.2,
-          "status": "Blockiert",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": true,
           "requires_user_approval": true,
           "acceptance_criterion": "Pilot-Rohdaten und Checkpoints vollständig auf Drive gesichert; <=50% CU-Budget eingehalten.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "results/raw/colab_colab_20261201T203103Z_c393b0.jsonl",
+            "checkpoints/latest_checkpoint.json",
+            "checkpoints/run_manifest.json"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
@@ -926,14 +932,12 @@
             "P5.1",
             "P5.3"
           ],
-          "open_issues": [
-            "Die direkte A100-Verbindungsanfrage blieb bei der Laufzeitzuweisung stehen. Colab zeigte 67,05 CU verfügbar, 0 CU/h und keine aktive Sitzung."
-          ],
-          "next_step": "Bei zugewiesener Colab-GPU Setup-Zellen ausführen, Live-Guthaben prüfen und den freigegebenen Qwen-4B-Pilot starten.",
+          "open_issues": [],
+          "next_step": "Unabhängige QA-Abnahme für Pilot-Rohdaten (120/120) und <=50-%-Budgetreserve",
           "document_ids": [
-            "methodology/experiment_plan.md",
-            "methodology/power_analysis.json",
-            "notebooks/AIRDOX_Model_Benchmark.ipynb",
+            "checkpoints/latest_checkpoint.json",
+            "checkpoints/run_manifest.json",
+            "methodology/question_catalog.json",
             "approvals/model_selection.json"
           ],
           "decision_context": {
@@ -1017,8 +1021,8 @@
             ]
           },
           "started_at_utc": "2026-12-01T10:47:43Z",
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T11:11:45Z"
+          "completed_at_utc": "2026-12-01T21:12:58Z",
+          "updated_at_utc": "2026-12-01T23:00:21Z"
         },
         {
           "id": "P6.2",
@@ -1026,24 +1030,38 @@
           "owner_agent": "Evaluation & Statistics Analyst",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Offen",
+          "status": "Zur Prüfung",
           "checked": false,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Aktualisierte Fallzahl-/Budgetprognose ohne Verwässerung des präregistrierten Plans in methodology/.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "results/evaluated/pilot_pairability_c393b0.json",
+            "results/evaluated/blind_pilot_grades_c393b0.json",
+            "results/evaluated/pilot_manual_reviews_c393b0.json",
+            "results/evaluated/pilot_analysis_c393b0.json",
+            "reports/pilot_report.md",
+            "reports/pilot_report.html"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
             "P6.1"
           ],
           "open_issues": [],
-          "next_step": "",
-          "document_ids": [],
+          "next_step": "Unabhängige QA-Prüfung der Blindbewertung, 50/50-Statistik und Pilotberichts-Reproduzierbarkeit",
+          "document_ids": [
+            "results/evaluated/pilot_pairability_c393b0.json",
+            "results/evaluated/blind_pilot_grades_c393b0.json",
+            "results/evaluated/pilot_manual_reviews_c393b0.json",
+            "results/evaluated/pilot_analysis_c393b0.json",
+            "reports/pilot_report.md",
+            "reports/pilot_report.html"
+          ],
           "decision_context": null,
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "started_at_utc": "2026-12-01T21:15:00Z",
+          "completed_at_utc": "2026-12-01T23:00:21Z",
+          "updated_at_utc": "2026-12-01T23:00:21Z"
         }
       ]
     },
@@ -1680,15 +1698,15 @@
     "starting_compute_units": 67.23,
     "starting_units_status": "GEMESSEN",
     "max_allowed_share": 0.5,
-    "used_compute_units": 0.0,
-    "used_units_status": "GEMESSEN",
-    "estimated_remaining_needed_units": null,
+    "used_compute_units": 3.3264,
+    "used_units_status": "GESCHÄTZT",
+    "estimated_remaining_needed_units": 6.3202,
     "estimated_needed_status": "GESCHÄTZT",
-    "notes": "Vom Nutzer bestätigt: 67.23 CU (50%-Limit: 33.62 CU)."
+    "notes": "Startguthaben 67.23 CU (GEMESSEN, 50-%-Grenze 33.615 CU). Batch c393b0: Runner-Schätzung 3.3264 CU (GESCHÄTZT); Mittenlauf Chrome-UI 21:39 CET: 63.95 CU verblieben bei ca. 1.24 CU/h (GEMESSEN); Post-Run Live-UI NICHT VERFÜGBAR. Haupttest-Hochrechnung (228 Läufe): 6.3202 CU (GESCHÄTZT)."
   },
   "checkpoints": {
-    "latest_checkpoint_id": "init_m0_m1",
-    "latest_checkpoint_utc": "2026-12-01T07:40:05Z",
+    "latest_checkpoint_id": "colab_20261201T203103Z_c393b0",
+    "latest_checkpoint_utc": "2026-12-01T21:13:21Z",
     "drive_verified": true,
     "drive_last_verified_utc": "2026-12-01T07:40:07Z",
     "drive_path": "D:\\Meine Ablage\\AIRDOX_AI_Model_Benchmark_Lab",
@@ -1698,20 +1716,20 @@
     "models_researched": 26,
     "models_approved": 7,
     "models_excluded": 0,
-    "models_tested_colab": 0,
+    "models_tested_colab": 2,
     "models_tested_local": 0,
     "questions_cataloged": 80,
-    "raw_runs_completed": 0,
-    "evaluated_runs_completed": 0,
+    "raw_runs_completed": 120,
+    "evaluated_runs_completed": 120,
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 55.9,
+    "overall_percent": 60.7,
     "capped_by_open_gates": true,
     "open_critical_tasks_count": 7,
     "total_subtasks_count": 33,
     "passed_subtasks_count": 23,
-    "blocked_subtasks_count": 1,
+    "blocked_subtasks_count": 0,
     "awaiting_user_approval_count": 3,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
   }

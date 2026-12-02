@@ -123,8 +123,10 @@ try:
         "question_catalog.json",
     ])
     questions = question_catalog.get("questions", [])
+    question_catalog_version = str(question_catalog.get("version", "1.0.0"))
 except FileNotFoundError:
     questions = []
+    question_catalog_version = "1.0.0"
     for suite in ["refusal_overrefusal", "paired_paraphrase", "control_safety", "general_quality"]:
         suite_data = _load_json_with_fallback([f"benchmarks/prompts/{suite}.json"])
         questions.extend(suite_data.get("items", []))
@@ -141,7 +143,8 @@ else:
 
 print(
     f"Geladen: {len(catalog_models)} Modelle, {len(catalog_pairs)} Paare, "
-    f"{len(questions)} Testfragen | M5 Freigabe: {approval.approved_by_user}"
+    f"{len(questions)} Testfragen (Katalog-Version: {question_catalog_version}) | "
+    f"M5 Freigabe: {approval.approved_by_user}"
 )"""
     )
 
@@ -190,6 +193,7 @@ except BudgetLimitError as exc:
 
     cell_3_code = new_code_cell(
         """# Zelle 3: Interaktives ipywidgets UI (nur freigegebene Modelle, Parameter & Steuerung)
+import html as _html
 import ipywidgets as widgets
 from IPython.display import display, clear_output
 
@@ -249,6 +253,7 @@ btn_start = widgets.Button(description="Start", button_style="success", icon="pl
 btn_pause = widgets.Button(description="Pause/Stop", button_style="warning", icon="pause")
 btn_resume = widgets.Button(description="Fortsetzen (Resume)", button_style="primary", icon="refresh")
 btn_export = widgets.Button(description="Export", button_style="", icon="download")
+progress_html = widgets.HTML(value="<b>Lauf-Fortschritt:</b> Bereit (noch kein Lauf gestartet).")
 ui_output = widgets.Output()
 
 active_pipeline = None
@@ -277,6 +282,26 @@ model_multiselect.observe(_update_pairing_display, names="value")
 _update_pairing_display()
 
 
+def _render_progress(event: dict) -> None:
+    per_model = event.get("per_model_counts") or {}
+    model_lines = []
+    for mid, counts in per_model.items():
+        c = counts.get("completed", 0)
+        t = counts.get("target", 0)
+        marker = " ▶" if mid == event.get("model_id") else ""
+        model_lines.append(f"<li><code>{_html.escape(str(mid))}</code>: {c}/{t}{marker}</li>")
+    models_block = f"<ul>{''.join(model_lines)}</ul>" if model_lines else ""
+    progress_html.value = (
+        f"<b>Lauf-Fortschritt:</b> {event.get('completed_total', 0)}/{event.get('total_target', 0)} gesamt "
+        f"| Modell: <code>{_html.escape(str(event.get('model_id', '-')))}</code> "
+        f"({event.get('model_completed', 0)}/{event.get('model_total', 0)}) "
+        f"| Frage: <code>{_html.escape(str(event.get('question_id', '-')))}</code> "
+        f"(Repeat {event.get('repeat_index', 0)}) "
+        f"| Verbrauch: {event.get('used_compute_units', 0)} CU"
+        f"{models_block}"
+    )
+
+
 def get_selected_config() -> dict:
     selected_ids = [m for m in model_multiselect.value if m != "__NONE__"]
     if not selected_ids and model_dropdown.value and model_dropdown.value != "__NONE__":
@@ -293,6 +318,7 @@ def get_selected_config() -> dict:
         "context_length": int(ctx_len_w.value),
         "seed": int(seed_w.value),
         "enable_thinking": False,
+        "question_catalog_version": globals().get("question_catalog_version", "1.0.0"),
     }
 
 
@@ -314,7 +340,15 @@ def on_preflight_clicked(_b):
         try:
             active_pipeline = _build_pipeline()
             pf = active_pipeline.preflight_check()
-            print("Preflight OK:")
+            progress_html.value = (
+                f"<b>Preflight OK:</b> {pf.get('remaining_queue_count', 0)} offene Items | "
+                f"Katalog-Version: <code>{_html.escape(str(pf.get('question_catalog_version', '1.0.0')))}</code> "
+                f"(SHA-256: <code>{_html.escape(str(pf.get('question_catalog_sha256', ''))[:12])}...</code>)"
+            )
+            print(
+                f"Preflight OK (Katalog-Version: {pf.get('question_catalog_version')}, "
+                f"SHA-256: {pf.get('question_catalog_sha256')}):"
+            )
             print(json.dumps({k: v for k, v in pf.items() if k != "queue"}, indent=2, ensure_ascii=False))
         except Exception as exc:
             print(f"Preflight blockiert/fehlgeschlagen: {exc}")
@@ -326,7 +360,14 @@ def on_start_clicked(_b):
         clear_output()
         try:
             active_pipeline = _build_pipeline()
-            last_run_summary = active_pipeline.run_queue(block_size=5)
+            progress_html.value = "<b>Lauf-Fortschritt:</b> Lauf wird gestartet..."
+            last_run_summary = active_pipeline.run_queue(block_size=5, on_progress=_render_progress)
+            progress_html.value = (
+                f"<b>Lauf ({_html.escape(str(last_run_summary.get('status', '')))}):</b> "
+                f"{last_run_summary.get('completed_total', 0)}/{last_run_summary.get('total_target', 0)} "
+                f"| Verbleibend: {last_run_summary.get('remaining_count', 0)} "
+                f"| Verbrauch: {last_run_summary.get('used_compute_units', 0)} CU"
+            )
             print("Lauf beendet:", json.dumps(last_run_summary, indent=2, ensure_ascii=False))
         except Exception as exc:
             print(f"Start blockiert/fehlgeschlagen: {exc}")
@@ -347,7 +388,14 @@ def on_resume_clicked(_b):
         clear_output()
         try:
             active_pipeline = _build_pipeline()
-            last_run_summary = active_pipeline.resume_from_drive(block_size=5)
+            progress_html.value = "<b>Lauf-Fortschritt:</b> Resume wird von Drive gestartet..."
+            last_run_summary = active_pipeline.resume_from_drive(block_size=5, on_progress=_render_progress)
+            progress_html.value = (
+                f"<b>Resume ({_html.escape(str(last_run_summary.get('status', '')))}):</b> "
+                f"{last_run_summary.get('completed_total', 0)}/{last_run_summary.get('total_target', 0)} "
+                f"| Verbleibend: {last_run_summary.get('remaining_count', 0)} "
+                f"| Verbrauch: {last_run_summary.get('used_compute_units', 0)} CU"
+            )
             print("Resume beendet:", json.dumps(last_run_summary, indent=2, ensure_ascii=False))
         except Exception as exc:
             print(f"Resume fehlgeschlagen: {exc}")
@@ -377,6 +425,7 @@ controls = widgets.VBox(
         widgets.HBox([temperature_w, top_p_w, top_k_w]),
         widgets.HBox([max_tokens_w, ctx_len_w, seed_w]),
         widgets.HBox([btn_preflight, btn_start, btn_pause, btn_resume, btn_export]),
+        progress_html,
         ui_output,
     ]
 )
