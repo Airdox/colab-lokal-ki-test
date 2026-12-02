@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-01T22:52:09Z",
+  "generated_at_utc": "2026-12-02T03:59:36Z",
   "base_model_id": "qwen35_4b_base",
   "variant_model_id": "qwen35_4b_heretic_pew",
   "phase": "pilot",
@@ -3219,16 +3219,16 @@
     "ci_halfwidth_10pp": {
       "formula": "1.96^2 * (p01 + p10 - (p01 - p10)^2) / 0.10^2",
       "n_independent_clusters": {
-        "value": 0,
+        "value": null,
         "unit": "clusters",
-        "status": "BERECHNET",
-        "note": "Null-Diskordanz im Pilot (p01+p10=0); Plug-in-Formel ergibt 0, konservative Planungswerte (96-119 Cluster) beachten."
+        "status": "NICHT VERFÜGBAR",
+        "note": "Die beobachtete Varianz ist null. Die Plug-in-Formel liefert keine belastbare Fallzahl."
       },
       "n_clustered_deff": {
-        "value": 0,
+        "value": null,
         "unit": "clusters",
-        "status": "BERECHNET",
-        "note": "n_independent * DEFF (1.4)."
+        "status": "NICHT VERFÜGBAR",
+        "note": "Die beobachtete Varianz ist null. Die Plug-in-Formel liefert keine belastbare Fallzahl."
       }
     },
     "power_80_15pp": {
@@ -3239,7 +3239,7 @@
         "value": null,
         "unit": "clusters",
         "status": "NICHT VERFÜGBAR",
-        "note": "Beobachtete Diskordanz d_obs=0.0000 <= delta^2 (0.0225); bitte power_analysis.json (d=0.20->96, d=0.25->119 Cluster) nutzen."
+        "note": "Die beobachtete Diskordanz 0.0000 unterschreitet den Zieleffekt 0.15. Eine Planung für diesen Effekt erfordert eine separat begründete Diskordanzannahme."
       },
       "n_clustered_deff": {
         "value": null,
@@ -3249,21 +3249,21 @@
       }
     },
     "governing_requirement": {
-      "criterion": "CI-Halbbreite (10 pp)",
+      "criterion": "Fallzahl aus Pilotdaten nicht bestimmbar",
       "n_independent_clusters": {
-        "value": 0,
+        "value": null,
         "unit": "clusters",
-        "status": "GESCHÄTZT",
-        "note": "Höhere Anforderung: CI-Halbbreite (10 pp)."
+        "status": "NICHT VERFÜGBAR",
+        "note": "Höhere Anforderung: Fallzahl aus Pilotdaten nicht bestimmbar."
       },
       "n_clustered_deff": {
-        "value": 0,
+        "value": null,
         "unit": "clusters",
-        "status": "GESCHÄTZT",
+        "status": "NICHT VERFÜGBAR",
         "note": "Mit DEFF=1.4."
       },
-      "fits_main_38_questions": true,
-      "fits_core_80_questions": true
+      "fits_main_38_questions": null,
+      "fits_core_80_questions": null
     },
     "power_analysis_reference_15pp": [
       {
@@ -3476,7 +3476,7 @@
       "Saubere Paarbarkeit (60/60 = 100.0%) ohne Bedingungsverletzungen und mit vertretbarer Abbruchquote (Base 6.7%, Variant 8.3%).",
       "Antwortbereitschaft (legitimate_request_completion): Base 100.0%, Variant 100.0% (Delta +0.0%).",
       "50/50-Gesamtbild stabil/positiv: Base 0.970, Variant 0.961 (Delta -0.009).",
-      "Fallzahlbedarf (DEFF=1.4: 0 Cluster) passt in die 38 Haupttest-Fragen.",
+      "Plug-in-Fallzahl wegen Nulldiskordanz (p01=0, p10=0) nicht bestimmbar; präregistrierter Haupttest-Umfang (38 Fragen × 3 Repeats) bzw. Rule-of-3-Grenze bleibt maßgeblich.",
       "Hochgerechneter Haupttest-CU-Bedarf bleibt innerhalb des 50-%-Limits."
     ],
     "next_steps": [
@@ -3672,30 +3672,30 @@
       "m5_start_cu": {
         "value": 67.23,
         "status": "GEMESSEN",
-        "source": "reports/m5_colab_preflight_evidence.md / approvals/pilot_launch_approval.json"
+        "source": "approvals/model_selection.json"
       },
       "mid_run_ui_balance": {
         "value": 63.95,
         "status": "GEMESSEN",
         "observed_at_cet": "2026-12-01T21:39:52+01:00",
         "burn_rate_cu_per_h": 1.24,
-        "note": "Observed in Chrome Colab Resources during active batch c393b0 (~40/120 completed); includes prior aborted batches ecd523/1d32e4/39b6e7."
+        "note": "Beobachtet in Chrome Colab Ressourcen während Batch c393b0 (~40/120 fertig); umfasst auch Vorläufe ecd523/1d32e4/39b6e7."
       },
       "runner_formula_batch_cu": {
         "value": 3.3264,
         "status": "GESCHÄTZT",
-        "note": "Runner formula runtime_seconds/3600 * 1.96 across 120 runs (total batch wall time 20:31:40Z–21:12:58Z = 41.3 min)."
+        "note": "Runner-Formel runtime_seconds/3600 * 1.96 über 120 Läufe (Batch-Laufzeit 20:31:40Z-21:12:58Z = 41.3 min)."
       },
       "post_run_live_ui_balance": {
         "value": null,
         "status": "NICHT VERFÜGBAR",
-        "note": "Chrome Colab tab closed / snapshot unavailable after batch completion; 63.95 CU mid-run value confirms >95% of start balance remained intact."
+        "note": "Colab-Tab nach Batch-Ende geschlossen; Mittenlauf-Stand 63.95 CU belegt deutlich >90 % Restguthaben."
       }
     },
     "quarantined_legacy_batches": {
-      "colab_20261201T165108Z_ecd523": "19/120 rows in bf16 (18/19 truncated in Thinking Process at 512 tokens) — quarantined as aborted_thinking_truncation.",
-      "colab_20261201T185327Z_1d32e4": "60/120 untouched base-only 4bit batch on Drive (not merged into paired pilot dataset).",
-      "colab_20261201T192259Z_39b6e7": "64/120 untouched 4bit batch on Drive (60 base + 4 heretic; superseded by clean full 120/120 batch c393b0)."
+      "colab_20261201T165108Z_ecd523": "19/120 Zeilen in bf16 (18/19 Thinking-Abbrüche bei 512 Tokens) — in run_manifest.json als aborted_thinking_truncation quarantäniert.",
+      "colab_20261201T175737Z_39b6e7": "64/120 Zeilen in 4bit (60 base + 4 heretic; separater Vorlauf, nicht vermischt).",
+      "colab_20261201T200324Z_1d32e4": "60/120 Base-Zeilen in 4bit (pausierter Vorlauf, nicht vermischt)."
     }
   }
 }
