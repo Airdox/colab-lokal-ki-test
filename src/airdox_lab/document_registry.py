@@ -316,7 +316,7 @@ KNOWN_ARTIFACTS: Dict[str, Dict[str, Any]] = {
     },
     "results/evaluated/pilot_analysis_c393b0.json": {
         "title": "Statistische Pilot-Auswertung (c393b0)",
-        "description": "Gleichgewichtete 50/50-Auswertung, McNemar/Cluster-Bootstrap, CU-Kalibrierung und Lenovo-Einordnung.",
+        "description": "Korrigierte gleichgewichtete Pilot-Auswertung; Nullvarianz ergibt keine Fallzahl von null. Historische CU-Angaben sind kontenfremd oder nicht reproduzierbar.",
         "doc_type": "Modellvergleich",
         "phase_id": "P6",
         "subtask_id": "P6.2",
@@ -324,7 +324,7 @@ KNOWN_ARTIFACTS: Dict[str, Dict[str, Any]] = {
     },
     "reports/pilot_report.md": {
         "title": "Pilotbericht – Qwen3.5-4B Base vs. Heretic (c393b0)",
-        "description": "Vollständiger wissenschaftlicher Pilotbericht mit begründeter Haupttest-Empfehlung und Blindprüfungs-Profil.",
+        "description": "Wissenschaftlicher Pilotbericht mit Blindprofil, korrigierter Fallzahlplanung, Budget- und Kontenabgrenzung.",
         "doc_type": "Forschungsbericht",
         "phase_id": "P6",
         "subtask_id": "P6.2",
@@ -332,7 +332,7 @@ KNOWN_ARTIFACTS: Dict[str, Dict[str, Any]] = {
     },
     "reports/pilot_report.html": {
         "title": "Pilotbericht (HTML-Leseansicht, c393b0)",
-        "description": "Formatierte HTML-Version des Pilotberichts zur direkten Browser-Ansicht.",
+        "description": "HTML-Leseansicht des korrigierten Pilotberichts mit Fallzahl- und Budgeteinschraenkungen.",
         "doc_type": "Forschungsbericht",
         "phase_id": "P6",
         "subtask_id": "P6.2",
@@ -340,11 +340,35 @@ KNOWN_ARTIFACTS: Dict[str, Dict[str, Any]] = {
     },
     "qa/pilot_qa_audit.md": {
         "title": "Unabhängiger QA-Prüfbericht (Colab-Pilot c393b0)",
-        "description": "Unabhängige Prüfung aller Pilot-Kriterien, Rohdaten, Blindprüfung, Budgetreserve und Testabdeckung.",
+        "description": "Prueft Rohdatenidentitaet, Nullvarianz-Fallzahl, Blindbewertung und den nicht belegten historischen Endsaldo.",
         "doc_type": "QA-Prüfbericht",
         "phase_id": "P6",
         "subtask_id": "P6.2",
         "owner_agent": "Independent QA Auditor",
+    },
+    "reports/pilot_reassessment_2026-12-02.md": {
+        "title": "P6.2-Neubewertung: Paarpilot c393b0",
+        "description": "Korrigiert Stichproben-, CU- und Kontenaussagen; bestaetigt Rohdatenidentitaet gegen den Drive-SHA.",
+        "doc_type": "Forschungsbericht",
+        "phase_id": "P6",
+        "subtask_id": "P6.2",
+        "owner_agent": "Evaluation & Statistics Analyst",
+    },
+    "approvals/main_test_proposal_2026-12-02.md": {
+        "title": "P7.1 Hauptlauf – freigegebener Umfang",
+        "description": "Vier genehmigte Modellpaare, sieben eindeutige Revisionen, drei Phasen und free-only Laufbedingungen.",
+        "doc_type": "Freigabe / Entscheidung",
+        "phase_id": "P7",
+        "subtask_id": "P7.1",
+        "owner_agent": "Colab Infrastructure & Automation Engineer",
+    },
+    "approvals/main_test_approval_2026-12-02.json": {
+        "title": "Nutzerfreigabe Hauptlauf P7.1 (2026-12-02)",
+        "description": "Maschinenlesbarer Freigabenachweis fuer OPT-MAIN-CORE mit allen Paaren, Revisionen, NF4 und 882 Generierungen.",
+        "doc_type": "Freigabe / Entscheidung",
+        "phase_id": "P7",
+        "subtask_id": "P7.1",
+        "owner_agent": "Project Orchestrator",
     },
 }
 

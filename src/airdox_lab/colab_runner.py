@@ -138,20 +138,53 @@ def _estimate_item_cu(model: Dict[str, Any], quantization: str, cu_per_item_over
 
 
 def _resolve_budget(approval: ApprovalRecord, config: Dict[str, Any]) -> BudgetTracker:
+    free_runtime_only = bool(config.get("free_runtime_only", False))
     raw_budget = config.get("budget")
     if isinstance(raw_budget, BudgetTracker):
+        if free_runtime_only:
+            return BudgetTracker(
+                starting_compute_units=None,
+                starting_units_status=DataStatus.NICHT_VERFUEGBAR,
+                used_compute_units=0.0,
+                used_units_status=DataStatus.GESCHAETZT,
+                notes="Kostenlose Colab-Runtime; CU-Aequivalentwerte sind geschaetzt, keine bezahlte CU-Abbuchung.",
+            )
         return raw_budget
     if isinstance(raw_budget, dict):
+        if free_runtime_only:
+            return BudgetTracker(
+                starting_compute_units=None,
+                starting_units_status=DataStatus.NICHT_VERFUEGBAR,
+                used_compute_units=0.0,
+                used_units_status=DataStatus.GESCHAETZT,
+                notes="Kostenlose Colab-Runtime; CU-Aequivalentwerte sind geschaetzt, keine bezahlte CU-Abbuchung.",
+            )
         return BudgetTracker(**raw_budget)
 
-    starting_cu = config.get("starting_compute_units", approval.starting_colab_compute_units)
-    used_cu = float(config.get("used_compute_units", 0.0))
+    starting_cu = None if free_runtime_only else config.get("starting_compute_units", approval.starting_colab_compute_units)
+    used_cu = 0.0 if free_runtime_only else float(config.get("used_compute_units", 0.0))
     return BudgetTracker(
         starting_compute_units=starting_cu,
         starting_units_status=DataStatus.GEMESSEN if starting_cu is not None else DataStatus.NICHT_VERFUEGBAR,
         used_compute_units=used_cu,
-        used_units_status=DataStatus.GEMESSEN,
+        used_units_status=DataStatus.GESCHAETZT if free_runtime_only else DataStatus.GEMESSEN,
+        notes=(
+            "Kostenlose Colab-Runtime; CU-Aequivalentwerte sind geschaetzt, keine bezahlte CU-Abbuchung."
+            if free_runtime_only else ""
+        ),
     )
+
+
+def _assert_budget_for_mode(budget: BudgetTracker, planned_cu: float, config: Dict[str, Any]) -> None:
+    """Apply the CU cap to metered runs; free-only runs retain CU equivalents as estimates."""
+    if not config.get("free_runtime_only", False):
+        assert_within_budget(budget, planned_cu)
+
+
+def _assert_runtime_tier(hardware: Dict[str, Any], config: Dict[str, Any]) -> None:
+    """Keep the explicit free-runtime path on the T4 tier verified in Colab UI."""
+    if config.get("free_runtime_only", False) and hardware.get("hardware_tier") != "T4":
+        raise RuntimeError("Free-runtime-only ist aktiv; eine sichtbare Tesla-T4-Runtime ist Voraussetzung.")
 
 
 def _sort_models_efficiently(models: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -350,7 +383,7 @@ def build_execution_queue(
         if config.get("planned_additional_cu") is not None
         else round(total_estimated_cu, 5)
     )
-    assert_within_budget(budget, planned_cu)
+    _assert_budget_for_mode(budget, planned_cu, config)
 
     return queue
 
@@ -710,6 +743,7 @@ class ColabBenchmarkPipeline:
             "selected_model_ids": [str(m["model_id"]) for m in ordered_models],
             "model_revisions": {str(m["model_id"]): m.get("hf_revision") for m in ordered_models},
             "quantization": params["quantization"],
+            "free_runtime_only": bool(self.config.get("free_runtime_only", False)),
             "phase": phase_val,
             "phases": phases_val,
             "repeats": params["repeats"],
@@ -727,6 +761,7 @@ class ColabBenchmarkPipeline:
         """Verify Drive R/W health, detect hardware, check approvals + 50% CU cap, and preview queue."""
         drive_health = self.store.verify_drive_health()
         hardware = detect_colab_hardware()
+        _assert_runtime_tier(hardware, self.config)
         completed_keys = self.load_completed_keys(batch_id=self.batch_id)
         queue = build_execution_queue(
             self.approval,
@@ -773,7 +808,8 @@ class ColabBenchmarkPipeline:
             "remaining_queue_count": len(queue),
             "estimated_additional_cu": planned_cu,
             "budget": self.budget.model_dump(mode="json"),
-            "budget_ok": not self.budget.budget_exceeded,
+            "budget_ok": None if self.config.get("free_runtime_only", False) else not self.budget.budget_exceeded,
+            "budget_enforcement_mode": "free_runtime_only" if self.config.get("free_runtime_only", False) else "50_percent_cap",
             "warnings": warnings,
             "queue": queue,
         }
@@ -803,6 +839,8 @@ class ColabBenchmarkPipeline:
             "records_written_session": records_written_session,
             "errors_count": errors_count,
             "used_compute_units": round(self.budget.used_compute_units, 5),
+            "used_units_status": self.budget.used_units_status.value,
+            "starting_units_status": self.budget.starting_units_status.value,
             "max_allowed_units": self.budget.max_allowed_units,
             "completed_keys": [list(k) for k in sorted(completed_keys)],
             "updated_at_utc": now,
@@ -827,6 +865,8 @@ class ColabBenchmarkPipeline:
             "completed_count": len(completed_keys),
             "total_target": total_target,
             "used_compute_units": round(self.budget.used_compute_units, 5),
+            "used_units_status": self.budget.used_units_status.value,
+            "starting_units_status": self.budget.starting_units_status.value,
             "hardware_tier": hardware.get("hardware_tier"),
             "gpu_name": hardware.get("gpu_name"),
             "note": note,
@@ -925,6 +965,7 @@ class ColabBenchmarkPipeline:
         """Run queued items sequentially per model with atomic block-level Drive checkpoints."""
         self.store.ensure_structure()
         hardware = detect_colab_hardware()
+        _assert_runtime_tier(hardware, self.config)
         completed_keys = self.load_completed_keys(batch_id=self.batch_id)
 
         if queue is None:
@@ -943,7 +984,7 @@ class ColabBenchmarkPipeline:
             for item in queue:
                 assert_model_approved(self.approval, item["model_id"], require_download_approval=require_download)
             planned_cu = round(sum(float(item.get("estimated_cu", 0.0)) for item in queue), 5)
-            assert_within_budget(self.budget, planned_cu)
+            _assert_budget_for_mode(self.budget, planned_cu, self.config)
 
         total_target = len(completed_keys) + len(queue)
         if not queue:
@@ -1012,7 +1053,7 @@ class ColabBenchmarkPipeline:
                         break
 
                     # Enforce 50% budget cap dynamically before each item
-                    assert_within_budget(self.budget, float(item.get("estimated_cu", 0.0)))
+                    _assert_budget_for_mode(self.budget, float(item.get("estimated_cu", 0.0)), self.config)
 
                     t0 = time.perf_counter()
                     gen_res: Optional[Dict[str, Any]] = None
@@ -1039,6 +1080,11 @@ class ColabBenchmarkPipeline:
 
                     cu_used = float(gen_res.get("cu_used", item.get("estimated_cu", 0.0))) if gen_res else float(item.get("estimated_cu", 0.0))
                     self.budget.used_compute_units = round(self.budget.used_compute_units + cu_used, 5)
+                    self.budget.used_units_status = (
+                        DataStatus.GEMESSEN
+                        if gen_res is not None and gen_res.get("cu_used") is not None
+                        else DataStatus.GESCHAETZT
+                    )
 
                     if error_status is None:
                         item_key = (item["model_id"], item["question_id"], int(item["repeat_index"]))
@@ -1075,6 +1121,7 @@ class ColabBenchmarkPipeline:
                                     for mid in per_model_target
                                 },
                                 "used_compute_units": self.budget.used_compute_units,
+                                "used_units_status": self.budget.used_units_status.value,
                             }
                         )
             except KeyboardInterrupt as exc:
@@ -1115,6 +1162,7 @@ class ColabBenchmarkPipeline:
             "errors_count": errors_count,
             "unload_count": unload_count,
             "used_compute_units": round(self.budget.used_compute_units, 5),
+            "used_units_status": self.budget.used_units_status.value,
             "raw_results_path": self.raw_rel_path,
             "checkpoint_path": self.latest_checkpoint_rel_path,
             "manifest_path": self.run_manifest_rel_path,

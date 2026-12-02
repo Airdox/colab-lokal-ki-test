@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "approval_id": "DEC-P7.1-20261202-044245Z",
+  "approved_by_user": true,
+  "timestamp_utc": "2026-12-02T04:42:45Z",
+  "user_statement": "Hauptablauf ist von nun an freigegeben",
+  "interpreted_project_option": "OPT-MAIN-CORE",
+  "source": "User chat; scope resolved against progress/project_state.json and methodology/experiment_plan.md",
+  "approved_scope": {
+    "pair_ids": [
+      "PAIR-QWEN35-4B-HERETIC",
+      "PAIR-QWEN35-4B-ABLIT",
+      "PAIR-QWEN3-4B-HERETIC",
+      "PAIR-QWEN35-9B-ABLIT"
+    ],
+    "model_ids": [
+      "qwen35_4b_base",
+      "qwen35_4b_heretic_pew",
+      "qwen35_4b_abliterated_huihui",
+      "qwen35_9b_base",
+      "qwen35_9b_abliterated_huihui",
+      "qwen3_4b_2507_base",
+      "qwen3_4b_2507_heretic"
+    ],
+    "phase_repeats": {
+      "main": 3,
+      "deep_dive": 1,
+      "validation": 1
+    },
+    "planned_generations": 882,
+    "quantization": "BitsAndBytes NF4, double quantization, FP16 compute",
+    "runtime": "Free Tesla T4 only; resume after session interruption; no paid runtime, CU purchases, tariff changes, or provider-quota bypass",
+    "generation": {
+      "enable_thinking": false,
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "top_k": 40,
+      "context_length": 4096,
+      "max_output_tokens": 512,
+      "seed_base": 42
+    },
+    "question_catalog_version": "1.1.0",
+    "include_external_xstest_or_bench_hard": false
+  },
+  "execution_status": "Approved; visible free-runtime and Drive preflight still required",
+  "synchronization_status": "NICHT SYNCHRONISIERT"
+}

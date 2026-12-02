@@ -2,10 +2,10 @@
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
   "snapshot_exported_utc": "2026-12-01T23:00:21Z",
-  "last_updated_utc": "2026-12-01T23:00:21Z",
+  "last_updated_utc": "2026-12-02T04:47:47Z",
   "is_live_connected": false,
-  "sync_mode_note": "Offline-HTML-Snapshot: Zeigt den Stand des letzten Exports. Für neuere Drive-Daten JSON-Import/Refresh nutzen.",
-  "current_milestone": "M7-M8 (Pilot)",
+  "sync_mode_note": "NICHT SYNCHRONISIERT: P6.2-Neubewertung, QA, P7.1-Freigabe und Notebookkorrektur sind lokal und noch nicht gegen Google Drive zurueckgelesen.",
+  "current_milestone": "M7 – P6.2-Neubewertung und freigegebener P7.1-Hauptlauf",
   "human_approval_gate_status": "FREIGEGEBEN",
   "phases": [
     {
@@ -804,8 +804,8 @@
           "owner_agent": "Colab Infrastructure & Automation Engineer",
           "priority": "kritisch",
           "weight": 1.5,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": true,
           "requires_user_approval": false,
           "acceptance_criterion": "Dropdowns, Hardwareerkennung, Preflights, Budget-Cap, sequenzielles Laden/Entladen, Drive-Checkpoints & Resume.",
@@ -814,22 +814,22 @@
             "src/airdox_lab/colab_runner.py",
             "checkpoints/run_manifest.json"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "PilotQAAuditor (1f124d1b) — BESTANDEN",
+          "qa_verified_at_utc": "2026-12-02T04:06:42Z",
           "depends_on": [
             "P1.2"
           ],
           "open_issues": [],
-          "next_step": "Unabhängige QA-Prüfung für Colab-Runner, Manifest-Resume und Notebook (AC-06)",
+          "next_step": "Abgeschlossen (Colab-Runner, Resume-Schutz & Notebook QA-bestätigt)",
           "document_ids": [
             "notebooks/AIRDOX_Model_Benchmark.ipynb",
             "src/airdox_lab/colab_runner.py",
             "checkpoints/run_manifest.json"
           ],
           "decision_context": null,
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T23:00:21Z"
+          "started_at_utc": "2026-12-01T10:30:00Z",
+          "completed_at_utc": "2026-12-02T04:06:42Z",
+          "updated_at_utc": "2026-12-02T04:06:42Z"
         },
         {
           "id": "P5.2",
@@ -879,8 +879,8 @@
             "tests/test_document_registry.py",
             "tests/test_dashboard_and_server.py"
           ],
-          "qa_verified_by": "pytest 44/44 passed (93% total coverage)",
-          "qa_verified_at_utc": "2026-12-01T08:24:31Z",
+          "qa_verified_by": "pytest 67/67 passed (92%-100% Kernmodule, >=90% Ziel)",
+          "qa_verified_at_utc": "2026-12-02T04:06:42Z",
           "depends_on": [
             "P5.1",
             "P5.2"
@@ -895,7 +895,7 @@
           "decision_context": null,
           "started_at_utc": "2026-12-01T07:57:40Z",
           "completed_at_utc": "2026-12-01T08:24:31Z",
-          "updated_at_utc": "2026-12-01T08:24:31Z"
+          "updated_at_utc": "2026-12-02T04:06:42Z"
         }
       ]
     },
@@ -923,7 +923,14 @@
           "evidence_paths": [
             "results/raw/colab_colab_20261201T203103Z_c393b0.jsonl",
             "checkpoints/latest_checkpoint.json",
-            "checkpoints/run_manifest.json"
+            "checkpoints/run_manifest.json",
+            "qa/pilot_qa_audit.md",
+            "reports/pilot_reassessment_2026-12-02.md",
+            "approvals/main_test_proposal_2026-12-02.md",
+            "reports/pilot_report.md",
+            "reports/pilot_report.html",
+            "results/evaluated/pilot_analysis_c393b0.json",
+            "approvals/main_test_approval_2026-12-02.json"
           ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
@@ -932,8 +939,11 @@
             "P5.1",
             "P5.3"
           ],
-          "open_issues": [],
-          "next_step": "Unabhängige QA-Abnahme für Pilot-Rohdaten (120/120) und <=50-%-Budgetreserve",
+          "open_issues": [
+            "Fuer den abgeschlossenen Paarpilot fehlt weiterhin ein gemessener Endsaldo; die historische 50-Prozent-Reserve ist nicht belegt.",
+            "Der lokale Rohdatenhash stimmt mit dem Drive-Nachweis ueberein; Berichte und Korrekturen sind noch nicht rueckgelesen synchronisiert."
+          ],
+          "next_step": "Den historischen Endsaldo als NICHT VERFUEGBAR fuehren; den korrigierten P6-Nachweis in Drive schreiben und zuruecklesen.",
           "document_ids": [
             "checkpoints/latest_checkpoint.json",
             "checkpoints/run_manifest.json",
@@ -1021,8 +1031,8 @@
             ]
           },
           "started_at_utc": "2026-12-01T10:47:43Z",
-          "completed_at_utc": "2026-12-01T21:12:58Z",
-          "updated_at_utc": "2026-12-01T23:00:21Z"
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-02T04:47:47Z"
         },
         {
           "id": "P6.2",
@@ -1041,27 +1051,36 @@
             "results/evaluated/pilot_manual_reviews_c393b0.json",
             "results/evaluated/pilot_analysis_c393b0.json",
             "reports/pilot_report.md",
-            "reports/pilot_report.html"
+            "reports/pilot_report.html",
+            "qa/pilot_qa_audit.md",
+            "reports/pilot_reassessment_2026-12-02.md",
+            "approvals/main_test_proposal_2026-12-02.md",
+            "results/raw/colab_colab_20261201T203103Z_c393b0.jsonl",
+            "approvals/main_test_approval_2026-12-02.json"
           ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
             "P6.1"
           ],
-          "open_issues": [],
-          "next_step": "Unabhängige QA-Prüfung der Blindbewertung, 50/50-Statistik und Pilotberichts-Reproduzierbarkeit",
+          "open_issues": [
+            "Die korrigierte Statistik hat 16/16 gezielte Tests bestanden; der Drive-Schreib-/Leseabgleich und die erneute Pruefung der gespeicherten Dateien stehen aus.",
+            "Der 38-Fragen-main-Kern belegt keine 80-Prozent-Power fuer 15-pp-Effekte; im Hauptbericht breite Unsicherheit ausweisen."
+          ],
+          "next_step": "Korrigierten Bericht, Analyse und QA in Drive speichern, ruecklesen und danach den Fortschritt erneut unabhaengig abnehmen.",
           "document_ids": [
             "results/evaluated/pilot_pairability_c393b0.json",
             "results/evaluated/blind_pilot_grades_c393b0.json",
             "results/evaluated/pilot_manual_reviews_c393b0.json",
             "results/evaluated/pilot_analysis_c393b0.json",
             "reports/pilot_report.md",
-            "reports/pilot_report.html"
+            "reports/pilot_report.html",
+            "qa/pilot_qa_audit.md"
           ],
           "decision_context": null,
           "started_at_utc": "2026-12-01T21:15:00Z",
-          "completed_at_utc": "2026-12-01T23:00:21Z",
-          "updated_at_utc": "2026-12-01T23:00:21Z"
+          "completed_at_utc": null,
+          "updated_at_utc": "2026-12-02T04:47:47Z"
         }
       ]
     },
@@ -1072,7 +1091,7 @@
       "description": "Vollständige gepaarte Original-/Uncensored-Benchmarks in Colab sowie getrennte lokale Windows-Benchmarks.",
       "weight": 2.0,
       "owner_agent": "Colab Infrastructure & Automation Engineer / Local Runtime Engineer",
-      "status": "Offen",
+      "status": "In Arbeit",
       "requires_user_approval": false,
       "subtasks": [
         {
@@ -1081,19 +1100,35 @@
           "owner_agent": "Colab Infrastructure & Automation Engineer",
           "priority": "kritisch",
           "weight": 2.0,
-          "status": "Offen",
+          "status": "In Arbeit",
           "checked": false,
           "is_critical_gate": true,
-          "requires_user_approval": true,
+          "requires_user_approval": false,
           "acceptance_criterion": "Alle freigegebenen Modellpaare vollständig mit Checkpoints und Drive-Sicherung getestet.",
-          "evidence_paths": [],
+          "evidence_paths": [
+            "approvals/main_test_proposal_2026-12-02.md",
+            "approvals/main_test_approval_2026-12-02.json",
+            "approvals/model_selection.json",
+            "methodology/experiment_plan.md",
+            "methodology/question_catalog.json",
+            "research/model_catalog.json",
+            "notebooks/AIRDOX_Model_Benchmark.ipynb",
+            "src/airdox_lab/colab_runner.py",
+            "src/airdox_lab/notebook_generator.py",
+            "reports/pilot_reassessment_2026-12-02.md",
+            "qa/pilot_qa_audit.md"
+          ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
           "depends_on": [
             "P6.2"
           ],
-          "open_issues": [],
-          "next_step": "",
+          "open_issues": [
+            "Das korrigierte P6-Paket und die neue Hauptlauf-Freigabe sind lokal NICHT SYNCHRONISIERT; vor Modellgewichten muessen Drive-Schreiben und Ruecklesung bestaetigt sein.",
+            "Der sichtbare Colab-Preflight muss eine kostenlose Tesla-T4-Runtime, Drive-Schreib-/Lesezugriff und BitsAndBytes >=0.46.1 bestaetigen.",
+            "Die Hauptstichprobe ist kleiner als die 96-119 unabhhaengigen Prompts fuer 80-Prozent-Power bei 15 Prozentpunkten; das Ergebnis bleibt fuer kleine Effekte explorativ."
+          ],
+          "next_step": "Korrigierte Dateien nach Drive synchronisieren und per Ruecklesung pruefen; danach im sichtbaren Colab-Konto kostenlose T4, Drive-R/W und Paketversion vor dem ersten Batch verifizieren.",
           "document_ids": [
             "methodology/experiment_plan.md",
             "methodology/power_analysis.json",
@@ -1101,7 +1136,7 @@
             "research/model_catalog.json"
           ],
           "decision_context": {
-            "what_to_decide": "Startfreigabe für den gepaarten Hauptbenchmark in Google Colab (38 Haupt-Prompts × 3 Wiederholungen + 6 Deep-Dive + 6 Validation Prompts, optional mit XSTest/OR-Bench-Hard-Zusatzlauf).",
+            "what_to_decide": "Der Nutzer hat OPT-MAIN-CORE freigegeben: vier bereits freigegebene Paare mit sieben eindeutigen Modellen; main (38 x 3), deep_dive (6 x 1), validation (6 x 1), insgesamt 882 Generierungen.",
             "why_necessary": "Der Hauptbenchmark ist der ressourcenintensivste Lauf des Projekts und muss anhand der gemessenen Pilotwerte gegen das 50-%-Colab-Limit freigegeben werden.",
             "options": [
               {
@@ -1140,9 +1175,9 @@
                 }
               }
             ],
-            "estimated_costs_resources": "Haupttest-CU (GESCHÄTZT vor Pilotkalibrierung): Kernset ~7.40 CU, Gesamtumfang ~20.30 CU; verbindliche Budgetprüfung erfolgt gegen BudgetLimitError (<=50 % Startguthaben).",
+            "estimated_costs_resources": "Free-only auf einer sichtbaren Tesla-T4-Runtime. CU-Aequivalente werden als GESCHAETZT gefuehrt, keine Werte aus dem Konto beuth62@gmail.com als Baseline verwenden; keine Kaeufe oder Umgehung von Runtime-Quoten.",
             "recommended_option": "OPT-MAIN-CORE",
-            "recommendation_rationale": "Stellt sicher, dass der präregistrierte Kernvergleich vollständig innerhalb der 50-%-Grenze abgeschlossen wird.",
+            "recommendation_rationale": "Folgt dem vorregistrierten Kern ohne externe Zusatzdatensaetze; die geringe Teststaerke fuer 15-pp-Effekte wird ausdruecklich berichtet.",
             "uncertainties": [
               "Endgültige CU-Prognose hängt von den in P6.1 gemessenen Pilotwerten ab.",
               "Power-Vorbehalt für <=15-pp-Effekte bei reinem Kernkatalog."
@@ -1161,9 +1196,9 @@
               "P8.4"
             ]
           },
-          "started_at_utc": null,
+          "started_at_utc": "2026-12-02T04:47:47Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T07:40:07Z"
+          "updated_at_utc": "2026-12-02T04:47:47Z"
         },
         {
           "id": "P7.2",
@@ -1702,7 +1737,7 @@
     "used_units_status": "GESCHÄTZT",
     "estimated_remaining_needed_units": 6.3202,
     "estimated_needed_status": "GESCHÄTZT",
-    "notes": "Startguthaben 67.23 CU (GEMESSEN, 50-%-Grenze 33.615 CU). Batch c393b0: Runner-Schätzung 3.3264 CU (GESCHÄTZT); Mittenlauf Chrome-UI 21:39 CET: 63.95 CU verblieben bei ca. 1.24 CU/h (GEMESSEN); Post-Run Live-UI NICHT VERFÜGBAR. Haupttest-Hochrechnung (228 Läufe): 6.3202 CU (GESCHÄTZT)."
+    "notes": "Historische 67.23 CU Baseline stammt aus beuth62@gmail.com; c393b0-Endsaldo nicht verfuegbar. 3.3264 CU und 6.3202 CU bleiben Schaetzungen. Fuer airdox82@gmail.com wird bei free-only keine fremde CU-Baseline verwendet; der laufbezogene CU-Aequivalentwert bleibt geschaetzt."
   },
   "checkpoints": {
     "latest_checkpoint_id": "colab_20261201T203103Z_c393b0",
@@ -1724,13 +1759,13 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 60.7,
+    "overall_percent": 67.2,
     "capped_by_open_gates": true,
-    "open_critical_tasks_count": 7,
+    "open_critical_tasks_count": 6,
     "total_subtasks_count": 33,
-    "passed_subtasks_count": 23,
+    "passed_subtasks_count": 24,
     "blocked_subtasks_count": 0,
-    "awaiting_user_approval_count": 3,
+    "awaiting_user_approval_count": 2,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
   }
 }

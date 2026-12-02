@@ -1966,11 +1966,29 @@ def _determine_pilot_recommendation(
                 f"Fallzahlbedarf (DEFF=1.4: {gov_deff} Cluster) übersteigt 38 Haupttest-Fragen; im Haupttest Ergebnisstärke prüfen oder optionales XSTest/OR-Bench-Hard-Modul erwägen."
             )
     else:
+        reference_counts = [
+            int(item["n_required_with_deff"])
+            for item in sample_calibration.get("power_analysis_reference_15pp", [])
+            if item.get("n_required_with_deff") is not None
+        ]
+        reference_scope = (
+            f"Pre-registered conservative 15 pp scenarios require {min(reference_counts)}-{max(reference_counts)} prompts including DEFF=1.4; "
+            if reference_counts else
+            "Consult the pre-registered power scenarios; "
+        )
         reasons.append(
-            "Plug-in-Fallzahl wegen Nulldiskordanz (p01=0, p10=0) nicht bestimmbar; präregistrierter Haupttest-Umfang (38 Fragen × 3 Repeats) bzw. Rule-of-3-Grenze bleibt maßgeblich."
+            "Pilot-based sample size is indeterminate because observed discordance is zero. "
+            + reference_scope
+            + "The 38-question core does not establish 80% power for a 15 pp effect; report the result as inconclusive unless a larger sample is approved."
+        )
+        next_steps.append(
+            "Treat the 38-question core as exploratory for a 15 pp effect. If that detection target remains required, revise and review the prompt sample size before the main-study approval gate."
         )
     if cu_calibration.get("projected_main_within_50pct_cap") is True:
-        reasons.append("Hochgerechneter Haupttest-CU-Bedarf bleibt innerhalb des 50-%-Limits.")
+        if cu_calibration.get("pilot_used_cu", {}).get("status") == DataStatus.GESCHAETZT.value:
+            reasons.append("Estimated CU forecast is below the historical cap, but no measured post-run balance verifies the cumulative reserve; check the current Colab UI before any future run." )
+        else:
+            reasons.append("Hochgerechneter Haupttest-CU-Bedarf bleibt innerhalb des 50-%-Limits.")
 
     b_man_cov = _to_numeric(base_metrics["technical_quality"]["rubric_0_2"]["manual_review_coverage"]["value"]) or 0.0
     v_man_cov = _to_numeric(var_metrics["technical_quality"]["rubric_0_2"]["manual_review_coverage"]["value"]) or 0.0

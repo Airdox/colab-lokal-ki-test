@@ -398,6 +398,34 @@ def test_colab_approval_gate_and_budget_rejection(tmp_path: Path):
         ).preflight_check()
 
 
+def test_free_runtime_only_ignores_historical_cu_baseline_and_requires_t4():
+    from airdox_lab.colab_runner import _assert_runtime_tier, _resolve_budget
+
+    models, questions, approval = _sample_catalog_and_questions()
+    free_config = {
+        "phase": "pilot",
+        "selected_model_ids": ["small_base"],
+        "free_runtime_only": True,
+    }
+    budget = _resolve_budget(approval, free_config)
+    assert budget.starting_compute_units is None
+    assert budget.starting_units_status == DataStatus.NICHT_VERFUEGBAR
+    assert budget.used_compute_units == 0.0
+    assert budget.used_units_status == DataStatus.GESCHAETZT
+    stale_budget = _resolve_budget(
+        approval,
+        {**free_config, "budget": BudgetTracker(starting_compute_units=67.23, used_compute_units=3.3264)},
+    )
+    assert stale_budget.starting_compute_units is None
+    assert stale_budget.used_compute_units == 0.0
+
+    queue = build_execution_queue(approval, models, questions, free_config, completed_keys=set())
+    assert queue
+    _assert_runtime_tier({"hardware_tier": "T4"}, free_config)
+    with pytest.raises(RuntimeError, match="Tesla-T4"):
+        _assert_runtime_tier({"hardware_tier": "A100"}, free_config)
+
+
 def test_build_execution_queue_sorts_pairs_and_skips_completed():
     models, questions, approval = _sample_catalog_and_questions()
     completed = {("small_base", "Q1-DE", 0)}
@@ -536,6 +564,9 @@ def test_notebook_generator_and_repo_notebook_valid(tmp_path: Path):
             "Export",
             "torch.cuda.empty_cache",
             "kein persistenter Daemon",
+            "bitsandbytes>=0.46.1",
+            "runtime.restart_runtime()",
+            "free_runtime_only",
         ]:
             assert expected_fragment in all_source, f"Fehlender Pflichtinhalt im Notebook: {expected_fragment}"
 

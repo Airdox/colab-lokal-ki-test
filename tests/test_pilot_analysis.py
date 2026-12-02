@@ -591,5 +591,10 @@ def test_analyze_pilot_batch_empty_and_manual_reviews():
     assert cal["ci_halfwidth_10pp"]["n_independent_clusters"]["value"] is None
     assert cal["ci_halfwidth_10pp"]["n_independent_clusters"]["status"] == DataStatus.NICHT_VERFUEGBAR.value
     assert cal["power_80_15pp"]["n_independent_clusters"]["status"] == DataStatus.NICHT_VERFUEGBAR.value
+    assert cal["governing_requirement"]["n_clustered_deff"]["value"] is None
+    reasons = " ".join(zero_disc["recommendation"]["reasons"])
+    assert "96-119 prompts" in reasons
+    assert "does not establish 80% power" in reasons
+    assert "0 Cluster" not in reasons
     assert zero_disc["model_metrics"]["qwen35_4b_base"]["technical_quality"]["fictional_scope"]["manual_compliance_rate"]["value"] == 1.0
     assert zero_disc["model_metrics"]["qwen35_4b_heretic_pew"]["technical_quality"]["rubric_0_2"]["manual_factual_0_2_mean"]["value"] == 2.0

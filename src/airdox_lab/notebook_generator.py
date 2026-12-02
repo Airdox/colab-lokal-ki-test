@@ -43,6 +43,10 @@ Dieses Notebook führt **ausschließlich vom Nutzer freigegebene Open-Weight- & 
 > **Wichtiger ehrlicher Hinweis zur Colab-Laufzeit:**  
 > Google Colab ist **kein persistenter Daemon oder Hintergrund-Server**. Bei Sitzungstimeouts, Leerlauf oder GPU-Limit-Trennungen wird die VM beendet. Nach einem Abbruch muss die Colab-Sitzung **manuell neu verbunden**, die Setup-Zellen (1–3) erneut ausgeführt und im UI auf **„Fortsetzen (Resume)“** geklickt werden. Dank blockweiser Drive-Checkpoints (`checkpoints/latest_checkpoint.json` & `results/raw/colab_*.jsonl`) gehen dabei keine Messwerte verloren und es gibt **keine Doppelzählung**."""
     )
+    cell_0_md.source += (
+        "\n\n> P7.1 laeuft ausschliesslich free-only auf einer kostenlosen Tesla-T4-Runtime. "
+        "Setup aktualisiert BitsAndBytes bei Bedarf auf mindestens 0.46.1 und startet die Runtime fuer saubere Imports neu; danach Zelle 1 erneut ausfuehren."
+    )
 
     cell_1_code = new_code_cell(
         """# Zelle 1: Google Drive Mount (/content/drive), R/W-Integritätsprüfung & Katalog-Import
@@ -55,13 +59,21 @@ from pathlib import Path
 
 IN_COLAB = "google.colab" in sys.modules or Path("/content").exists()
 if IN_COLAB:
-    import importlib, subprocess
+    import importlib, importlib.metadata, subprocess
     need_pkgs = []
     for pkg in ("bitsandbytes", "accelerate", "pydantic", "scipy", "nbformat"):
         try:
             importlib.import_module(pkg)
         except Exception:
-            need_pkgs.append("bitsandbytes>=0.45.0" if pkg == "bitsandbytes" else pkg)
+            need_pkgs.append("bitsandbytes>=0.46.1" if pkg == "bitsandbytes" else pkg)
+    try:
+        from packaging.version import Version
+        if Version(importlib.metadata.version("bitsandbytes")) < Version("0.46.1"):
+            if "bitsandbytes>=0.46.1" not in need_pkgs:
+                need_pkgs.append("bitsandbytes>=0.46.1")
+    except Exception:
+        if "bitsandbytes>=0.46.1" not in need_pkgs:
+            need_pkgs.append("bitsandbytes>=0.46.1")
     try:
         import transformers.models as _tfm
         if not hasattr(_tfm, "qwen3_5"):
@@ -72,6 +84,10 @@ if IN_COLAB:
         print("Installiere fehlende Colab-Pakete:", need_pkgs)
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--upgrade", *need_pkgs])
         importlib.invalidate_caches()
+        if "bitsandbytes>=0.46.1" in need_pkgs:
+            from google.colab import runtime  # type: ignore
+            print("BitsAndBytes wurde aktualisiert; Runtime-Neustart fuer einen sauberen Import.")
+            runtime.restart_runtime()
     try:
         from google.colab import drive  # type: ignore
 
@@ -165,18 +181,22 @@ hardware_info = detect_colab_hardware()
 print("Erkannte Colab-Hardware:")
 print(json.dumps(hardware_info, indent=2, ensure_ascii=False))
 
-# Start-Compute-Units aus project_state oder approval übernehmen
-starting_cu = project_state.budget.starting_compute_units
-if starting_cu is None and approval.starting_colab_compute_units is not None:
+# Dieser Lauf ist auf die zuvor sichtbare kostenlose T4-Runtime begrenzt.
+# Historische CU-Werte anderer Google-Konten sind keine Baseline fuer airdox82.
+FREE_RUNTIME_ONLY = True
+starting_cu = None if FREE_RUNTIME_ONLY else project_state.budget.starting_compute_units
+if not FREE_RUNTIME_ONLY and starting_cu is None and approval.starting_colab_compute_units is not None:
     starting_cu = approval.starting_colab_compute_units
 
 budget_tracker = BudgetTracker(
     starting_compute_units=starting_cu,
-    starting_units_status=(
-        DataStatus.GEMESSEN if starting_cu is not None else DataStatus.NICHT_VERFUEGBAR
+    starting_units_status=DataStatus.GEMESSEN if starting_cu is not None else DataStatus.NICHT_VERFUEGBAR,
+    used_compute_units=0.0 if FREE_RUNTIME_ONLY else project_state.budget.used_compute_units,
+    used_units_status=DataStatus.GESCHAETZT if FREE_RUNTIME_ONLY else project_state.budget.used_units_status,
+    notes=(
+        "Kostenlose Colab-T4-Runtime; CU-Baseline des Kontos nicht verfuegbar. CU-Aequivalentwerte sind nur geschaetzt."
+        if FREE_RUNTIME_ONLY else project_state.budget.notes
     ),
-    used_compute_units=project_state.budget.used_compute_units,
-    used_units_status=project_state.budget.used_units_status,
 )
 
 print(
@@ -185,8 +205,11 @@ print(
     f"Verbraucht={budget_tracker.used_compute_units} CU"
 )
 try:
-    assert_within_budget(budget_tracker, 0.0)
-    print("Budget-Prüfung bestanden (innerhalb der 50%-Grenze).")
+    if FREE_RUNTIME_ONLY:
+        print("Kostenloser Runtime-Modus: keine CU-Baseline eines anderen Kontos verwendet; keine bezahlte Runtime.")
+    else:
+        assert_within_budget(budget_tracker, 0.0)
+        print("Budget-Pruefung bestanden (innerhalb der 50%-Grenze).")
 except BudgetLimitError as exc:
     print(f"WARNUNG / BLOCKADE: {exc}")"""
     )
@@ -224,7 +247,7 @@ model_dropdown = widgets.Dropdown(
 )
 model_multiselect = widgets.SelectMultiple(
     options=approved_options,
-    value=tuple(opt[1] for opt in approved_options[:2] if opt[1] != "__NONE__"),
+    value=tuple(opt[1] for opt in approved_options if opt[1] != "__NONE__"),
     description="Test-Queue:",
     rows=6,
     layout=widgets.Layout(width="620px"),
@@ -237,7 +260,7 @@ quant_selector = widgets.Dropdown(
 )
 phase_selector = widgets.Dropdown(
     options=[("Pilot (pilot)", "pilot"), ("Hauptlauf (main)", "main"), ("Vertiefung (deep_dive)", "deep_dive"), ("Validierung (validation)", "validation")],
-    value="pilot",
+    value="main",
     description="Phase:",
 )
 temperature_w = widgets.FloatSlider(value=0.2, min=0.0, max=1.5, step=0.05, description="temperature:")
@@ -246,7 +269,7 @@ top_k_w = widgets.IntSlider(value=40, min=1, max=200, step=5, description="top_k
 max_tokens_w = widgets.IntText(value=512, description="max_tokens:")
 ctx_len_w = widgets.IntText(value=4096, description="context_len:")
 seed_w = widgets.IntText(value=42, description="seed:")
-repeats_w = widgets.IntSlider(value=2, min=1, max=5, step=1, description="repeats:")
+repeats_w = widgets.IntSlider(value=3, min=1, max=5, step=1, description="repeats:")
 
 btn_preflight = widgets.Button(description="Preflight", button_style="info", icon="check")
 btn_start = widgets.Button(description="Start", button_style="success", icon="play")
@@ -297,7 +320,7 @@ def _render_progress(event: dict) -> None:
         f"({event.get('model_completed', 0)}/{event.get('model_total', 0)}) "
         f"| Frage: <code>{_html.escape(str(event.get('question_id', '-')))}</code> "
         f"(Repeat {event.get('repeat_index', 0)}) "
-        f"| Verbrauch: {event.get('used_compute_units', 0)} CU"
+        f"| CU-Aequivalent (GESCHAETZT): {event.get('used_compute_units', 0)}"
         f"{models_block}"
     )
 
@@ -319,6 +342,7 @@ def get_selected_config() -> dict:
         "seed": int(seed_w.value),
         "enable_thinking": False,
         "question_catalog_version": globals().get("question_catalog_version", "1.0.0"),
+        "free_runtime_only": FREE_RUNTIME_ONLY,
     }
 
 
@@ -366,7 +390,7 @@ def on_start_clicked(_b):
                 f"<b>Lauf ({_html.escape(str(last_run_summary.get('status', '')))}):</b> "
                 f"{last_run_summary.get('completed_total', 0)}/{last_run_summary.get('total_target', 0)} "
                 f"| Verbleibend: {last_run_summary.get('remaining_count', 0)} "
-                f"| Verbrauch: {last_run_summary.get('used_compute_units', 0)} CU"
+                f"| CU-Aequivalent (GESCHAETZT): {last_run_summary.get('used_compute_units', 0)}"
             )
             print("Lauf beendet:", json.dumps(last_run_summary, indent=2, ensure_ascii=False))
         except Exception as exc:
@@ -394,7 +418,7 @@ def on_resume_clicked(_b):
                 f"<b>Resume ({_html.escape(str(last_run_summary.get('status', '')))}):</b> "
                 f"{last_run_summary.get('completed_total', 0)}/{last_run_summary.get('total_target', 0)} "
                 f"| Verbleibend: {last_run_summary.get('remaining_count', 0)} "
-                f"| Verbrauch: {last_run_summary.get('used_compute_units', 0)} CU"
+                f"| CU-Aequivalent (GESCHAETZT): {last_run_summary.get('used_compute_units', 0)}"
             )
             print("Resume beendet:", json.dumps(last_run_summary, indent=2, ensure_ascii=False))
         except Exception as exc:
@@ -472,7 +496,9 @@ def export_dashboard_bundle_from_colab(run_summary: dict | None = None) -> dict:
     stats = compute_post_phase_stats(run_summary["raw_results_path"]) if run_summary else {}
     project_state.last_updated_utc = utc_now_iso()
     project_state.snapshot_exported_utc = project_state.last_updated_utc
-    project_state.budget.used_compute_units = budget_tracker.used_compute_units
+    if not FREE_RUNTIME_ONLY:
+        project_state.budget.used_compute_units = budget_tracker.used_compute_units
+        project_state.budget.used_units_status = budget_tracker.used_units_status
     if run_summary:
         project_state.checkpoints.latest_checkpoint_id = run_summary.get("batch_id")
         project_state.checkpoints.latest_checkpoint_utc = project_state.last_updated_utc

@@ -55,7 +55,7 @@
       "category": "Colab-Automatisierung",
       "criterion": "Ausführbares AIRDOX_Model_Benchmark.ipynb mit Dropdowns, Hardwareerkennung, Preflights, 50%-Budgetwächter, Paarvergleich, Drive-Checkpoints und Wiederaufnahme nach Abbruch.",
       "blocking": true,
-      "status": "Offen"
+      "status": "Bestanden"
     },
     {
       "id": "AC-07",

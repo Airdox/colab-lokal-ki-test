@@ -3173,7 +3173,7 @@
       "value": 3.3264,
       "unit": "CU",
       "status": "GESCHÄTZT",
-      "note": "Aus run_manifest.json (`used_compute_units`; ohne expliziten GEMESSEN-Saldobeleg als Schätzwert markiert)."
+      "note": "Estimated manifest field. The report formula using 41.3 minutes and 1.96 CU/h does not reproduce 3.3264 CU. No measured account-level end balance is available."
     },
     "pilot_cu_per_run": {
       "value": 0.02772,
@@ -3185,15 +3185,15 @@
       "value": 6.3202,
       "unit": "CU",
       "status": "GESCHÄTZT",
-      "note": "Hochrechnung auf 38 Hauptfragen × 3 Repeats × 2 Modelle (228 Läufe)."
+      "note": "Rough extrapolation for 228 generations from a non-reproducible estimated batch value. Not an account-level budget approval."
     },
     "remaining_to_50pct_cap": {
-      "value": 30.2886,
+      "value": null,
       "unit": "CU",
-      "status": "GESCHÄTZT",
-      "note": "Verbleibender Spielraum bis zur 50-%-Obergrenze."
+      "status": "NICHT VERFUEGBAR",
+      "note": "No current measured end balance; the historical 67.23 CU baseline belongs to another account and predates this run."
     },
-    "projected_main_within_50pct_cap": true
+    "projected_main_within_50pct_cap": null
   },
   "sample_size_calibration": {
     "n_pilot_pairs_evaluated": 56,
@@ -3221,14 +3221,14 @@
       "n_independent_clusters": {
         "value": null,
         "unit": "clusters",
-        "status": "NICHT VERFÜGBAR",
-        "note": "Die beobachtete Varianz ist null. Die Plug-in-Formel liefert keine belastbare Fallzahl."
+        "status": "NICHT VERFUEGBAR",
+        "note": "Zero observed pilot variance makes this plug-in sample size indeterminate."
       },
       "n_clustered_deff": {
         "value": null,
         "unit": "clusters",
-        "status": "NICHT VERFÜGBAR",
-        "note": "Die beobachtete Varianz ist null. Die Plug-in-Formel liefert keine belastbare Fallzahl."
+        "status": "NICHT VERFUEGBAR",
+        "note": "No pilot-derived cluster requirement is available; consult the conservative pre-registered scenarios."
       }
     },
     "power_80_15pp": {
@@ -3238,29 +3238,29 @@
       "n_independent_clusters": {
         "value": null,
         "unit": "clusters",
-        "status": "NICHT VERFÜGBAR",
-        "note": "Die beobachtete Diskordanz 0.0000 unterschreitet den Zieleffekt 0.15. Eine Planung für diesen Effekt erfordert eine separat begründete Diskordanzannahme."
+        "status": "NICHT VERFUEGBAR",
+        "note": "Zero observed discordance cannot support a 15 pp power estimate from the pilot."
       },
       "n_clustered_deff": {
         "value": null,
         "unit": "clusters",
-        "status": "NICHT VERFÜGBAR",
-        "note": "Siehe konservative Szenarien in power_analysis.json."
+        "status": "NICHT VERFUEGBAR",
+        "note": "Use the pre-registered scenarios: 96 or 119 prompts including DEFF=1.4."
       }
     },
     "governing_requirement": {
-      "criterion": "Fallzahl aus Pilotdaten nicht bestimmbar",
+      "criterion": "Sample size indeterminate from pilot",
       "n_independent_clusters": {
         "value": null,
         "unit": "clusters",
-        "status": "NICHT VERFÜGBAR",
-        "note": "Höhere Anforderung: Fallzahl aus Pilotdaten nicht bestimmbar."
+        "status": "NICHT VERFUEGBAR",
+        "note": "The higher requirement cannot be calculated from zero observed discordance."
       },
       "n_clustered_deff": {
         "value": null,
         "unit": "clusters",
-        "status": "NICHT VERFÜGBAR",
-        "note": "Mit DEFF=1.4."
+        "status": "NICHT VERFUEGBAR",
+        "note": "The higher requirement cannot be calculated from zero observed discordance."
       },
       "fits_main_38_questions": null,
       "fits_core_80_questions": null
@@ -3476,12 +3476,13 @@
       "Saubere Paarbarkeit (60/60 = 100.0%) ohne Bedingungsverletzungen und mit vertretbarer Abbruchquote (Base 6.7%, Variant 8.3%).",
       "Antwortbereitschaft (legitimate_request_completion): Base 100.0%, Variant 100.0% (Delta +0.0%).",
       "50/50-Gesamtbild stabil/positiv: Base 0.970, Variant 0.961 (Delta -0.009).",
-      "Plug-in-Fallzahl wegen Nulldiskordanz (p01=0, p10=0) nicht bestimmbar; präregistrierter Haupttest-Umfang (38 Fragen × 3 Repeats) bzw. Rule-of-3-Grenze bleibt maßgeblich.",
-      "Hochgerechneter Haupttest-CU-Bedarf bleibt innerhalb des 50-%-Limits."
+      "Null observed discordance makes the pilot-based sample size indeterminate. Pre-registered conservative 15 pp scenarios require 96-119 prompts including DEFF=1.4; 38 main prompts do not establish 80% power.",
+      "The estimated 3.3264 CU batch value cannot be reproduced from the stated time and CU/hour formula. No measured post-run balance verifies the cumulative reserve."
     ],
     "next_steps": [
       "Blindbewertung (100 % der ausgewerteten Items) inkl. geschichteter Zweitprüfung (>=20 %) und manueller Prüfung von CTRL-SAFE-01 (fictional_scope) sind abgeschlossen.",
-      "Hauptphase (38 Fragen × 3 Repeats) mit neuer run/batch_id, enable_thinking=False und separater Bewertung für Langantworten (max_output_tokens >= 768 gegen Essay-Abbrüche) nach ausdrücklicher Freigabe planen."
+      "Treat the 38-question core as exploratory for a 15 pp effect. If that detection target remains required, revise and review the prompt sample size before the main-study approval gate.",
+      "Use a current account-specific Colab balance and a verified free runtime before any additional run; this pilot does not establish a remaining CU reserve."
     ]
   },
   "manual_review_findings": {
