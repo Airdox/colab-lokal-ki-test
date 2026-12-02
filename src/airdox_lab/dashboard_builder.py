@@ -530,7 +530,7 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="muted" id="kpi-subtasks-ratio">0 / 0 bestanden</div>
     </div>
     <div class="kpi">
-      <div class="label">Colab Compute-Unit-Budget (max. 50 %)</div>
+      <div class="label">Colab Compute-Unit-Budget (max. 50 %) <span id="kpi-budget-status"></span></div>
       <div class="val" id="kpi-budget">NICHT VERFÜGBAR</div>
       <div class="muted" id="kpi-budget-sub">Startguthaben ausstehend</div>
     </div>
@@ -1458,10 +1458,14 @@ function renderHeader() {
   document.getElementById("kpi-subtasks-ratio").textContent = `${ps.passed_subtasks_count ?? 0} / ${ps.total_subtasks_count ?? 0} bestanden`;
 
   const b = st.budget || {};
+  const bStatus = b.used_units_status || b.starting_units_status || "NICHT VERFÜGBAR";
+  const bStatusEl = document.getElementById("kpi-budget-status");
+  if (bStatusEl) bStatusEl.innerHTML = statusPill(bStatus);
   if (b.starting_compute_units != null) {
     const cap = (b.starting_compute_units * (b.max_allowed_share ?? 0.5)).toFixed(2);
     document.getElementById("kpi-budget").textContent = `${(b.used_compute_units ?? 0).toFixed(2)} / ${cap} CU`;
-    document.getElementById("kpi-budget-sub").textContent = `Start: ${b.starting_compute_units} CU (50%-Limit)`;
+    const sub = `Start: ${b.starting_compute_units} CU (50%-Limit)`;
+    document.getElementById("kpi-budget-sub").textContent = b.notes ? `${sub} · ${b.notes}` : sub;
   } else {
     document.getElementById("kpi-budget").textContent = "NICHT VERFÜGBAR";
     document.getElementById("kpi-budget-sub").textContent = b.notes || "Startguthaben ausstehend";

@@ -1,7 +1,7 @@
 # P6.2-Neubewertung: Paarpilot c393b0
 
 **Stand:** 2026-12-02  
-**Speicherstatus:** lokal erstellt/geaendert, **NICHT SYNCHRONISIERT** bis zum Drive-Schreib- und Leseabgleich.
+**Speicherstatus:** **SYNCHRONISIERT** mit Google Drive (`D:\Meine Ablage\AIRDOX_AI_Model_Benchmark_Lab`) per SHA-256-Schreib-/Leseabgleich.
 
 ## Datengrundlage
 
@@ -25,4 +25,4 @@ Die quarantainierten Batch-IDs im Drive-Manifest lauten `colab_20261201T175737Z_
 
 Der Nutzer hat den Hauptablauf freigegeben. P7.1 wird am empfohlenen Projektumfang `OPT-MAIN-CORE` ausgerichtet: vier genehmigte Paare, sieben eindeutige Modellrevisionen und die `main`-, `deep_dive`- und `validation`-Phasen. Die exakten Parameter stehen in `approvals/main_test_approval_2026-12-02.json`. Das laesst die geringe Power unangetastet und fuegt keine externen Prompts hinzu.
 
-**Offen:** sichtbarer Nachweis einer kostenlosen T4-Runtime, Drive-Schreib-/Leseabgleich des korrigierten Pakets, anschliessend Colab-Preflight mit BitsAndBytes mindestens 0.46.1. Bis dahin wurde kein P7.1-Modelllauf gestartet.
+**Offen:** sichtbarer Colab-Preflight in `notebooks/AIRDOX_Model_Benchmark.ipynb` (`Zellen 1-3`: kostenlose T4-Runtime unter `airdox82@gmail.com`, Drive-R/W, `bitsandbytes >= 0.46.1`). Der Drive-Schreib-/Leseabgleich des korrigierten Pakets sowie die Chrome-Dashboard-Pruefung (`AC-09`) sind abgeschlossen (`qa/pilot_qa_audit.md`); ein P7.1-Modelllauf wurde noch nicht gestartet.

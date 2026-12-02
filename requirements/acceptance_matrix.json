@@ -76,7 +76,7 @@
       "category": "Interaktives Offline-Dashboard",
       "criterion": "Eigenständige Offline-HTML-Datei mit Bereichen A-K, Datenstatus-Badges, ehrlicher Offline-Kennzeichnung, JSON-Import und XSS-Schutz.",
       "blocking": true,
-      "status": "Offen"
+      "status": "Bestanden"
     },
     {
       "id": "AC-10",

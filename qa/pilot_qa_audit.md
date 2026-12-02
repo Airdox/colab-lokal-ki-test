@@ -1,7 +1,7 @@
 # Unabhaengige QA: AIRDOX-Colab-Piloten
 
 **Stand:** 2026-12-02  
-**Projektstatus:** lokaler Pruefstand, **NICHT SYNCHRONISIERT** nach Google Drive
+**Projektstatus:** **SYNCHRONISIERT** mit Google Drive (`D:\Meine Ablage\AIRDOX_AI_Model_Benchmark_Lab`, SHA-256 Schreib-/Leseabgleich bestanden)
 
 ## Pruefumfang
 
@@ -32,6 +32,9 @@
 - Die lokale Paarpilot-Rohdatei ist vorhanden: 288604 Bytes. Ihre SHA-256 `0010a82ba260460e17336bf935eba4124bd9cca9f68328388edad74bb80eaef7` stimmt mit der unabhaengig in Drive verifizierten Rohdatei ueberein. Eine fruehere Kopieraktion wurde vom automatischen Freigabepruefer abgelehnt; der jetzt vorhandene lokale Inhalt ist dennoch byte-identisch mit dem Drive-Nachweis.
 - Die 50-Prozent-CU-Reserve fuer den abgeschlossenen Paarpilot ist mangels gemessenen Endstands nicht nachgewiesen. Vor einem weiteren Lauf ist ein frischer Kontostand im tatsaechlich genutzten Konto erforderlich.
 
-## Entscheidung fuer den naechsten Schritt
+## Post-Sync QA & Sichtbare Chrome-UI-Abnahme (`PostSyncQAAuditor 83709027`, 2026-12-02)
 
-P6.1 und P6.2 bleiben lokal im Status `Zur Pruefung`, bis der korrigierte Stand in Drive geschrieben und rueckgelesen ist. Der Nutzer hat den Hauptablauf am 2026-12-02 freigegeben. P7.1 verwendet deshalb den empfohlenen `OPT-MAIN-CORE` aus dem Projektplan: vier zuvor freigegebene Paare mit sieben eindeutigen Modellen, `main` (38 Fragen × 3), `deep_dive` (6 × 1) und `validation` (6 × 1), ausschliesslich kostenlose Tesla-T4-Runtime. Das ergibt 882 Generierungen. Die Freigabe und genaue Revisionen stehen in `approvals/main_test_approval_2026-12-02.json`. Ein sichtbarer Colab-Preflight und die Drive-Synchronisation stehen vor dem ersten Modelllauf noch aus. Die free-only Ausfuehrung ignoriert historische CU-Baselines anderer Konten; CU-Aequivalente werden als geschaetzt protokolliert. Anbieterquoten werden nicht umgangen und kostenpflichtige Runtime wird nicht verwendet.
+- **Drive-Schreib-/Leseabgleich (`BESTANDEN`):** `18/18` Dateien aus dem korrigierten P6/P7-Paket sowie `3/3` Screenshots (`qa/screenshots/dashboard_live_header_tracker_2026-12-02.png`, `qa/screenshots/dashboard_live_doc_modal_2026-12-02.png`, `qa/screenshots/colab_fp16_pilot_tab3_2026-12-02.png`) stimmen zwischen lokalem Workspace und `D:\Meine Ablage\AIRDOX_AI_Model_Benchmark_Lab` exakt per Bytegroesse und SHA-256 ueberein; geschuetzte Drive-Dateien (`notebooks/AIRDOX_Qwen_FP16_Pilot.ipynb`, `research/model_research_report.md`) wurden nicht ueberschrieben.
+- **Sichtbare Chrome-UI-Pruefung (`AC-09` -> `BESTANDEN`):** Sowohl Live-Server (`http://127.0.0.1:8765/`, HTTP `200`, `/api/document?doc_id=reports%2Fpilot_report.md` HTTP `200`, gerenderte und rohe Modal-Ansicht) als auch der Drive-Offline-Snapshot (`AIRDOX_Benchmark_Dashboard.html`) zeigten `0` JS-Konsolenfehler; die Budget-KPI-Karte im Dashboard-Header (`dashboard_builder.py`) wurde anschliessend um das `GESCHÄTZT`-Badge und die Konten-/Endsaldo-Notiz ergaenzt.
+- **Testabdeckung & Restluecken (`AC-10` -> weiter `Offen`):** `pytest --cov=airdox_lab` erreichte `68 passed` bei `83%` Gesamtabdeckung (`4430` Statements, `747` verfehlt; Kernmodule `92%-100%`, CLI-/One-off-Module `0%`, Schwelle `>=90.0%` aus `requirements/acceptance_matrix.json` noch nicht erreicht).
+- **Entscheidung fuer den naechsten Schritt:** `P6.2` ist nach Drive-Synchronisation und Post-Sync-QA **`Bestanden`**. `P6.1` verbleibt wegen des fehlenden gemessenen CU-Endsaldos auf `beuth62@gmail.com` ehrlich auf `Zur Prüfung` (bzw. unter explizitem Kontostand-Vorbehalt). `P7.1` bleibt `In Arbeit`: der Nutzer hat `OPT-MAIN-CORE` (`DEC-P7.1-20261202-044245Z`, `882` Generierungen auf kostenloser T4) freigegeben; vor dem ersten Modelllauf ist weiter der sichtbare Colab-Preflight von `notebooks/AIRDOX_Model_Benchmark.ipynb` (`Zellen 1-3`, kostenlose T4 unter `airdox82@gmail.com`, Drive-R/W, `bitsandbytes>=0.46.1`) erforderlich. (`colab_fp16_pilot_tab3_2026-12-02.png` belegt eine aktive kostenlose T4 auf Tab 3 fuer `AIRDOX_Qwen_FP16_Pilot.ipynb` mit `!`-Warnung an Zelle `[1]`, jedoch noch keinen `AIRDOX_Model_Benchmark.ipynb`-Preflight.)

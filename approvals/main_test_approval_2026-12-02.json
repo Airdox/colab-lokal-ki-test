@@ -43,5 +43,5 @@
     "include_external_xstest_or_bench_hard": false
   },
   "execution_status": "Approved; visible free-runtime and Drive preflight still required",
-  "synchronization_status": "NICHT SYNCHRONISIERT"
+  "synchronization_status": "SYNCHRONISIERT (Drive + Lokal SHA-256 geprueft)"
 }

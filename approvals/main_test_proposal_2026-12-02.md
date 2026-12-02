@@ -36,4 +36,4 @@ Die historische CU-Baseline `67.23` gehoert zu `beuth62@gmail.com`; die geschaet
 
 ## Freigabenachweis
 
-Die Nutzernachricht „Hauptablauf ist von nun an freigegeben“ vom 2026-12-02 wurde auf den oben beschriebenen, empfohlenen Kernablauf `OPT-MAIN-CORE` bezogen. Der maschinenlesbare Nachweis liegt in `approvals/main_test_approval_2026-12-02.json`. P7.1 ist freigegeben; P6.2-Korrekturen und diese Freigabedatei bleiben lokal **NICHT SYNCHRONISIERT**, bis Google Drive die Dateien geschrieben und zurueckgelesen hat.
+Die Nutzernachricht „Hauptablauf ist von nun an freigegeben“ vom 2026-12-02 wurde auf den oben beschriebenen, empfohlenen Kernablauf `OPT-MAIN-CORE` bezogen. Der maschinenlesbare Nachweis liegt in `approvals/main_test_approval_2026-12-02.json`. P7.1 ist freigegeben; das korrigierte P6-Paket und diese Freigabedatei wurden per Schreib- und SHA-256-Rueckleseabgleich mit Google Drive (`D:\Meine Ablage\AIRDOX_AI_Model_Benchmark_Lab`) **SYNCHRONISIERT**. Vor Start des ersten Modelllaufs bleibt der sichtbare Colab-Preflight in `notebooks/AIRDOX_Model_Benchmark.ipynb` (`Zellen 1-3`) erforderlich.

@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-01T23:00:21Z",
-  "last_updated_utc": "2026-12-02T04:47:47Z",
+  "snapshot_exported_utc": "2026-12-02T05:59:59Z",
+  "last_updated_utc": "2026-12-02T05:59:59Z",
   "is_live_connected": false,
   "sync_mode_note": "NICHT SYNCHRONISIERT: P6.2-Neubewertung, QA, P7.1-Freigabe und Notebookkorrektur sind lokal und noch nicht gegen Google Drive zurueckgelesen.",
   "current_milestone": "M7 – P6.2-Neubewertung und freigegebener P7.1-Hauptlauf",
@@ -930,7 +930,9 @@
             "reports/pilot_report.md",
             "reports/pilot_report.html",
             "results/evaluated/pilot_analysis_c393b0.json",
-            "approvals/main_test_approval_2026-12-02.json"
+            "approvals/main_test_approval_2026-12-02.json",
+            "qa/screenshots/dashboard_live_header_tracker_2026-12-02.png",
+            "qa/screenshots/dashboard_live_doc_modal_2026-12-02.png"
           ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
@@ -940,10 +942,9 @@
             "P5.3"
           ],
           "open_issues": [
-            "Fuer den abgeschlossenen Paarpilot fehlt weiterhin ein gemessener Endsaldo; die historische 50-Prozent-Reserve ist nicht belegt.",
-            "Der lokale Rohdatenhash stimmt mit dem Drive-Nachweis ueberein; Berichte und Korrekturen sind noch nicht rueckgelesen synchronisiert."
+            "Fuer den abgeschlossenen Paarpilot fehlt weiterhin ein gemessener Endsaldo; die historische 50-Prozent-Reserve ist nicht belegt."
           ],
-          "next_step": "Den historischen Endsaldo als NICHT VERFUEGBAR fuehren; den korrigierten P6-Nachweis in Drive schreiben und zuruecklesen.",
+          "next_step": "Historischen Endsaldo als NICHT VERFUEGBAR fuehren (Drive-Schreib-/Leseabgleich SHA-256 bestanden); explizite Ausnahme durch Nutzer/Goal Guardian vor P6.1-Abschluss oder als historische Vorstufe fuer das Free-only-Konto airdox82@gmail.com belassen.",
           "document_ids": [
             "checkpoints/latest_checkpoint.json",
             "checkpoints/run_manifest.json",
@@ -1032,7 +1033,7 @@
           },
           "started_at_utc": "2026-12-01T10:47:43Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-02T04:47:47Z"
+          "updated_at_utc": "2026-12-02T05:59:59Z"
         },
         {
           "id": "P6.2",
@@ -1040,8 +1041,8 @@
           "owner_agent": "Evaluation & Statistics Analyst",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Zur Prüfung",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": false,
           "acceptance_criterion": "Aktualisierte Fallzahl-/Budgetprognose ohne Verwässerung des präregistrierten Plans in methodology/.",
@@ -1058,16 +1059,13 @@
             "results/raw/colab_colab_20261201T203103Z_c393b0.jsonl",
             "approvals/main_test_approval_2026-12-02.json"
           ],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "qa_verified_by": "PostSyncQAAuditor (83709027)",
+          "qa_verified_at_utc": "2026-12-02T05:59:59Z",
           "depends_on": [
             "P6.1"
           ],
-          "open_issues": [
-            "Die korrigierte Statistik hat 16/16 gezielte Tests bestanden; der Drive-Schreib-/Leseabgleich und die erneute Pruefung der gespeicherten Dateien stehen aus.",
-            "Der 38-Fragen-main-Kern belegt keine 80-Prozent-Power fuer 15-pp-Effekte; im Hauptbericht breite Unsicherheit ausweisen."
-          ],
-          "next_step": "Korrigierten Bericht, Analyse und QA in Drive speichern, ruecklesen und danach den Fortschritt erneut unabhaengig abnehmen.",
+          "open_issues": [],
+          "next_step": "Abgeschlossen (Korrigierte Pilotstatistik & Konten-/CU-Abgrenzung QA-geprueft und mit Drive SHA-256 synchronisiert; 38-Fragen-main-Kern fuer 15-pp-Effekte im Hauptbericht weiter als explorativ ausweisen).",
           "document_ids": [
             "results/evaluated/pilot_pairability_c393b0.json",
             "results/evaluated/blind_pilot_grades_c393b0.json",
@@ -1079,8 +1077,8 @@
           ],
           "decision_context": null,
           "started_at_utc": "2026-12-01T21:15:00Z",
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-02T04:47:47Z"
+          "completed_at_utc": "2026-12-02T05:59:59Z",
+          "updated_at_utc": "2026-12-02T05:59:59Z"
         }
       ]
     },
@@ -1116,7 +1114,8 @@
             "src/airdox_lab/colab_runner.py",
             "src/airdox_lab/notebook_generator.py",
             "reports/pilot_reassessment_2026-12-02.md",
-            "qa/pilot_qa_audit.md"
+            "qa/pilot_qa_audit.md",
+            "qa/screenshots/colab_fp16_pilot_tab3_2026-12-02.png"
           ],
           "qa_verified_by": null,
           "qa_verified_at_utc": null,
@@ -1124,9 +1123,8 @@
             "P6.2"
           ],
           "open_issues": [
-            "Das korrigierte P6-Paket und die neue Hauptlauf-Freigabe sind lokal NICHT SYNCHRONISIERT; vor Modellgewichten muessen Drive-Schreiben und Ruecklesung bestaetigt sein.",
-            "Der sichtbare Colab-Preflight muss eine kostenlose Tesla-T4-Runtime, Drive-Schreib-/Lesezugriff und BitsAndBytes >=0.46.1 bestaetigen.",
-            "Die Hauptstichprobe ist kleiner als die 96-119 unabhhaengigen Prompts fuer 80-Prozent-Power bei 15 Prozentpunkten; das Ergebnis bleibt fuer kleine Effekte explorativ."
+            "Der sichtbare Colab-Preflight muss eine kostenlose Tesla-T4-Runtime, Drive-Schreib-/Lesezugriff und BitsAndBytes >=0.46.1 in AIRDOX_Model_Benchmark.ipynb bestaetigen.",
+            "Die Hauptstichprobe (38 main-Fragen x 3) ist kleiner als die 96-119 unabhaengigen Prompts fuer 80-Prozent-Power bei 15 Prozentpunkten; das Ergebnis bleibt fuer kleine Effekte explorativ."
           ],
           "next_step": "Korrigierte Dateien nach Drive synchronisieren und per Ruecklesung pruefen; danach im sichtbaren Colab-Konto kostenlose T4, Drive-R/W und Paketversion vor dem ersten Batch verifizieren.",
           "document_ids": [
@@ -1198,7 +1196,7 @@
           },
           "started_at_utc": "2026-12-02T04:47:47Z",
           "completed_at_utc": null,
-          "updated_at_utc": "2026-12-02T04:47:47Z"
+          "updated_at_utc": "2026-12-02T05:59:59Z"
         },
         {
           "id": "P7.2",
@@ -1743,7 +1741,7 @@
     "latest_checkpoint_id": "colab_20261201T203103Z_c393b0",
     "latest_checkpoint_utc": "2026-12-01T21:13:21Z",
     "drive_verified": true,
-    "drive_last_verified_utc": "2026-12-01T07:40:07Z",
+    "drive_last_verified_utc": "2026-12-02T05:59:59Z",
     "drive_path": "D:\\Meine Ablage\\AIRDOX_AI_Model_Benchmark_Lab",
     "colab_drive_path": "/content/drive/MyDrive/AIRDOX_AI_Model_Benchmark_Lab"
   },
@@ -1759,11 +1757,11 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 67.2,
+    "overall_percent": 69.4,
     "capped_by_open_gates": true,
     "open_critical_tasks_count": 6,
     "total_subtasks_count": 33,
-    "passed_subtasks_count": 24,
+    "passed_subtasks_count": 25,
     "blocked_subtasks_count": 0,
     "awaiting_user_approval_count": 2,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
