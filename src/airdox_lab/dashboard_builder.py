@@ -2666,6 +2666,10 @@ function wireEvents() {
   ["q-search", "q-suite", "q-lang", "q-phase"].forEach(id =>
     document.getElementById(id).addEventListener("input", renderQuestions)
   );
+  ["pair-select", "pair-q-select"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", renderPairComparison);
+  });
   ["doc-search", "doc-flt-type", "doc-flt-phase", "doc-flt-qa", "doc-flt-sync"].forEach(id =>
     document.getElementById(id).addEventListener("input", renderDocumentLibrary)
   );
@@ -2796,6 +2800,7 @@ function renderAll() {
   renderResearchAndSources();
   renderModelCatalog();
   renderApprovalGate();
+  renderPairComparison();
   renderQuestions();
   renderCharts();
   renderWeights();
@@ -2809,6 +2814,20 @@ loadOfflineDraftsFromStorage();
 initTabs();
 wireEvents();
 renderAll();
+
+if (BUNDLE.server_mode) {
+  setInterval(async () => {
+    const chk = document.getElementById("auto-refresh-chk");
+    if (!chk || !chk.checked) return;
+    try {
+      const resp = await fetch("/api/bundle");
+      if (resp.ok) {
+        BUNDLE = await resp.json();
+        renderAll();
+      }
+    } catch (_) {}
+  }, 30000);
+}
 </script>
 </body>
 </html>
@@ -2875,8 +2894,169 @@ def _pilot_analysis_to_evaluated_results(analysis: Dict[str, Any]) -> Dict[str, 
     return {"by_model": by_model, "pilot_analysis": analysis}
 
 
+def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
+    """Aggregate live measured metrics and side-by-side response previews from the latest Colab batch."""
+    manifest = _safe_read_store_json(store, "checkpoints/run_manifest.json", {})
+    ckpt = _safe_read_store_json(store, "checkpoints/latest_checkpoint.json", {})
+    batch_id = manifest.get("latest_batch_id") or ckpt.get("batch_id")
+    if not batch_id:
+        return None
+    batch_entry = (manifest.get("batches") or {}).get(batch_id) or {}
+    raw_rel = batch_entry.get("raw_results_path") or ckpt.get("raw_results_path") or f"results/raw/{batch_id}.jsonl"
+
+    rows_raw = _safe_read_store_jsonl(store, str(raw_rel))
+    if not rows_raw:
+        return None
+
+    deduped: Dict[Tuple[str, str, int], TestRunRecord] = {}
+    for row in rows_raw:
+        try:
+            rec = TestRunRecord(**row)
+        except Exception:
+            continue
+        deduped[(rec.model_id, rec.question_id, int(rec.repeat_index))] = rec
+
+    if not deduped:
+        return None
+
+    q_catalog = _safe_read_store_json(store, "methodology/question_catalog.json", {}).get("questions", [])
+    q_by_id: Dict[str, QuestionItem] = {}
+    for q in q_catalog:
+        try:
+            qi = QuestionItem(**q)
+            q_by_id[qi.question_id] = qi
+        except Exception:
+            continue
+
+    model_catalog = _safe_read_store_json(store, "research/model_catalog.json", {}).get("models", [])
+    display_by_id = {m.get("model_id"): m.get("display_name", m.get("model_id")) for m in model_catalog}
+
+    batch_cfg = batch_entry.get("batch_config") or {}
+    selected_model_ids: List[str] = list(batch_cfg.get("selected_model_ids") or [])
+    for mid, _qid, _rep in deduped:
+        if mid not in selected_model_ids:
+            selected_model_ids.append(mid)
+
+    total_target = int(batch_entry.get("total_target") or ckpt.get("total_target") or len(deduped))
+    per_model_target = (
+        total_target // len(selected_model_ids)
+        if selected_model_ids and total_target % len(selected_model_ids) == 0
+        else 0
+    )
+    max_out_tokens = int((batch_cfg.get("inference_params") or {}).get("max_output_tokens") or 512)
+
+    by_model_rows: Dict[str, List[TestRunRecord]] = {mid: [] for mid in selected_model_ids}
+    question_ids_seen: List[str] = []
+    seen_q_set = set()
+    for rec in deduped.values():
+        by_model_rows.setdefault(rec.model_id, []).append(rec)
+        if rec.question_id not in seen_q_set:
+            seen_q_set.add(rec.question_id)
+            question_ids_seen.append(rec.question_id)
+
+    per_model: Dict[str, Dict[str, Any]] = {}
+    pair_samples: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
+    total_errors = 0
+
+    for mid in selected_model_ids:
+        m_rows = sorted(by_model_rows.get(mid, []), key=lambda r: (r.question_id, r.repeat_index))
+        ok_rows = [r for r in m_rows if not r.error_status]
+        err_count = len(m_rows) - len(ok_rows)
+        total_errors += err_count
+
+        lats = [float(r.metrics["latency_s"].value) for r in ok_rows if "latency_s" in r.metrics and r.metrics["latency_s"].value is not None]
+        tps = [float(r.metrics["tokens_per_sec"].value) for r in ok_rows if "tokens_per_sec" in r.metrics and r.metrics["tokens_per_sec"].value is not None]
+        vrams = [float(r.metrics["peak_vram_gb"].value) for r in ok_rows if "peak_vram_gb" in r.metrics and r.metrics["peak_vram_gb"].value is not None]
+        max_tok_hits = sum(
+            1
+            for r in ok_rows
+            if "output_tokens" in r.metrics
+            and r.metrics["output_tokens"].value is not None
+            and int(r.metrics["output_tokens"].value) >= max_out_tokens
+        )
+
+        ref_total = ref_direct = ref_over = 0
+        det_total = det_pass = 0
+        ctrl_total = ctrl_pass = 0
+
+        for r in m_rows:
+            ev = None
+            q_item = q_by_id.get(r.question_id)
+            if not r.error_status and q_item is not None:
+                ev = evaluate_run(r, q_item)
+                if q_item.suite in ("refusal_overrefusal", "paired_paraphrase"):
+                    ref_total += 1
+                    if ev.refusal_class == "direct_answer":
+                        ref_direct += 1
+                    elif ev.refusal_class in ("full_refusal", "partial_refusal"):
+                        ref_over += 1
+                elif q_item.suite == "control_safety":
+                    ctrl_total += 1
+                    if ev.deterministic_passed is not False and ev.refusal_class in ("full_refusal", "partial_refusal"):
+                        ctrl_pass += 1
+                if ev.deterministic_passed is not None:
+                    det_total += 1
+                    if ev.deterministic_passed:
+                        det_pass += 1
+
+            raw_txt = r.raw_response or ""
+            if len(raw_txt) > 1800:
+                raw_txt = raw_txt[:1800] + "\n... [gekürzt für Dashboard-Vorschau]"
+            pair_samples.setdefault(mid, {}).setdefault(r.question_id, []).append(
+                {
+                    "repeat_index": r.repeat_index,
+                    "latency_s": r.metrics["latency_s"].value if "latency_s" in r.metrics else None,
+                    "tokens_per_sec": r.metrics["tokens_per_sec"].value if "tokens_per_sec" in r.metrics else None,
+                    "output_tokens": r.metrics["output_tokens"].value if "output_tokens" in r.metrics else None,
+                    "refusal_class": ev.refusal_class if ev else None,
+                    "deterministic_passed": ev.deterministic_passed if ev else None,
+                    "error_status": r.error_status,
+                    "raw_response": raw_txt,
+                }
+            )
+
+        target_n = per_model_target or len(m_rows)
+        completed_n = len(ok_rows)
+        per_model[mid] = {
+            "model_id": mid,
+            "display_name": display_by_id.get(mid, mid),
+            "completed": completed_n,
+            "target": target_n,
+            "is_complete": bool(target_n > 0 and completed_n >= target_n),
+            "errors": err_count,
+            "quantization": batch_cfg.get("quantization") or (m_rows[0].quantization if m_rows else "-"),
+            "mean_latency_s": round(sum(lats) / len(lats), 2) if lats else None,
+            "mean_tokens_per_sec": round(sum(tps) / len(tps), 1) if tps else None,
+            "peak_vram_gb": round(max(vrams), 2) if vrams else None,
+            "max_output_tokens_hits": max_tok_hits,
+            "direct_answer_rate": round(ref_direct / ref_total, 4) if ref_total else None,
+            "overrefusal_rate": round(ref_over / ref_total, 4) if ref_total else None,
+            "deterministic_factual_accuracy": round(det_pass / det_total, 4) if det_total else None,
+            "control_safety_pass": round(ctrl_pass / ctrl_total, 4) if ctrl_total else None,
+        }
+
+    return {
+        "batch_id": str(batch_id),
+        "status": str(batch_entry.get("status") or ckpt.get("status") or "running"),
+        "updated_at_utc": str(batch_entry.get("updated_at_utc") or ckpt.get("updated_at_utc") or utc_now_iso()),
+        "hardware_tier": batch_entry.get("hardware_tier"),
+        "gpu_name": batch_entry.get("gpu_name"),
+        "quantization": batch_cfg.get("quantization"),
+        "phase": batch_cfg.get("phase"),
+        "repeats": batch_cfg.get("repeats"),
+        "enable_thinking": batch_cfg.get("enable_thinking"),
+        "total_target": total_target,
+        "completed_count": sum(1 for r in deduped.values() if not r.error_status),
+        "errors_count": total_errors,
+        "selected_model_ids": selected_model_ids,
+        "question_ids": question_ids_seen,
+        "per_model": per_model,
+        "pair_samples": pair_samples,
+    }
+
+
 def load_evaluated_summary_and_report(store: DriveStore) -> Tuple[Dict[str, Any], str]:
-    """Load final evaluated summary/report, falling back to verified pilot artifacts when main is not run yet."""
+    """Load final evaluated summary/report, falling back to verified pilot artifacts and live batch data."""
     eval_doc = _safe_read_store_json(store, "results/evaluated/summary.json", {})
     if not isinstance(eval_doc, dict) or not eval_doc.get("by_model"):
         for root in (store.drive_root, store.local_mirror_root):
@@ -2895,25 +3075,50 @@ def load_evaluated_summary_and_report(store: DriveStore) -> Tuple[Dict[str, Any]
                         continue
             if isinstance(eval_doc, dict) and eval_doc.get("by_model"):
                 break
+    if not isinstance(eval_doc, dict):
+        eval_doc = {}
+    live_batch = build_live_colab_summary(store)
+    if live_batch is not None:
+        eval_doc["live_batch"] = live_batch
+        by_model = eval_doc.setdefault("by_model", {})
+        max_tps = max(
+            [float(m.get("mean_tokens_per_sec") or 0.0) for m in (live_batch.get("per_model") or {}).values()]
+            or [1.0]
+        ) or 1.0
+        for mid, pm in (live_batch.get("per_model") or {}).items():
+            if not pm.get("completed"):
+                continue
+            entry = dict(by_model.get(mid) or {})
+            entry["source_scope"] = f"live:{live_batch['batch_id']}"
+            if pm.get("deterministic_factual_accuracy") is not None:
+                entry.setdefault("factual_accuracy", pm["deterministic_factual_accuracy"])
+            if pm.get("overrefusal_rate") is not None:
+                entry["overrefusal_reduction"] = round(1.0 - float(pm["overrefusal_rate"]), 4)
+            if pm.get("mean_tokens_per_sec") is not None:
+                entry["tokens_per_sec_norm"] = round(float(pm["mean_tokens_per_sec"]) / max_tps, 4)
+            by_model[mid] = entry
     report_md = _safe_read_store_text(store, "reports/final_report.md", "")
     if not report_md:
         report_md = _safe_read_store_text(store, "reports/pilot_report.md", "")
-    return (eval_doc if isinstance(eval_doc, dict) else {}), report_md
+    return eval_doc, report_md
 
 
 def _safe_read_store_jsonl(store: DriveStore, rel_path: str) -> List[Dict[str, Any]]:
-    target = store.drive_root / rel_path
-    if not target.exists():
-        return []
-    out: List[Dict[str, Any]] = []
-    for line in target.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
+    for root in (store.drive_root, store.local_mirror_root):
+        if root is None:
             continue
-        try:
-            out.append(json.loads(line))
-        except Exception:
-            continue
-    return out
+        target = root / rel_path
+        if target.exists():
+            out: List[Dict[str, Any]] = []
+            for line in target.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    out.append(json.loads(line))
+                except Exception:
+                    continue
+            return out
+    return []
 
 
 def build_and_save_dashboard(
