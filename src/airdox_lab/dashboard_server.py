@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import threading
+import time
 import uuid
 import webbrowser
 from http import HTTPStatus
@@ -450,6 +451,49 @@ def create_dashboard_server(
 ) -> ThreadingHTTPServer:
     """Create a ThreadingHTTPServer serving the live AIRDOX Dashboard and Drive API."""
     write_lock = threading.Lock()
+    cache_lock = threading.Lock()
+    cache: Dict[str, Any] = {"bundle": None, "html_bytes": None, "ts": 0.0, "refreshing": False}
+    cache_ttl_s = 60.0
+
+    seeded = _read_optional_json(store, "dashboard/src/dashboard_bundle.json", None)
+    if isinstance(seeded, dict) and seeded.get("models"):
+        seeded["server_mode"] = True
+        cache["bundle"] = seeded
+        cache["html_bytes"] = render_dashboard_html(seeded).encode("utf-8")
+        cache["ts"] = time.monotonic()
+
+    def _bg_refresh() -> None:
+        try:
+            fresh = build_live_bundle(store)
+            fresh_html = render_dashboard_html(fresh).encode("utf-8")
+            with cache_lock:
+                cache["bundle"] = fresh
+                cache["html_bytes"] = fresh_html
+                cache["ts"] = time.monotonic()
+        except Exception:
+            pass
+        finally:
+            with cache_lock:
+                cache["refreshing"] = False
+
+    def _get_cached_bundle_and_html(force: bool = False) -> tuple[Dict[str, Any], bytes]:
+        with cache_lock:
+            b = cache["bundle"]
+            h = cache["html_bytes"]
+            age = time.monotonic() - float(cache["ts"])
+            if b is not None and h is not None and not force:
+                if age > cache_ttl_s and not cache["refreshing"]:
+                    cache["refreshing"] = True
+                    threading.Thread(target=_bg_refresh, daemon=True).start()
+                return b, h
+        fresh = build_live_bundle(store)
+        fresh_html = render_dashboard_html(fresh).encode("utf-8")
+        with cache_lock:
+            cache["bundle"] = fresh
+            cache["html_bytes"] = fresh_html
+            cache["ts"] = time.monotonic()
+            cache["refreshing"] = False
+        return fresh, fresh_html
 
     class DashboardRequestHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -481,9 +525,8 @@ def create_dashboard_server(
                 return
 
             if path == "/":
-                bundle = build_live_bundle(store)
-                html = render_dashboard_html(bundle).encode("utf-8")
-                self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html)
+                _, html_bytes = _get_cached_bundle_and_html()
+                self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html_bytes)
                 return
 
             if path == "/presentation":
@@ -514,7 +557,7 @@ def create_dashboard_server(
                 return
 
             if path == "/api/bundle":
-                bundle = build_live_bundle(store)
+                bundle, _ = _get_cached_bundle_and_html()
                 self._send_json(HTTPStatus.OK, bundle)
                 return
 
@@ -574,6 +617,11 @@ def create_dashboard_server(
                 except DriveStorageError as exc:
                     self._send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": str(exc)})
                     return
+
+            with cache_lock:
+                cache["bundle"] = None
+                cache["html_bytes"] = None
+                cache["ts"] = 0.0
 
             self._send_json(HTTPStatus.OK, result)
 

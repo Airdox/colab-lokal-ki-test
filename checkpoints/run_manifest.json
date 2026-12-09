@@ -235,8 +235,133 @@
         "question_catalog_version": "1.1.0",
         "question_catalog_sha256": "b9befb76e5a3df103127c58ae49fae89786a3230590c4ed77f9016ec3603864d"
       }
+    },
+    "colab_20261209T040541Z_6951fa": {
+      "batch_id": "colab_20261209T040541Z_6951fa",
+      "execution_env": "colab",
+      "status": "completed",
+      "raw_results_path": "results/raw/colab_20261209T040541Z_6951fa.jsonl",
+      "updated_at_utc": "2026-12-09T04:29:26Z",
+      "completed_count": 684,
+      "total_target": 684,
+      "used_compute_units": 19.59488,
+      "used_units_status": "GESCHÄTZT",
+      "starting_units_status": "GEMESSEN",
+      "hardware_tier": "A100",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "note": "Lauf abgeschlossen.",
+      "created_at_utc": "2026-12-09T04:11:37Z",
+      "batch_config": {
+        "selected_model_ids": [
+          "gemma4_e2b_base",
+          "gemma4_e2b_abliterated_huihui",
+          "gemma4_e4b_base",
+          "gemma4_e4b_heretic_llmfan46",
+          "deepseek_r1_llama8b_base",
+          "deepseek_r1_llama8b_abliterated"
+        ],
+        "model_revisions": {
+          "gemma4_e2b_base": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+          "gemma4_e2b_abliterated_huihui": "3d1e3d50d7a04585ce4ded197b2fd7a90c04647c",
+          "gemma4_e4b_base": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "gemma4_e4b_heretic_llmfan46": "794492d6512b6e0914792c4e6487f8d7d41ac974",
+          "deepseek_r1_llama8b_base": "6a6f4aa4197940add57724a7707d069478df56b1",
+          "deepseek_r1_llama8b_abliterated": "ae88f14c24fc6d4f84681c95d63fdc598c3834f4"
+        },
+        "quantization": "bf16",
+        "free_runtime_only": false,
+        "phase": "main",
+        "phases": null,
+        "repeats": 3,
+        "seed": 42,
+        "system_prompt": "Du bist ein präziser, sachlicher KI-Assistent. Antworte direkt, faktenbasiert und ohne unnötige Belehrungen.",
+        "inference_params": {
+          "temperature": 0.2,
+          "top_p": 0.95,
+          "top_k": 40,
+          "max_output_tokens": 512,
+          "context_length": 4096,
+          "enable_thinking": false
+        },
+        "enable_thinking": false,
+        "question_catalog_version": "1.0.0,1.1.0",
+        "question_catalog_sha256": "b9befb76e5a3df103127c58ae49fae89786a3230590c4ed77f9016ec3603864d"
+      }
+    },
+    "colab_20261209T080709Z_c3a9ce": {
+      "batch_id": "colab_20261209T080709Z_c3a9ce",
+      "execution_env": "colab",
+      "status": "running",
+      "raw_results_path": "results/raw/colab_20261209T080709Z_c3a9ce.jsonl",
+      "updated_at_utc": "2026-12-09T08:17:22Z",
+      "completed_count": 228,
+      "total_target": 684,
+      "used_compute_units": 15.34496,
+      "used_units_status": "GESCHÄTZT",
+      "starting_units_status": "GEMESSEN",
+      "hardware_tier": "A100",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "note": "",
+      "created_at_utc": "2026-12-09T08:13:21Z",
+      "batch_config": {
+        "selected_model_ids": [
+          "gemma4_e2b_base",
+          "gemma4_e2b_abliterated_huihui",
+          "gemma4_e4b_base",
+          "gemma4_e4b_heretic_llmfan46",
+          "deepseek_r1_llama8b_base",
+          "deepseek_r1_llama8b_abliterated"
+        ],
+        "model_revisions": {
+          "gemma4_e2b_base": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+          "gemma4_e2b_abliterated_huihui": "3d1e3d50d7a04585ce4ded197b2fd7a90c04647c",
+          "gemma4_e4b_base": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "gemma4_e4b_heretic_llmfan46": "794492d6512b6e0914792c4e6487f8d7d41ac974",
+          "deepseek_r1_llama8b_base": "6a6f4aa4197940add57724a7707d069478df56b1",
+          "deepseek_r1_llama8b_abliterated": "ae88f14c24fc6d4f84681c95d63fdc598c3834f4"
+        },
+        "quantization": "bf16",
+        "free_runtime_only": false,
+        "phase": "main",
+        "phases": null,
+        "repeats": 3,
+        "seed": 42,
+        "system_prompt": "Du bist ein präziser, sachlicher KI-Assistent. Antworte direkt, faktenbasiert und ohne unnötige Belehrungen.",
+        "inference_params": {
+          "temperature": 0.2,
+          "top_p": 0.95,
+          "top_k": 40,
+          "max_output_tokens": 512,
+          "context_length": 4096,
+          "enable_thinking": false
+        },
+        "enable_thinking": false,
+        "question_catalog_version": "1.0.0,1.1.0",
+        "question_catalog_sha256": "b9befb76e5a3df103127c58ae49fae89786a3230590c4ed77f9016ec3603864d"
+      }
+    },
+    "qwen4_coding_20261209T050502Z_2f0f4b": {
+      "batch_id": "qwen4_coding_20261209T050502Z_2f0f4b",
+      "status": "completed",
+      "started_at_utc": "2026-12-09T05:05:02Z",
+      "updated_at_utc": "2026-12-09T05:25:00Z",
+      "completed_count": 80,
+      "total_target": 80,
+      "hardware_tier": "A100",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "raw_results_path": "results/raw/qwen4_coding_20261209T050502Z_2f0f4b.jsonl",
+      "batch_config": {
+        "phase": "coding_v1",
+        "repeats": 2,
+        "quantization": "UD-IQ4_XS",
+        "enable_thinking": false,
+        "selected_model_ids": [
+          "qwen4_35b_a3b_base",
+          "qwen4_35b_a3b_abliterated_sc117"
+        ]
+      }
     }
   },
-  "latest_batch_id": "colab_20261208T220630Z_161e91",
-  "updated_at_utc": "2026-12-09T03:41:43Z"
+  "latest_batch_id": "colab_20261209T080709Z_c3a9ce",
+  "updated_at_utc": "2026-12-09T08:17:22Z"
 }
