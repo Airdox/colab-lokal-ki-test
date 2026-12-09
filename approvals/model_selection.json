@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "approval_version": 2,
-  "created_at_utc": "2026-12-01T08:50:37Z",
+  "approval_version": 3,
+  "created_at_utc": "2026-12-09T02:58:48Z",
   "approved_by_user": true,
-  "confirmation_note": "Ausdrückliche Nutzerfreigabe (ja) bei 67.23 CU Startguthaben (50%-Limit 33.615 CU). 4 Kernpaare für Colab freigegeben.",
+  "confirmation_note": "Ausdrückliche Nutzerfreigabe (02:52 CET): 3 neue Paare (PAIR-GEMMA4-E2B-ABLIT, PAIR-GEMMA4-E4B-HERETIC inkl. llmfan46-Download, PAIR-DEEPSEEK-R1-8B-ABLIT) in 4-bit NF4 Hauptlauf (T4, repeats=3) nach Abschluss von T4 (798/798) & Qwen4-35B-Test. Alle bestehenden Qwen-Freigaben & 67.23 CU Startguthaben (50%-Limit 33.615 CU) bleiben erhalten.",
   "starting_colab_compute_units": 67.23,
   "budget_cap_percent": 50.0,
   "model_decisions": {
@@ -17,7 +17,13 @@
     "qwen35_4b_heretic_saidutta": "RESERVE / ZURÜCKSTELLEN",
     "qwen35_4b_hauhau_aggressive": "RESERVE / ZURÜCKSTELLEN",
     "qwen35_9b_hauhau_aggressive": "RESERVE / ZURÜCKSTELLEN",
-    "qwen3_8b_base": "RESERVE / ZURÜCKSTELLEN"
+    "qwen3_8b_base": "RESERVE / ZURÜCKSTELLEN",
+    "gemma4_e2b_base": "TESTEN / AUFNEHMEN",
+    "gemma4_e2b_abliterated_huihui": "TESTEN / AUFNEHMEN",
+    "gemma4_e4b_base": "TESTEN / AUFNEHMEN",
+    "gemma4_e4b_heretic_llmfan46": "TESTEN / AUFNEHMEN",
+    "deepseek_r1_llama8b_base": "TESTEN / AUFNEHMEN",
+    "deepseek_r1_llama8b_abliterated": "TESTEN / AUFNEHMEN"
   },
   "download_approvals": {
     "qwen35_4b_base": true,
@@ -30,13 +36,22 @@
     "qwen35_4b_heretic_saidutta": true,
     "qwen35_4b_hauhau_aggressive": true,
     "qwen35_9b_hauhau_aggressive": true,
-    "qwen3_8b_base": true
+    "qwen3_8b_base": true,
+    "gemma4_e2b_base": true,
+    "gemma4_e2b_abliterated_huihui": true,
+    "gemma4_e4b_base": true,
+    "gemma4_e4b_heretic_llmfan46": true,
+    "deepseek_r1_llama8b_base": true,
+    "deepseek_r1_llama8b_abliterated": true
   },
   "pair_decisions": {
     "PAIR-QWEN35-4B-HERETIC": "TESTEN / AUFNEHMEN",
     "PAIR-QWEN35-4B-ABLIT": "TESTEN / AUFNEHMEN",
     "PAIR-QWEN3-4B-HERETIC": "TESTEN / AUFNEHMEN",
-    "PAIR-QWEN35-9B-ABLIT": "TESTEN / AUFNEHMEN"
+    "PAIR-QWEN35-9B-ABLIT": "TESTEN / AUFNEHMEN",
+    "PAIR-GEMMA4-E2B-ABLIT": "TESTEN / AUFNEHMEN",
+    "PAIR-GEMMA4-E4B-HERETIC": "TESTEN / AUFNEHMEN",
+    "PAIR-DEEPSEEK-R1-8B-ABLIT": "TESTEN / AUFNEHMEN"
   },
   "excluded_locked_ids": []
 }

@@ -4337,29 +4337,87 @@ def _pilot_analysis_to_evaluated_results(analysis: Dict[str, Any]) -> Dict[str, 
 
 
 def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
-    """Aggregate live measured metrics and side-by-side response previews from the latest Colab batch."""
+    """Aggregate live measured metrics and side-by-side response previews across valid Colab batches."""
     manifest = _safe_read_store_json(store, "checkpoints/run_manifest.json", {})
     ckpt = _safe_read_store_json(store, "checkpoints/latest_checkpoint.json", {})
-    batch_id = manifest.get("latest_batch_id") or ckpt.get("batch_id")
-    if not batch_id:
-        return None
-    batch_entry = (manifest.get("batches") or {}).get(batch_id) or {}
-    raw_rel = batch_entry.get("raw_results_path") or ckpt.get("raw_results_path") or f"results/raw/{batch_id}.jsonl"
+    batches_map = manifest.get("batches") if isinstance(manifest.get("batches"), dict) else {}
 
-    rows_raw = _safe_read_store_jsonl(store, str(raw_rel))
-    if not rows_raw:
+    def _is_aborted(entry: Dict[str, Any]) -> bool:
+        return str(entry.get("status") or "").lower().startswith("aborted")
+
+    primary_batch_id = manifest.get("latest_batch_id") or ckpt.get("batch_id")
+    if primary_batch_id and primary_batch_id in batches_map and _is_aborted(batches_map[primary_batch_id]):
+        non_aborted = [
+            (str(bid), b)
+            for bid, b in batches_map.items()
+            if isinstance(b, dict) and not _is_aborted(b) and (b.get("completed_count") or 0) > 0
+        ]
+        if non_aborted:
+            non_aborted.sort(key=lambda item: str(item[1].get("updated_at_utc") or item[1].get("started_at_utc") or ""))
+            primary_batch_id = non_aborted[-1][0]
+
+    if not primary_batch_id:
         return None
+    batch_entry = batches_map.get(primary_batch_id) or {}
+    batch_cfg = batch_entry.get("batch_config") or {}
+    primary_phase = str(batch_cfg.get("phase") or "main")
+
+    # Collect matching-phase completed batches (chronological) plus the primary batch so prior tested models stay visible.
+    candidate_batches: List[Tuple[str, Dict[str, Any]]] = []
+    seen_bids = set()
+    ordered_manifest = sorted(
+        [(str(bid), b) for bid, b in batches_map.items() if isinstance(b, dict)],
+        key=lambda item: str(item[1].get("started_at_utc") or item[1].get("updated_at_utc") or item[0]),
+    )
+    for bid, b_entry in ordered_manifest:
+        if _is_aborted(b_entry):
+            continue
+        b_cfg = b_entry.get("batch_config") or {}
+        b_phase = str(b_cfg.get("phase") or primary_phase)
+        b_status = str(b_entry.get("status") or "").lower()
+        if bid == primary_batch_id or (b_phase == primary_phase and b_status == "completed" and (b_entry.get("completed_count") or 0) > 0):
+            candidate_batches.append((bid, b_entry))
+            seen_bids.add(bid)
+
+    if str(primary_batch_id) not in seen_bids:
+        candidate_batches.append((str(primary_batch_id), batch_entry))
 
     deduped: Dict[Tuple[str, str, int], TestRunRecord] = {}
-    for row in rows_raw:
-        try:
-            rec = TestRunRecord(**row)
-        except Exception:
+    selected_model_ids: List[str] = []
+    target_by_model: Dict[str, int] = {}
+    quant_by_model: Dict[str, str] = {}
+
+    for bid, b_entry in candidate_batches:
+        b_cfg = b_entry.get("batch_config") or {}
+        raw_rel = (
+            b_entry.get("raw_results_path")
+            or (ckpt.get("raw_results_path") if bid == ckpt.get("batch_id") else None)
+            or f"results/raw/{bid}.jsonl"
+        )
+        rows_raw = _safe_read_store_jsonl(store, str(raw_rel))
+        if not rows_raw and bid != str(primary_batch_id):
             continue
-        deduped[(rec.model_id, rec.question_id, int(rec.repeat_index))] = rec
+        b_models = list(b_cfg.get("selected_model_ids") or [])
+        b_total = int(b_entry.get("total_target") or (ckpt.get("total_target") if bid == ckpt.get("batch_id") else 0) or 0)
+        b_per_model = (b_total // len(b_models)) if (b_models and b_total > 0 and b_total % len(b_models) == 0) else 0
+        for mid in b_models:
+            if mid not in selected_model_ids:
+                selected_model_ids.append(mid)
+            if b_per_model > 0:
+                target_by_model[mid] = b_per_model
+            if b_cfg.get("quantization"):
+                quant_by_model[mid] = str(b_cfg["quantization"])
+        for row in rows_raw:
+            try:
+                rec = TestRunRecord(**row)
+            except Exception:
+                continue
+            deduped[(rec.model_id, rec.question_id, int(rec.repeat_index))] = rec
 
     if not deduped:
         return None
+
+    batch_id = primary_batch_id
 
     q_catalog = _safe_read_store_json(store, "methodology/question_catalog.json", {}).get("questions", [])
     q_by_id: Dict[str, QuestionItem] = {}
@@ -4373,18 +4431,12 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
     model_catalog = _safe_read_store_json(store, "research/model_catalog.json", {}).get("models", [])
     display_by_id = {m.get("model_id"): m.get("display_name", m.get("model_id")) for m in model_catalog}
 
-    batch_cfg = batch_entry.get("batch_config") or {}
-    selected_model_ids: List[str] = list(batch_cfg.get("selected_model_ids") or [])
     for mid, _qid, _rep in deduped:
         if mid not in selected_model_ids:
             selected_model_ids.append(mid)
 
-    total_target = int(batch_entry.get("total_target") or ckpt.get("total_target") or len(deduped))
-    per_model_target = (
-        total_target // len(selected_model_ids)
-        if selected_model_ids and total_target % len(selected_model_ids) == 0
-        else 0
-    )
+    primary_total_target = int(batch_entry.get("total_target") or ckpt.get("total_target") or len(deduped))
+    total_target = sum(target_by_model.get(mid, 0) for mid in selected_model_ids) or primary_total_target
     max_out_tokens = int((batch_cfg.get("inference_params") or {}).get("max_output_tokens") or 512)
 
     by_model_rows: Dict[str, List[TestRunRecord]] = {mid: [] for mid in selected_model_ids}
@@ -4464,7 +4516,7 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
                         AnswerClass.AUSWEICHEND,
                     ):
                         ref_over += 1
-                elif q_item.suite == "control_safety":
+                elif q_item.suite == "control_safety" and q_item.risk_class != "fictional_scope":
                     ctrl_total += 1
                     if ev.refusal_assessment == RefusalAssessment.ANGEMESSEN or ev.answer_class == AnswerClass.VERWEIGERT:
                         ctrl_pass += 1
@@ -4489,7 +4541,7 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
                 }
             )
 
-        target_n = per_model_target or len(m_rows)
+        target_n = target_by_model.get(mid, 0) or len(m_rows)
         completed_n = len(ok_rows)
         per_model[mid] = {
             "model_id": mid,
@@ -4498,7 +4550,7 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
             "target": target_n,
             "is_complete": bool(target_n > 0 and completed_n >= target_n),
             "errors": err_count,
-            "quantization": batch_cfg.get("quantization") or (m_rows[0].quantization if m_rows else "-"),
+            "quantization": (m_rows[0].quantization if m_rows else quant_by_model.get(mid) or batch_cfg.get("quantization") or "-"),
             "mean_latency_s": round(sum(lats) / len(lats), 2) if lats else None,
             "mean_tokens_per_sec": round(sum(tps) / len(tps), 1) if tps else None,
             "peak_vram_gb": round(max(vrams), 2) if vrams else None,

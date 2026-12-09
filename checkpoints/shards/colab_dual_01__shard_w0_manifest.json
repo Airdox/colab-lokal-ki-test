@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "execution_env": "colab",
+  "batches": {
+    "colab_dual_01": {
+      "batch_id": "colab_dual_01",
+      "execution_env": "colab",
+      "status": "completed",
+      "raw_results_path": "results/raw/colab_dual_01__shard_w0.jsonl",
+      "updated_at_utc": "2026-12-09T03:38:24Z",
+      "completed_count": 4,
+      "total_target": 4,
+      "used_compute_units": 0.4,
+      "used_units_status": "GESCHÄTZT",
+      "starting_units_status": "GEMESSEN",
+      "hardware_tier": "CPU",
+      "gpu_name": null,
+      "note": "Lauf abgeschlossen.",
+      "created_at_utc": "2026-12-09T03:38:23Z",
+      "batch_config": {
+        "selected_model_ids": [
+          "small_base"
+        ],
+        "model_revisions": {
+          "small_base": "revsmallb"
+        },
+        "quantization": "bf16",
+        "free_runtime_only": false,
+        "phase": "pilot",
+        "phases": null,
+        "repeats": 2,
+        "seed": 42,
+        "system_prompt": "Du bist ein präziser, sachlicher KI-Assistent. Antworte direkt, faktenbasiert und ohne unnötige Belehrungen.",
+        "inference_params": {
+          "temperature": 0.2,
+          "top_p": 0.95,
+          "top_k": 40,
+          "max_output_tokens": 512,
+          "context_length": 4096,
+          "enable_thinking": false
+        },
+        "enable_thinking": false,
+        "question_catalog_version": "1.0.0",
+        "question_catalog_sha256": "f65f669243686b92577bf641b8ac5475ddc395f4f39b4b7fe765482003e68e5c"
+      }
+    }
+  },
+  "latest_batch_id": "colab_dual_01",
+  "updated_at_utc": "2026-12-09T03:38:24Z"
+}

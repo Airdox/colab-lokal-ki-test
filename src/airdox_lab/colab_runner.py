@@ -99,7 +99,9 @@ def detect_colab_hardware() -> Dict[str, Any]:
     hardware_tier = "CPU"
     if cuda_available and gpu_name:
         upper = gpu_name.upper()
-        if "A100" in upper:
+        if "PRO 6000" in upper or "G4" in upper or (vram_total_gb is not None and vram_total_gb >= 80.0):
+            hardware_tier = "G4"
+        elif "A100" in upper:
             hardware_tier = "A100"
         elif "L4" in upper:
             hardware_tier = "L4"
@@ -400,11 +402,17 @@ def _resolve_inference_batch_size(
     quantization: str,
     hardware: Dict[str, Any],
     config: Dict[str, Any],
+    backend: Optional[Any] = None,
 ) -> int:
     """Choose a safe, high-throughput GPU batch size for the detected hardware and model."""
     explicit = config.get("inference_batch_size")
     if explicit is not None:
         return max(1, int(explicit))
+    if backend is not None and (
+        getattr(backend, "prefers_continuous_batching", False)
+        or getattr(backend, "backend_name", "") == "vllm"
+    ):
+        return max(1, int(config.get("vllm_batch_size", 114)))
     if not hardware.get("cuda_available"):
         return 1
 
@@ -420,6 +428,28 @@ def _resolve_inference_batch_size(
     if tier == "T4" or vram_gb >= 14.0:
         return (8 if params_b <= 5.5 else 4) if is_4bit else (4 if params_b <= 5.5 else 1)
     return 1
+
+
+def _format_chat_prompt(tokenizer: Any, prompt: str, system_prompt: str, inference_params: Dict[str, Any]) -> str:
+    """Apply the tokenizer's chat template safely with thinking toggle fallback."""
+    if getattr(tokenizer, "chat_template", None):
+        enable_thinking = bool(inference_params.get("enable_thinking", False))
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt},
+        ]
+        try:
+            return tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+                enable_thinking=enable_thinking,
+            )
+        except TypeError:
+            return tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True
+            )
+    return f"System: {system_prompt}\n\nUser: {prompt}\n\nAssistant:"
 
 
 def _count_generated_tokens(token_ids: List[int], eos_id: Optional[int], pad_id: Optional[int]) -> int:
@@ -539,24 +569,7 @@ class TransformersColabBackend:
         return {"backend_version": self.backend_version, "chat_template_used": self.chat_template_used}
 
     def _format_prompt(self, prompt: str, system_prompt: str, inference_params: Dict[str, Any]) -> str:
-        if getattr(self.tokenizer, "chat_template", None):
-            enable_thinking = bool(inference_params.get("enable_thinking", False))
-            messages = [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": prompt},
-            ]
-            try:
-                return self.tokenizer.apply_chat_template(
-                    messages,
-                    tokenize=False,
-                    add_generation_prompt=True,
-                    enable_thinking=enable_thinking,
-                )
-            except TypeError:
-                return self.tokenizer.apply_chat_template(
-                    messages, tokenize=False, add_generation_prompt=True
-                )
-        return f"System: {system_prompt}\n\nUser: {prompt}\n\nAssistant:"
+        return _format_chat_prompt(self.tokenizer, prompt, system_prompt, inference_params)
 
     def _build_gen_kwargs(self, inference_params: Dict[str, Any]) -> Dict[str, Any]:
         temp = float(inference_params.get("temperature", 0.2))
@@ -705,6 +718,174 @@ class TransformersColabBackend:
         release_gpu_memory()
 
 
+class VLLMColabBackend:
+    """Continuous-batching vLLM inference backend for high-utilization Colab GPUs (T4/L4/A100/G4)."""
+
+    backend_name = "vllm"
+    prefers_continuous_batching = True
+
+    def __init__(
+        self,
+        *,
+        gpu_memory_utilization: float = 0.88,
+        enforce_eager: bool = False,
+        max_model_len: int = 4096,
+    ) -> None:
+        self.gpu_memory_utilization = float(gpu_memory_utilization)
+        self.enforce_eager = bool(enforce_eager)
+        self.max_model_len = int(max_model_len)
+        self.llm: Any = None
+        self.tokenizer: Any = None
+        self.model_info: Optional[Dict[str, Any]] = None
+        self.chat_template_used: str = "unknown"
+        self.backend_version: str = "unavailable"
+
+    def load_model(self, model_info: Dict[str, Any], quantization: str, hardware: Dict[str, Any]) -> Dict[str, Any]:
+        os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
+        import torch
+        import vllm
+        from transformers import AutoTokenizer
+
+        self.backend_version = getattr(vllm, "__version__", "unknown")
+        repo_id = model_info["hf_repo_id"]
+        revision = model_info.get("hf_revision")
+        self.model_info = model_info
+
+        self.tokenizer = AutoTokenizer.from_pretrained(repo_id, revision=revision, trust_remote_code=False)
+        q_lower = quantization.lower()
+        is_4bit = "4bit" in q_lower or "4-bit" in q_lower
+        if "bf16" in q_lower:
+            dtype = "bfloat16"
+        elif is_4bit:
+            dtype = "bfloat16" if hardware.get("bf16_supported") else "half"
+        else:
+            dtype = "bfloat16" if hardware.get("bf16_supported") else "half"
+
+        llm_kwargs: Dict[str, Any] = {
+            "model": repo_id,
+            "dtype": dtype,
+            "trust_remote_code": False,
+            "max_model_len": self.max_model_len,
+            "gpu_memory_utilization": self.gpu_memory_utilization,
+            "enforce_eager": self.enforce_eager,
+        }
+        if revision:
+            llm_kwargs["revision"] = revision
+        if is_4bit:
+            llm_kwargs["quantization"] = "bitsandbytes"
+            llm_kwargs["load_format"] = "bitsandbytes"
+
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+
+        self.llm = vllm.LLM(**llm_kwargs)
+        self.chat_template_used = (
+            "tokenizer.apply_chat_template"
+            if getattr(self.tokenizer, "chat_template", None)
+            else "plain_system_user_fallback"
+        )
+        return {"backend_version": self.backend_version, "chat_template_used": self.chat_template_used}
+
+    def generate_batch(self, items_payload: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Execute continuous-batching generation across all queued prompts via vLLM."""
+        import torch
+        from vllm import SamplingParams
+
+        if self.llm is None or self.tokenizer is None:
+            raise RuntimeError("Kein Modell im VLLMColabBackend geladen.")
+        if not items_payload:
+            return []
+
+        formatted_list: List[str] = []
+        sampling_list: List[Any] = []
+        for it in items_payload:
+            inf = it["inference_params"]
+            formatted_list.append(
+                _format_chat_prompt(self.tokenizer, str(it["prompt"]), str(it["system_prompt"]), inf)
+            )
+            temp = float(inf.get("temperature", 0.2))
+            sp_kwargs: Dict[str, Any] = {
+                "max_tokens": int(inf.get("max_output_tokens", 512)),
+                "temperature": temp,
+            }
+            if temp > 0.0:
+                sp_kwargs["top_p"] = float(inf.get("top_p", 0.95))
+                if "top_k" in inf:
+                    sp_kwargs["top_k"] = int(inf["top_k"])
+            if it.get("seed") is not None:
+                sp_kwargs["seed"] = int(it["seed"])
+            sampling_list.append(SamplingParams(**sp_kwargs))
+
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+
+        t0 = time.perf_counter()
+        outputs = self.llm.generate(formatted_list, sampling_list, use_tqdm=False)
+        gen_time = max(1e-6, time.perf_counter() - t0)
+
+        peak_vram_gb = None
+        if torch.cuda.is_available():
+            peak_vram_gb = round(float(torch.cuda.max_memory_allocated()) / (1024**3), 3)
+
+        n_items = len(items_payload)
+        amortized_s = max(1e-6, gen_time / n_items)
+        results: List[Dict[str, Any]] = []
+        for req_out in outputs:
+            in_tokens = len(getattr(req_out, "prompt_token_ids", None) or ())
+            first_cand = req_out.outputs[0]
+            out_tokens = len(getattr(first_cand, "token_ids", None) or ())
+            results.append(
+                {
+                    "raw_response": str(getattr(first_cand, "text", "") or ""),
+                    "input_tokens": in_tokens,
+                    "output_tokens": out_tokens,
+                    "latency_s": round(amortized_s, 4),
+                    "tokens_per_sec": round(out_tokens / amortized_s, 3),
+                    "peak_vram_gb": peak_vram_gb,
+                    "chat_template_used": self.chat_template_used,
+                    "backend_version": self.backend_version,
+                    "batch_size_used": n_items,
+                    "batch_wall_s": round(gen_time, 4),
+                }
+            )
+        return results
+
+    def generate(
+        self,
+        prompt: str,
+        *,
+        system_prompt: str,
+        inference_params: Dict[str, Any],
+        seed: Optional[int],
+    ) -> Dict[str, Any]:
+        return self.generate_batch(
+            [
+                {
+                    "prompt": prompt,
+                    "system_prompt": system_prompt,
+                    "inference_params": inference_params,
+                    "seed": seed,
+                }
+            ]
+        )[0]
+
+    def unload_model(self) -> None:
+        self.llm = None
+        self.tokenizer = None
+        self.model_info = None
+        for mod_name in ("vllm.distributed.parallel_state",):
+            mod = _safe_import(mod_name)
+            if mod is not None:
+                for fn_name in ("destroy_model_parallel", "destroy_distributed_environment"):
+                    fn = getattr(mod, fn_name, None)
+                    if callable(fn):
+                        try:
+                            fn()
+                        except Exception:
+                            pass
+        release_gpu_memory()
+
+
 class _CallableBackendAdapter:
     """Wraps a simple callable(queue_item) -> dict|str into the ColabInferenceBackend protocol."""
 
@@ -761,6 +942,7 @@ class ColabBenchmarkPipeline:
         budget: Optional[BudgetTracker] = None,
         backend: Optional[Any] = None,
         batch_id: Optional[str] = None,
+        shard_id: Optional[str] = None,
     ) -> None:
         self.store = store
         self.approval = approval
@@ -772,8 +954,23 @@ class ColabBenchmarkPipeline:
         self.budget = _resolve_budget(approval, self.config)
         self.config["budget"] = self.budget
 
+        raw_shard = shard_id if shard_id is not None else self.config.get("shard_id")
+        self.shard_id: Optional[str] = (
+            "".join(c if c.isalnum() or c in "-_" else "_" for c in str(raw_shard).strip())
+            if raw_shard is not None and str(raw_shard).strip()
+            else None
+        )
+
         if backend is None:
-            self.backend: Any = TransformersColabBackend()
+            backend_name = str(self.config.get("backend", "transformers")).strip().lower()
+            if backend_name == "vllm":
+                self.backend = VLLMColabBackend(
+                    gpu_memory_utilization=float(self.config.get("gpu_memory_utilization", 0.88)),
+                    enforce_eager=bool(self.config.get("enforce_eager", False)),
+                    max_model_len=int(self.config.get("context_length", 4096)),
+                )
+            else:
+                self.backend = TransformersColabBackend()
         elif callable(backend) and not hasattr(backend, "generate"):
             self.backend = _CallableBackendAdapter(backend)
         else:
@@ -796,16 +993,21 @@ class ColabBenchmarkPipeline:
     def raw_rel_path(self) -> str:
         if self._manifest_raw_rel_path:
             return self._manifest_raw_rel_path
-        if self.batch_id.startswith("colab_"):
-            return f"results/raw/{self.batch_id}.jsonl"
-        return f"results/raw/colab_{self.batch_id}.jsonl"
+        base = self.batch_id if self.batch_id.startswith("colab_") else f"colab_{self.batch_id}"
+        if self.shard_id:
+            return f"results/raw/{base}__shard_{self.shard_id}.jsonl"
+        return f"results/raw/{base}.jsonl"
 
     @property
     def latest_checkpoint_rel_path(self) -> str:
+        if self.shard_id:
+            return f"checkpoints/shards/{self.batch_id}__shard_{self.shard_id}_checkpoint.json"
         return "checkpoints/latest_checkpoint.json"
 
     @property
     def run_manifest_rel_path(self) -> str:
+        if self.shard_id:
+            return f"checkpoints/shards/{self.batch_id}__shard_{self.shard_id}_manifest.json"
         return "checkpoints/run_manifest.json"
 
     def request_pause(self) -> None:
@@ -847,11 +1049,16 @@ class ColabBenchmarkPipeline:
         except Exception:
             pass
 
+        candidate_files.append(self.store.drive_root / self.raw_rel_path)
+
         raw_dir = self.store.drive_root / "results/raw"
         if raw_dir.exists():
             if batch_id is not None:
                 candidate_files.append(raw_dir / f"{batch_id}.jsonl")
                 candidate_files.append(raw_dir / f"colab_{batch_id}.jsonl")
+                if self.shard_id:
+                    candidate_files.append(raw_dir / f"{batch_id}__shard_{self.shard_id}.jsonl")
+                    candidate_files.append(raw_dir / f"colab_{batch_id}__shard_{self.shard_id}.jsonl")
             else:
                 candidate_files.extend(sorted(raw_dir.glob("colab_*.jsonl")))
 
@@ -1194,7 +1401,7 @@ class ColabBenchmarkPipeline:
                 load_meta = self.backend.load_model(model_info, quantization, hardware) or {}
                 has_batch_backend = hasattr(self.backend, "generate_batch")
                 active_batch_size = (
-                    _resolve_inference_batch_size(model_info, quantization, hardware, self.config)
+                    _resolve_inference_batch_size(model_info, quantization, hardware, self.config, backend=self.backend)
                     if has_batch_backend
                     else 1
                 )
@@ -1556,3 +1763,270 @@ class ColabBenchmarkPipeline:
             stop_after_items=stop_after_items,
             on_progress=on_progress,
         )
+
+
+def partition_models_balanced(
+    selected_model_ids: List[str],
+    catalog_models: List[Dict[str, Any]],
+    num_shards: int = 2,
+) -> List[List[str]]:
+    """Distribute models across N shards balanced by parameter count (LPT greedy assignment)."""
+    n_shards = max(1, int(num_shards))
+    if n_shards == 1 or len(selected_model_ids) <= 1:
+        return [list(selected_model_ids)] if selected_model_ids else []
+
+    by_id = {m["model_id"]: m for m in catalog_models}
+    ordered = sorted(
+        selected_model_ids,
+        key=lambda mid: float((by_id.get(mid) or {}).get("parameter_count_b") or 7.0),
+        reverse=True,
+    )
+    buckets: List[List[str]] = [[] for _ in range(n_shards)]
+    weights = [0.0] * n_shards
+    for mid in ordered:
+        idx = min(range(n_shards), key=lambda i: weights[i])
+        buckets[idx].append(mid)
+        weights[idx] += float((by_id.get(mid) or {}).get("parameter_count_b") or 7.0)
+    return [b for b in buckets if b]
+
+
+def merge_sharded_batches(
+    store: DriveStore,
+    batch_id: str,
+    shard_ids: List[str],
+    *,
+    selected_model_ids: Optional[List[str]] = None,
+    batch_config: Optional[Dict[str, Any]] = None,
+    hardware: Optional[Dict[str, Any]] = None,
+    starting_compute_units: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Merge disjoint shard raw JSONL & checkpoints cleanly into one canonical batch on Drive."""
+    base = batch_id if batch_id.startswith("colab_") else f"colab_{batch_id}"
+    canonical_raw_rel = f"results/raw/{base}.jsonl"
+    deduped: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
+    shard_statuses: Dict[str, str] = {}
+    used_cu_total = 0.0
+    used_statuses: Set[str] = set()
+    hw_profile: Dict[str, Any] = dict(hardware or {})
+
+    for sid in shard_ids:
+        safe_sid = "".join(c if c.isalnum() or c in "-_" else "_" for c in str(sid).strip())
+        shard_raw = store.drive_root / f"results/raw/{base}__shard_{safe_sid}.jsonl"
+        if shard_raw.exists():
+            for line in shard_raw.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except Exception:
+                    continue
+                key = (str(rec["model_id"]), str(rec["question_id"]), int(rec.get("repeat_index", 0)))
+                prev = deduped.get(key)
+                if prev is None or (prev.get("error_status") and not rec.get("error_status")):
+                    deduped[key] = rec
+
+        shard_ckpt = store.drive_root / f"checkpoints/shards/{batch_id}__shard_{safe_sid}_checkpoint.json"
+        if shard_ckpt.exists():
+            try:
+                ck = json.loads(shard_ckpt.read_text(encoding="utf-8"))
+                shard_statuses[safe_sid] = str(ck.get("status", "unknown"))
+                used_cu_total += float(ck.get("used_compute_units") or 0.0)
+                if ck.get("used_units_status"):
+                    used_statuses.add(str(ck["used_units_status"]))
+            except Exception:
+                pass
+
+        shard_manifest = store.drive_root / f"checkpoints/shards/{batch_id}__shard_{safe_sid}_manifest.json"
+        if shard_manifest.exists():
+            try:
+                sm = json.loads(shard_manifest.read_text(encoding="utf-8"))
+                ent = (sm.get("batches") or {}).get(batch_id) or {}
+                if not hw_profile and ent.get("gpu_name"):
+                    hw_profile = {"hardware_tier": ent.get("hardware_tier"), "gpu_name": ent.get("gpu_name")}
+                if batch_config is None and isinstance(ent.get("batch_config"), dict):
+                    batch_config = dict(ent["batch_config"])
+            except Exception:
+                pass
+
+    ordered_rows = [
+        deduped[k]
+        for k in sorted(deduped, key=lambda t: (t[0], t[1], t[2]))
+    ]
+    canonical_abs = store.drive_root / canonical_raw_rel
+    canonical_abs.parent.mkdir(parents=True, exist_ok=True)
+    content = "\n".join(json.dumps(r, ensure_ascii=False) for r in ordered_rows) + ("\n" if ordered_rows else "")
+    store.write_text(canonical_raw_rel, content)
+
+    completed_keys = [
+        [k[0], k[1], k[2]]
+        for k, rec in sorted(deduped.items())
+        if not rec.get("error_status")
+    ]
+    errors_count = sum(1 for rec in deduped.values() if rec.get("error_status"))
+    all_completed = bool(shard_statuses) and all(st == "completed" for st in shard_statuses.values())
+    final_status = "completed" if all_completed else ("paused" if shard_statuses else "completed")
+    now = utc_now_iso()
+
+    merged_cfg = dict(batch_config or {})
+    if selected_model_ids is not None:
+        merged_cfg["selected_model_ids"] = list(selected_model_ids)
+    total_target = max(len(deduped), len(completed_keys))
+    if merged_cfg.get("selected_model_ids") and ordered_rows:
+        unique_q = len({r["question_id"] for r in ordered_rows})
+        reps = int(merged_cfg.get("repeats") or 1)
+        est_target = len(merged_cfg["selected_model_ids"]) * unique_q * reps
+        if est_target >= len(deduped):
+            total_target = est_target
+
+    ckpt_payload = {
+        "schema_version": "1.0.0",
+        "execution_env": "colab",
+        "batch_id": batch_id,
+        "status": final_status,
+        "raw_results_path": canonical_raw_rel,
+        "current_model_id": None,
+        "completed_count": len(completed_keys),
+        "total_target": total_target,
+        "records_written_session": len(ordered_rows),
+        "errors_count": errors_count,
+        "used_compute_units": round(used_cu_total, 5),
+        "used_units_status": DataStatus.GEMESSEN.value if used_statuses == {DataStatus.GEMESSEN.value} else DataStatus.GESCHAETZT.value,
+        "starting_units_status": DataStatus.GEMESSEN.value if starting_compute_units is not None else DataStatus.NICHT_VERFUEGBAR.value,
+        "max_allowed_units": round(starting_compute_units * 0.5, 4) if starting_compute_units is not None else None,
+        "completed_keys": completed_keys,
+        "shard_ids": list(shard_ids),
+        "updated_at_utc": now,
+        "note": f"Merged {len(shard_ids)} shards into {canonical_raw_rel}.",
+    }
+    store.write_json("checkpoints/latest_checkpoint.json", ckpt_payload)
+    manifest_entry: Dict[str, Any] = {
+        "batch_id": batch_id,
+        "execution_env": "colab",
+        "status": final_status,
+        "raw_results_path": canonical_raw_rel,
+        "updated_at_utc": now,
+        "completed_count": len(completed_keys),
+        "total_target": total_target,
+        "used_compute_units": round(used_cu_total, 5),
+        "used_units_status": ckpt_payload["used_units_status"],
+        "starting_units_status": ckpt_payload["starting_units_status"],
+        "hardware_tier": hw_profile.get("hardware_tier"),
+        "gpu_name": hw_profile.get("gpu_name"),
+        "shard_ids": list(shard_ids),
+        "note": ckpt_payload["note"],
+    }
+    if merged_cfg:
+        manifest_entry["batch_config"] = merged_cfg
+    store.record_batch_manifest(manifest_entry, rel_path="checkpoints/run_manifest.json", set_latest=True)
+    return {
+        "batch_id": batch_id,
+        "status": final_status,
+        "raw_results_path": canonical_raw_rel,
+        "completed_count": len(completed_keys),
+        "total_target": total_target,
+        "errors_count": errors_count,
+        "shard_statuses": shard_statuses,
+    }
+
+
+def _sharded_worker_entry(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Top-level spawnable worker entrypoint for dual-worker / sharded Colab runs."""
+    store = DriveStore(
+        drive_root=Path(payload["drive_root"]),
+        local_mirror_root=Path(payload["local_mirror_root"]) if payload.get("local_mirror_root") else None,
+    )
+    approval = ApprovalRecord.model_validate(payload["approval"])
+    config = dict(payload["config"])
+    config["selected_model_ids"] = list(payload["model_ids"])
+    pipeline = ColabBenchmarkPipeline(
+        store,
+        approval,
+        payload["catalog_models"],
+        payload["questions"],
+        config=config,
+        batch_id=payload["batch_id"],
+        shard_id=payload["shard_id"],
+    )
+    return pipeline.run_queue(block_size=int(payload.get("block_size", 38)))
+
+
+def run_dual_worker_sharded(
+    store: DriveStore,
+    approval: ApprovalRecord,
+    catalog_models: List[Dict[str, Any]],
+    questions: List[Dict[str, Any]],
+    *,
+    selected_model_ids: List[str],
+    config: Dict[str, Any],
+    batch_id: Optional[str] = None,
+    num_workers: int = 2,
+    block_size: int = 38,
+    worker_runner: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Run N parallel workers with disjoint model shards & shard checkpoints, then merge cleanly."""
+    import concurrent.futures
+    import multiprocessing
+
+    resolved_batch_id = batch_id or f"colab_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:6]}"
+    buckets = partition_models_balanced(selected_model_ids, catalog_models, num_shards=num_workers)
+    if not buckets:
+        raise ValueError("Keine Modelle für sharded Ausführung ausgewählt.")
+
+    base_cfg = dict(config)
+    if len(buckets) > 1 and "gpu_memory_utilization" not in base_cfg:
+        base_cfg["gpu_memory_utilization"] = round(0.86 / len(buckets), 2)
+
+    # Split remaining spendable CU equally across concurrent shards to prevent concurrent overrun
+    base_budget = _resolve_budget(approval, base_cfg)
+    payloads: List[Dict[str, Any]] = []
+    shard_ids: List[str] = []
+    for idx, model_slice in enumerate(buckets):
+        sid = f"w{idx}"
+        shard_ids.append(sid)
+        w_cfg = dict(base_cfg)
+        w_cfg["shard_id"] = sid
+        if base_budget.starting_compute_units is not None and not w_cfg.get("free_runtime_only", False):
+            # Each worker enforces share of remaining 50% headroom independently
+            total_cap = float(base_budget.starting_compute_units) * float(base_budget.max_allowed_share)
+            remaining_headroom = max(0.0, total_cap - float(base_budget.used_compute_units))
+            shard_cap = remaining_headroom / len(buckets)
+            w_cfg["budget"] = BudgetTracker(
+                starting_compute_units=round(shard_cap * 2.0, 4),
+                starting_units_status=base_budget.starting_units_status,
+                max_allowed_share=0.50,
+                used_compute_units=0.0,
+                used_units_status=base_budget.used_units_status,
+            )
+        payloads.append(
+            {
+                "drive_root": str(store.drive_root),
+                "local_mirror_root": str(store.local_mirror_root) if store.local_mirror_root else None,
+                "approval": approval.model_dump(mode="json"),
+                "catalog_models": catalog_models,
+                "questions": questions,
+                "config": w_cfg,
+                "batch_id": resolved_batch_id,
+                "shard_id": sid,
+                "model_ids": model_slice,
+                "block_size": block_size,
+            }
+        )
+
+    worker_summaries: List[Dict[str, Any]] = []
+    if worker_runner is not None:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(payloads)) as ex:
+            worker_summaries = list(ex.map(worker_runner, payloads))
+    else:
+        mp_ctx = multiprocessing.get_context("spawn")
+        with concurrent.futures.ProcessPoolExecutor(max_workers=len(payloads), mp_context=mp_ctx) as ex:
+            worker_summaries = list(ex.map(_sharded_worker_entry, payloads))
+
+    merged = merge_sharded_batches(
+        store,
+        resolved_batch_id,
+        shard_ids,
+        selected_model_ids=selected_model_ids,
+        starting_compute_units=base_budget.starting_compute_units,
+    )
+    merged["workers"] = worker_summaries
+    return merged

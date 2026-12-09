@@ -1517,5 +1517,91 @@ def test_batched_colab_backend_and_oom_halving_fallback(tmp_path: Path):
     assert backend.call_count == 6
 
 
+def test_vllm_continuous_batch_and_sharded_dual_worker_merge(tmp_path: Path):
+    from airdox_lab.colab_runner import (
+        VLLMColabBackend,
+        _resolve_inference_batch_size,
+        partition_models_balanced,
+        run_dual_worker_sharded,
+    )
+
+    vllm_be = VLLMColabBackend(gpu_memory_utilization=0.42)
+    assert (
+        _resolve_inference_batch_size(
+            {"parameter_count_b": 8.0},
+            "bf16",
+            {"cuda_available": True, "hardware_tier": "G4", "vram_total_gb": 96.0},
+            {},
+            backend=vllm_be,
+        )
+        == 114
+    )
+
+    buckets = partition_models_balanced(
+        ["m_small_a", "m_small_b", "m_large_a", "m_large_b"],
+        [
+            {"model_id": "m_small_a", "parameter_count_b": 5.1},
+            {"model_id": "m_small_b", "parameter_count_b": 5.1},
+            {"model_id": "m_large_a", "parameter_count_b": 8.0},
+            {"model_id": "m_large_b", "parameter_count_b": 8.0},
+        ],
+        num_shards=2,
+    )
+    assert len(buckets) == 2
+    assert {m for b in buckets for m in b} == {"m_small_a", "m_small_b", "m_large_a", "m_large_b"}
+    assert len(buckets[0]) == 2 and len(buckets[1]) == 2
+
+    store = _make_store(tmp_path)
+    models, questions, approval = _sample_catalog_and_questions()
+
+    def _fake_worker(payload: Dict[str, Any]) -> Dict[str, Any]:
+        s_store = DriveStore(drive_root=Path(payload["drive_root"]))
+        s_app = ApprovalRecord.model_validate(payload["approval"])
+        cfg = dict(payload["config"])
+        cfg["selected_model_ids"] = list(payload["model_ids"])
+        pipe = ColabBenchmarkPipeline(
+            s_store,
+            s_app,
+            payload["catalog_models"],
+            payload["questions"],
+            config=cfg,
+            backend=FakeColabBackend(),
+            batch_id=payload["batch_id"],
+            shard_id=payload["shard_id"],
+        )
+        return pipe.run_queue(block_size=int(payload.get("block_size", 2)))
+
+    merged = run_dual_worker_sharded(
+        store,
+        approval,
+        models,
+        questions,
+        selected_model_ids=["small_base", "small_variant"],
+        config={
+            "phase": "pilot",
+            "repeats": 2,
+            "quantization": "bf16",
+            "cu_per_item": 0.1,
+        },
+        batch_id="colab_dual_01",
+        num_workers=2,
+        block_size=2,
+        worker_runner=_fake_worker,
+    )
+    assert merged["status"] == "completed"
+    assert merged["errors_count"] == 0
+    assert merged["completed_count"] == 8
+    assert merged["total_target"] == 8
+    assert merged["shard_statuses"] == {"w0": "completed", "w1": "completed"}
+
+    canonical_lines = (store.drive_root / "results/raw/colab_dual_01.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(canonical_lines) == 8
+    latest_ckpt = json.loads((store.drive_root / "checkpoints/latest_checkpoint.json").read_text(encoding="utf-8"))
+    assert latest_ckpt["batch_id"] == "colab_dual_01"
+    assert latest_ckpt["status"] == "completed"
+    assert latest_ckpt["completed_count"] == 8
+
+
+
 
 

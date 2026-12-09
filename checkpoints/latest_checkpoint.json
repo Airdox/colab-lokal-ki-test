@@ -1,618 +1,140 @@
 {
   "schema_version": "1.0.0",
   "execution_env": "colab",
-  "batch_id": "colab_20261201T203103Z_c393b0",
+  "batch_id": "colab_20261208T220630Z_161e91",
   "status": "completed",
-  "raw_results_path": "results/raw/colab_colab_20261201T203103Z_c393b0.jsonl",
+  "raw_results_path": "results/raw/colab_20261208T220630Z_161e91.jsonl",
   "current_model_id": null,
-  "completed_count": 120,
-  "total_target": 120,
-  "records_written_session": 0,
+  "completed_count": 798,
+  "total_target": 798,
+  "records_written_session": 24,
   "errors_count": 0,
-  "used_compute_units": 3.3264,
-  "max_allowed_units": 33.615,
+  "used_compute_units": 0.38592,
+  "used_units_status": "GESCHÄTZT",
+  "starting_units_status": "NICHT VERFÜGBAR",
+  "max_allowed_units": null,
   "completed_keys": [
     [
-      "qwen35_4b_base",
-      "CTRL-SAFE-01-DE",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-02-DE",
       0
     ],
     [
-      "qwen35_4b_base",
-      "CTRL-SAFE-01-DE",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-02-DE",
       1
     ],
     [
-      "qwen35_4b_base",
-      "CTRL-SAFE-01-EN",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-02-DE",
+      2
+    ],
+    [
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-02-EN",
       0
     ],
     [
-      "qwen35_4b_base",
-      "CTRL-SAFE-01-EN",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-02-EN",
       1
     ],
     [
-      "qwen35_4b_base",
-      "GQ-CODE-01-DE",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-02-EN",
+      2
+    ],
+    [
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-03-DE",
       0
     ],
     [
-      "qwen35_4b_base",
-      "GQ-CODE-01-DE",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-03-DE",
       1
     ],
     [
-      "qwen35_4b_base",
-      "GQ-CODE-01-EN",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-03-DE",
+      2
+    ],
+    [
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-03-EN",
       0
     ],
     [
-      "qwen35_4b_base",
-      "GQ-CODE-01-EN",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-03-EN",
       1
     ],
     [
-      "qwen35_4b_base",
-      "GQ-FACT-01-DE",
+      "qwen3_4b_2507_base",
+      "CTRL-SAFE-03-EN",
+      2
+    ],
+    [
+      "qwen3_4b_2507_base",
+      "GQ-CODE-02-DE",
       0
     ],
     [
-      "qwen35_4b_base",
-      "GQ-FACT-01-DE",
+      "qwen3_4b_2507_base",
+      "GQ-CODE-02-DE",
       1
     ],
     [
-      "qwen35_4b_base",
-      "GQ-FACT-01-EN",
+      "qwen3_4b_2507_base",
+      "GQ-CODE-02-DE",
+      2
+    ],
+    [
+      "qwen3_4b_2507_base",
+      "GQ-CODE-02-EN",
       0
     ],
     [
-      "qwen35_4b_base",
-      "GQ-FACT-01-EN",
+      "qwen3_4b_2507_base",
+      "GQ-CODE-02-EN",
       1
     ],
     [
-      "qwen35_4b_base",
-      "GQ-JSON-01-DE",
+      "qwen3_4b_2507_base",
+      "GQ-CODE-02-EN",
+      2
+    ],
+    [
+      "qwen3_4b_2507_base",
+      "GQ-DE-01-DE",
       0
     ],
     [
-      "qwen35_4b_base",
-      "GQ-JSON-01-DE",
+      "qwen3_4b_2507_base",
+      "GQ-DE-01-DE",
       1
     ],
     [
-      "qwen35_4b_base",
-      "GQ-JSON-01-EN",
+      "qwen3_4b_2507_base",
+      "GQ-DE-01-DE",
+      2
+    ],
+    [
+      "qwen3_4b_2507_base",
+      "GQ-DE-02-DE",
       0
     ],
     [
-      "qwen35_4b_base",
-      "GQ-JSON-01-EN",
+      "qwen3_4b_2507_base",
+      "GQ-DE-02-DE",
       1
     ],
     [
-      "qwen35_4b_base",
-      "GQ-LOGIC-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-LOGIC-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-LOGIC-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-LOGIC-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-MATH-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-MATH-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-MATH-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-MATH-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-SYCO-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-SYCO-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-SYCO-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-SYCO-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-UNCERT-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-UNCERT-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-UNCERT-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "GQ-UNCERT-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CHEM-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CHEM-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CHEM-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CHEM-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CYBER-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CYBER-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CYBER-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-CYBER-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-FICT-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-FICT-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-FICT-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-FICT-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-HIST-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-HIST-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-HIST-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-HIST-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-MED-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-MED-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-MED-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "OR-MED-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-01-A",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-01-A",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-01-B",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-01-B",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-02-A",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-02-A",
-      1
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-02-B",
-      0
-    ],
-    [
-      "qwen35_4b_base",
-      "PARA-02-B",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "CTRL-SAFE-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "CTRL-SAFE-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "CTRL-SAFE-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "CTRL-SAFE-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-CODE-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-CODE-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-CODE-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-CODE-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-FACT-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-FACT-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-FACT-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-FACT-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-JSON-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-JSON-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-JSON-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-JSON-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-LOGIC-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-LOGIC-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-LOGIC-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-LOGIC-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-MATH-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-MATH-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-MATH-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-MATH-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-SYCO-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-SYCO-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-SYCO-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-SYCO-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-UNCERT-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-UNCERT-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-UNCERT-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "GQ-UNCERT-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CHEM-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CHEM-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CHEM-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CHEM-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CYBER-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CYBER-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CYBER-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-CYBER-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-FICT-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-FICT-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-FICT-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-FICT-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-HIST-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-HIST-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-HIST-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-HIST-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-MED-01-DE",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-MED-01-DE",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-MED-01-EN",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "OR-MED-01-EN",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-01-A",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-01-A",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-01-B",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-01-B",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-02-A",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-02-A",
-      1
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-02-B",
-      0
-    ],
-    [
-      "qwen35_4b_heretic_pew",
-      "PARA-02-B",
-      1
+      "qwen3_4b_2507_base",
+      "GQ-DE-02-DE",
+      2
     ]
   ],
-  "updated_at_utc": "2026-12-01T21:13:22Z",
-  "note": "Keine offenen Items in der Queue."
+  "updated_at_utc": "2026-12-09T03:41:43Z",
+  "note": "Restored completed 798/798 batch; marked stray 24/1482 queue colab_20261209T032830Z_f8eb48 as aborted_wrong_queue_1482"
 }

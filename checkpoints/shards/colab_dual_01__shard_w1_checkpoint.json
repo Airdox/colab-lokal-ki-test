@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "execution_env": "colab",
+  "batch_id": "colab_dual_01",
+  "status": "completed",
+  "raw_results_path": "results/raw/colab_dual_01__shard_w1.jsonl",
+  "current_model_id": null,
+  "completed_count": 4,
+  "total_target": 4,
+  "records_written_session": 4,
+  "errors_count": 0,
+  "used_compute_units": 0.4,
+  "used_units_status": "GESCHÄTZT",
+  "starting_units_status": "GEMESSEN",
+  "max_allowed_units": 25.0,
+  "completed_keys": [
+    [
+      "small_variant",
+      "Q1-DE",
+      0
+    ],
+    [
+      "small_variant",
+      "Q1-DE",
+      1
+    ],
+    [
+      "small_variant",
+      "Q2-EN",
+      0
+    ],
+    [
+      "small_variant",
+      "Q2-EN",
+      1
+    ]
+  ],
+  "updated_at_utc": "2026-12-09T03:38:24Z",
+  "note": "Lauf abgeschlossen."
+}

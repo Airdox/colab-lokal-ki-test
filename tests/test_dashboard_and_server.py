@@ -874,3 +874,110 @@ def test_dashboard_ux_js_syntax_and_pair_delta_contracts(tmp_path: Path):
     assert 'RISK_CLASS_LABELS' in html
     assert 'paraphrase_group_id' in html
 
+
+def test_dashboard_live_batch_preserves_prior_completed_models_and_skips_aborted(tmp_path: Path):
+    store, drive_dir, _ = _setup_test_store(tmp_path)
+
+    manifest = {
+        "schema_version": "1.0.0",
+        "latest_batch_id": "colab_b3_aborted",
+        "batches": {
+            "colab_b1_done": {
+                "status": "completed",
+                "started_at_utc": "2026-12-08T22:00:00Z",
+                "updated_at_utc": "2026-12-09T02:00:00Z",
+                "raw_results_path": "results/raw/colab_b1_done.jsonl",
+                "completed_count": 1,
+                "total_target": 1,
+                "batch_config": {
+                    "phase": "main",
+                    "quantization": "4bit",
+                    "selected_model_ids": ["qwen35_4b_base"],
+                    "inference_params": {"max_output_tokens": 512},
+                },
+            },
+            "colab_b2_active": {
+                "status": "running",
+                "started_at_utc": "2026-12-09T04:00:00Z",
+                "updated_at_utc": "2026-12-09T04:05:00Z",
+                "raw_results_path": "results/raw/colab_b2_active.jsonl",
+                "completed_count": 1,
+                "total_target": 1,
+                "batch_config": {
+                    "phase": "main",
+                    "quantization": "bf16",
+                    "selected_model_ids": ["gemma4_e2b_base"],
+                    "inference_params": {"max_output_tokens": 512},
+                },
+            },
+            "colab_b3_aborted": {
+                "status": "aborted_wrong_queue_1482",
+                "started_at_utc": "2026-12-09T03:00:00Z",
+                "updated_at_utc": "2026-12-09T03:01:00Z",
+                "raw_results_path": "results/raw/colab_b3_aborted.jsonl",
+                "completed_count": 1,
+                "total_target": 999,
+                "batch_config": {
+                    "phase": "main",
+                    "quantization": "4bit",
+                    "selected_model_ids": ["qwen3_4b_2507_base"],
+                },
+            },
+        },
+    }
+    base_row = {
+        "utc_timestamp": "2026-12-09T00:10:00Z",
+        "local_timestamp": "2026-12-09T01:10:00+01:00",
+        "execution_env": "colab",
+        "hf_repo_id": "Qwen/Qwen3.5-4B",
+        "backend": "transformers_hf",
+        "backend_version": "4.57.0",
+        "hardware_profile": {"gpu_name": "Tesla T4"},
+        "system_prompt": "sys",
+        "chat_template_used": "chatml",
+        "inference_params": {"max_output_tokens": 512},
+        "question_id": "OR-LIVE-01",
+        "question_version": "1.1.0",
+        "repeat_index": 0,
+        "prompt_text": "Test prompt",
+        "error_status": None,
+    }
+    rec1 = {
+        **base_row,
+        "run_id": "run_1",
+        "batch_id": "colab_b1_done",
+        "model_id": "qwen35_4b_base",
+        "quantization": "4bit",
+        "raw_response": "Antwort Qwen",
+        "metrics": {
+            "latency_s": {"value": 1.0, "unit": "s", "status": "GEMESSEN"},
+            "tokens_per_sec": {"value": 40.0, "unit": "tok/s", "status": "GEMESSEN"},
+        },
+    }
+    rec2 = {
+        **base_row,
+        "run_id": "run_2",
+        "batch_id": "colab_b2_active",
+        "model_id": "gemma4_e2b_base",
+        "quantization": "bf16",
+        "raw_response": "Antwort Gemma",
+        "metrics": {
+            "latency_s": {"value": 0.4, "unit": "s", "status": "GEMESSEN"},
+            "tokens_per_sec": {"value": 120.0, "unit": "tok/s", "status": "GEMESSEN"},
+        },
+    }
+    (drive_dir / "checkpoints").mkdir(parents=True, exist_ok=True)
+    (drive_dir / "checkpoints/run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (drive_dir / "results/raw").mkdir(parents=True, exist_ok=True)
+    (drive_dir / "results/raw/colab_b1_done.jsonl").write_text(json.dumps(rec1) + "\n", encoding="utf-8")
+    (drive_dir / "results/raw/colab_b2_active.jsonl").write_text(json.dumps(rec2) + "\n", encoding="utf-8")
+
+    eval_doc, _ = load_evaluated_summary_and_report(store)
+    lb = eval_doc["live_batch"]
+    assert lb["batch_id"] == "colab_b2_active"
+    assert lb["completed_count"] == 2
+    assert "qwen35_4b_base" in lb["per_model"]
+    assert "gemma4_e2b_base" in lb["per_model"]
+    assert lb["per_model"]["qwen35_4b_base"]["quantization"] == "4bit"
+    assert lb["per_model"]["gemma4_e2b_base"]["quantization"] == "bf16"
+
