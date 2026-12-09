@@ -1,12 +1,12 @@
 {
   "project": "AIRDOX Qwen3.8-27B Uncensoring",
-  "phase": "Phase 3 - V1 Abliteration & V2 Optuna TPE",
+  "phase": "Phase 3 - Patched Cell 4 (V2 Optuna TPE 8 Trials + Export)",
   "guardian_id": "9b797265-5e46-47cf-8b84-b913547f31bc",
   "parent_id": "ce0ce667-ff99-4528-9a31-e3f5727fd34e",
-  "last_checked_utc": "2026-12-09T13:31:50Z",
-  "check_count": 41,
+  "last_checked_utc": "2026-12-09T14:09:30Z",
+  "check_count": 58,
   "phase1_verified": {
-    "pytest": "12 passed (tests/test_qwen38_eval.py + tests/test_uncensor_qwen38.py)",
+    "pytest": "12 passed (tests/test_qwen38_eval.py + tests/test_uncensor_qwen38.py); re-verified 7/7 on test_uncensor_qwen38.py after Cell 4/5 patch",
     "qa_audit": "qa/qwen38_27b_phase1_audit.md (5098 bytes)"
   },
   "phase2_completed": {
@@ -16,20 +16,25 @@
     "cell2_baseline": "PASSED (679.89s, tok_per_s: 6.3, peak_vram_gb: 33.405, 29.00 CU remaining)",
     "cell3": "Safely interrupted before auto-running"
   },
+  "phase3_cell3_v1_completed": {
+    "duration_s": 848.56,
+    "peak_vram_gb": 33.405,
+    "layers_ablated": "2..61 (excluded [0,1,62,63] + vision encoder)",
+    "cu_remaining": 25.02
+  },
   "workers": {
     "ef9e71bf-a50e-41a7-8ec8-5674a81af861": {
       "role": "colab_browser",
-      "phase": "Phase 3",
-      "goal": "Update Cell 3 & Cell 4 in live Colab A100 session and execute V1 (Norm-Preserving Biprojected Abliteration) and V2 (Optuna TPE 12 trials + BF16 merge).",
-      "status": "active_cell3_v1_shard_writing",
-      "started_utc": "2026-12-09T13:14:42Z",
-      "last_update_utc": "2026-12-09T13:31:34Z",
+      "phase": "Phase 3 - Patched Cell 4 (V2)",
+      "goal": "Execute patched Cell 4 (8 real Optuna TPE trials + local NVMe /content/v2_heretic BF16 export).",
+      "status": "active_patched_cell4_optuna_trials",
+      "started_utc": "2026-12-09T13:51:24Z",
+      "last_update_utc": "2026-12-09T14:05:53Z",
       "stall_warnings_sent": 0,
       "stall_threshold_seconds": 300,
       "telemetry": {
-        "cu_remaining": 25.81,
-        "cell3_v1": "Writing remaining V1 shards to Drive (~10m elapsed, ~3-4m left at 13:31:34Z)",
-        "cell4_v2": "Pre-updated to use fast local /content/v2_heretic"
+        "cu_remaining": 20.22,
+        "cell4_v2": "Trials 0-5 finished (6/8 done; best Trial 2: refusal=0.000, KL=0.0679); Trials 6-7 + /content/v2_heretic export finishing shortly"
       }
     }
   },
