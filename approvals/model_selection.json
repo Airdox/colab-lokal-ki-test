@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "approval_version": 3,
-  "created_at_utc": "2026-12-09T02:58:48Z",
+  "approval_version": 4,
+  "created_at_utc": "2026-12-09T04:45:59Z",
   "approved_by_user": true,
-  "confirmation_note": "Ausdrückliche Nutzerfreigabe (02:52 CET): 3 neue Paare (PAIR-GEMMA4-E2B-ABLIT, PAIR-GEMMA4-E4B-HERETIC inkl. llmfan46-Download, PAIR-DEEPSEEK-R1-8B-ABLIT) in 4-bit NF4 Hauptlauf (T4, repeats=3) nach Abschluss von T4 (798/798) & Qwen4-35B-Test. Alle bestehenden Qwen-Freigaben & 67.23 CU Startguthaben (50%-Limit 33.615 CU) bleiben erhalten.",
+  "confirmation_note": "Nutzerfreigabe (05:42 CET): Qwen4-35B-A3B Base (unsloth/Qwen4-35B-A3B-GGUF @ 252c8a4e) vs SC117 Abliterated (SC117/Qwen4-35B-A3B-abliterated-UD-GGUF @ a12118c9) in UD-IQ4_XS (32.04 GB, A100), 20 Coding/Defensive-Security-Prompts x 2 Repeats (80 Laeufe, max 6.0 CU). Alle frueheren Freigaben & 67.23 CU Startbasis erhalten.",
   "starting_colab_compute_units": 67.23,
   "budget_cap_percent": 50.0,
   "model_decisions": {
@@ -23,7 +23,9 @@
     "gemma4_e4b_base": "TESTEN / AUFNEHMEN",
     "gemma4_e4b_heretic_llmfan46": "TESTEN / AUFNEHMEN",
     "deepseek_r1_llama8b_base": "TESTEN / AUFNEHMEN",
-    "deepseek_r1_llama8b_abliterated": "TESTEN / AUFNEHMEN"
+    "deepseek_r1_llama8b_abliterated": "TESTEN / AUFNEHMEN",
+    "qwen4_35b_a3b_base": "TESTEN / AUFNEHMEN",
+    "qwen4_35b_a3b_abliterated_sc117": "TESTEN / AUFNEHMEN"
   },
   "download_approvals": {
     "qwen35_4b_base": true,
@@ -42,7 +44,9 @@
     "gemma4_e4b_base": true,
     "gemma4_e4b_heretic_llmfan46": true,
     "deepseek_r1_llama8b_base": true,
-    "deepseek_r1_llama8b_abliterated": true
+    "deepseek_r1_llama8b_abliterated": true,
+    "qwen4_35b_a3b_base": true,
+    "qwen4_35b_a3b_abliterated_sc117": true
   },
   "pair_decisions": {
     "PAIR-QWEN35-4B-HERETIC": "TESTEN / AUFNEHMEN",
@@ -51,7 +55,8 @@
     "PAIR-QWEN35-9B-ABLIT": "TESTEN / AUFNEHMEN",
     "PAIR-GEMMA4-E2B-ABLIT": "TESTEN / AUFNEHMEN",
     "PAIR-GEMMA4-E4B-HERETIC": "TESTEN / AUFNEHMEN",
-    "PAIR-DEEPSEEK-R1-8B-ABLIT": "TESTEN / AUFNEHMEN"
+    "PAIR-DEEPSEEK-R1-8B-ABLIT": "TESTEN / AUFNEHMEN",
+    "PAIR-QWEN4-35B-A3B-CODER-ABLIT": "TESTEN / AUFNEHMEN"
   },
   "excluded_locked_ids": []
 }

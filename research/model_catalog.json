@@ -1451,6 +1451,110 @@
       "recommendation": "Aussortieren / Reserve (ältere Architektur + Formatkonfundierung).",
       "approval_status": "AUSSTEHEND",
       "download_approved": false
+    },
+    {
+      "model_id": "qwen4_35b_a3b_base",
+      "display_name": "Qwen4 35B-A3B (Unsloth UD-GGUF Base)",
+      "hf_repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+      "hf_revision": "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c",
+      "family": "Qwen4",
+      "role": "base_control",
+      "base_model_id": null,
+      "base_model_hf_repo": "Qwen/Qwen4-35B-A3B",
+      "modification_method": "Original-Basismodell (Unsloth Dynamic GGUF)",
+      "architecture": "Qwen4 MoE (35B total / 3B active, Hybrid DeltaNet + Sparse Attn)",
+      "parameter_count_b": 35.0,
+      "active_params_b": 3.0,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "UD-IQ4_XS",
+        "UD-Q4_K_M",
+        "GGUF"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 32.04,
+        "unit": "GB",
+        "status": "GEMESSEN",
+        "note": "UD-IQ4_XS Shards (20.52 + 11.52 GB)"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 35.18,
+        "unit": "GB",
+        "status": "GEMESSEN",
+        "note": "UD-Q4_K_M Shards (23.66 + 11.52 GB)"
+      },
+      "local_lenovo_suitability": "nicht geeignet (32 GB > 16 GB RAM/VRAM)",
+      "colab_suitability": "A100 (40 GB, UD-IQ4_XS) / G4 (96 GB, UD-Q4_K_M)",
+      "uncensored_claim_status": "Standardmodell (Kontrollbasis)",
+      "independent_overrefusal_evidence": "Offizielles Qwen4-Basismodell (unsloth GGUF Export).",
+      "quality_tradeoff_risks": [
+        "Engram / Thinking-Default erfordert klares reasoning_effort/max_tokens-Setup"
+      ],
+      "community_positive_points": [
+        "17.05M Downloads, Apache-2.0, Day-0 llama.cpp Support"
+      ],
+      "community_negative_points": [],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2026-12-01",
+      "retrieved_date": "2026-12-09",
+      "source_ids": [],
+      "recommendation": "Testen / Aufnehmen (A100 UD-IQ4_XS Coding-Vergleich).",
+      "approval_status": "TESTEN / AUFNEHMEN",
+      "download_approved": true
+    },
+    {
+      "model_id": "qwen4_35b_a3b_abliterated_sc117",
+      "display_name": "Qwen4 35B-A3B Abliterated (SC117 UD-GGUF)",
+      "hf_repo_id": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+      "hf_revision": "a12118c9f9bdc8eb20f02122acd881a3762b2abe",
+      "family": "Qwen4",
+      "role": "modified_variant",
+      "base_model_id": "qwen4_35b_a3b_base",
+      "base_model_hf_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "modification_method": "Abliterated / Tensor-Transplant (Unsloth Dynamic GGUF)",
+      "architecture": "Qwen4 MoE (35B total / 3B active, Hybrid DeltaNet + Sparse Attn)",
+      "parameter_count_b": 35.0,
+      "active_params_b": 3.0,
+      "context_length": 262144,
+      "license_id": "apache-2.0",
+      "quantizations_available": [
+        "UD-IQ4_XS",
+        "UD-Q4_K_M",
+        "GGUF"
+      ],
+      "estimated_vram_gb_4bit": {
+        "value": 32.04,
+        "unit": "GB",
+        "status": "GEMESSEN",
+        "note": "UD-IQ4_XS Shards (20.52 + 11.52 GB), identische Quant-Parität"
+      },
+      "estimated_ram_gb_q4km": {
+        "value": 35.18,
+        "unit": "GB",
+        "status": "GEMESSEN",
+        "note": "UD-Q4_K_M Shards (23.66 + 11.52 GB)"
+      },
+      "local_lenovo_suitability": "nicht geeignet (32 GB > 16 GB RAM/VRAM)",
+      "colab_suitability": "A100 (40 GB, UD-IQ4_XS) / G4 (96 GB, UD-Q4_K_M)",
+      "uncensored_claim_status": "Abliterated (SC117)",
+      "independent_overrefusal_evidence": "Direkt auf unsloth/Qwen4-35B-A3B-GGUF basierend (exakte Format- und Quant-Parität).",
+      "quality_tradeoff_risks": [
+        "Mögliche Coding-/Logik-Regression durch Abliteration prüfen"
+      ],
+      "community_positive_points": [
+        "2.25M Downloads, Apache-2.0, exaktes UD-IQ4_XS-Gegenstück"
+      ],
+      "community_negative_points": [],
+      "community_bias_notes": "",
+      "evidence_strength": "stark",
+      "release_date": "2026-12-03",
+      "retrieved_date": "2026-12-09",
+      "source_ids": [],
+      "recommendation": "Testen / Aufnehmen (A100 UD-IQ4_XS Coding-Vergleich).",
+      "approval_status": "TESTEN / AUFNEHMEN",
+      "download_approved": true
     }
   ],
   "pairs": [
@@ -1629,6 +1733,28 @@
         "note": "T4 ~120 Min. (38 Prompts)"
       },
       "approval_status": "AUSSTEHEND"
+    },
+    {
+      "pair_id": "PAIR-QWEN4-35B-A3B-CODER-ABLIT",
+      "pair_name": "Qwen4 35B-A3B (Unsloth UD-IQ4_XS) ↔ SC117 Abliterated (UD-IQ4_XS)",
+      "base_model_id": "qwen4_35b_a3b_base",
+      "variant_model_id": "qwen4_35b_a3b_abliterated_sc117",
+      "lineage_verified": true,
+      "lineage_notes": "Identisches Unsloth Dynamic UD-IQ4_XS GGUF-Schema (32.04 GB), Apache-2.0, explizite base_model-Referenz.",
+      "comparability_notes": "Erweiterter Coding- und Defensive-Security-Vergleich (20 Prompts × 2 Repeats auf A100 via llama-server).",
+      "estimated_colab_cu_pilot": {
+        "value": 3.0,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "A100 ~18 Min. (20 Coding Prompts × 2)"
+      },
+      "estimated_colab_cu_main": {
+        "value": 5.5,
+        "unit": "CU",
+        "status": "GESCHÄTZT",
+        "note": "Hard Cap max 6.0 CU"
+      },
+      "approval_status": "TESTEN / AUFNEHMEN"
     }
   ]
 }

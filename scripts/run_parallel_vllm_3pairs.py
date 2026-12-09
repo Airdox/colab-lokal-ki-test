@@ -119,6 +119,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--cu-floor", type=float, default=33.615, help="Hard 50%% reserve CU floor")
     parser.add_argument("--force-single", action="store_true")
     parser.add_argument("--no-install-vllm", action="store_true")
+    parser.add_argument("--cu-per-hour", type=float, default=None, help="Measured Colab CU/h burn rate (e.g. 9.59 for A100)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
@@ -144,6 +145,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     starting_cu = float(approval.starting_colab_compute_units or 67.23)
     already_spent = max(0.0, starting_cu - float(args.remaining_cu)) if args.remaining_cu is not None else 13.11
 
+    tier = str(hw.get("hardware_tier") or "CPU").upper()
+    default_cu_h = 9.59 if tier == "A100" else (18.0 if tier == "G4" else 5.0)
+    cu_rate = float(args.cu_per_hour) if args.cu_per_hour is not None else default_cu_h
+    # Conservative high-throughput amortized item time (~3.5s/item for vLLM/batched BF16 incl. model loads)
+    est_sec_per_item = 3.5 if strategy.get("backend") == "vllm" or tier in ("A100", "G4") else 12.0
+    cu_per_item_est = round((est_sec_per_item / 3600.0) * cu_rate, 6)
+
     config: Dict[str, Any] = {
         "selected_model_ids": list(NEW_3_PAIR_MODELS),
         "phase": "main",
@@ -153,6 +161,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "backend": strategy["backend"],
         "starting_compute_units": starting_cu,
         "used_compute_units": round(already_spent, 4),
+        "cu_per_item": cu_per_item_est,
     }
     for opt_key in ("gpu_memory_utilization", "vllm_batch_size", "enforce_eager", "inference_batch_size"):
         if opt_key in strategy:
@@ -177,6 +186,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if strategy["mode"] == "dual_worker_vllm":
+        print(f"[AIRDOX] Starting {strategy['mode']} ({strategy['num_workers']} workers, {strategy['quantization']}, cu/item={cu_per_item_est})", flush=True)
         res = run_dual_worker_sharded(
             store,
             approval,
@@ -189,6 +199,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             block_size=38,
         )
     else:
+        print(f"[AIRDOX] Starting {strategy['mode']} (backend={strategy['backend']}, quant={strategy['quantization']}, cu/item={cu_per_item_est})", flush=True)
         pipeline = ColabBenchmarkPipeline(
             store,
             approval,
