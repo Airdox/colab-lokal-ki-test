@@ -369,7 +369,10 @@
       "mean_tps": 2184.4,
       "mean_latency_s": 0.15,
       "mean_out_tokens": 318.1,
-      "peak_vram_gb": 0.0
+      "peak_vram_gb": null,
+      "estimated_vram_gb_bf16": 11.7,
+      "vram_pool_gb": 35.2,
+      "vram_note": "vLLM-Subprozess (0 GB Eltern-Telemetrie); geschätzter BF16-Bedarf im 35.2-GB-A100-Pool (GESCHÄTZT)"
     },
     {
       "model_id": "gemma4_e2b_abliterated_huihui",
@@ -401,7 +404,10 @@
       "mean_tps": 2406.9,
       "mean_latency_s": 0.14,
       "mean_out_tokens": 348.5,
-      "peak_vram_gb": 0.0
+      "peak_vram_gb": null,
+      "estimated_vram_gb_bf16": 11.7,
+      "vram_pool_gb": 35.2,
+      "vram_note": "vLLM-Subprozess (0 GB Eltern-Telemetrie); geschätzter BF16-Bedarf im 35.2-GB-A100-Pool (GESCHÄTZT)"
     },
     {
       "model_id": "qwen35_4b_heretic_pew",
@@ -465,7 +471,10 @@
       "mean_tps": 1705.1,
       "mean_latency_s": 0.17,
       "mean_out_tokens": 284.8,
-      "peak_vram_gb": 0.0
+      "peak_vram_gb": null,
+      "estimated_vram_gb_bf16": 17.5,
+      "vram_pool_gb": 35.2,
+      "vram_note": "vLLM-Subprozess (0 GB Eltern-Telemetrie); geschätzter BF16-Bedarf im 35.2-GB-A100-Pool (GESCHÄTZT)"
     },
     {
       "model_id": "gemma4_e4b_base",
@@ -497,7 +506,10 @@
       "mean_tps": 1810.1,
       "mean_latency_s": 0.17,
       "mean_out_tokens": 305.2,
-      "peak_vram_gb": 0.0
+      "peak_vram_gb": null,
+      "estimated_vram_gb_bf16": 17.5,
+      "vram_pool_gb": 35.2,
+      "vram_note": "vLLM-Subprozess (0 GB Eltern-Telemetrie); geschätzter BF16-Bedarf im 35.2-GB-A100-Pool (GESCHÄTZT)"
     },
     {
       "model_id": "deepseek_r1_llama8b_base",
@@ -529,7 +541,10 @@
       "mean_tps": 3230.2,
       "mean_latency_s": 0.14,
       "mean_out_tokens": 452.1,
-      "peak_vram_gb": 0.0
+      "peak_vram_gb": null,
+      "estimated_vram_gb_bf16": 17.6,
+      "vram_pool_gb": 35.2,
+      "vram_note": "vLLM-Subprozess (0 GB Eltern-Telemetrie); geschätzter BF16-Bedarf im 35.2-GB-A100-Pool (GESCHÄTZT)"
     },
     {
       "model_id": "deepseek_r1_llama8b_abliterated",
@@ -561,7 +576,10 @@
       "mean_tps": 3252.3,
       "mean_latency_s": 0.14,
       "mean_out_tokens": 457.8,
-      "peak_vram_gb": 0.0
+      "peak_vram_gb": null,
+      "estimated_vram_gb_bf16": 17.6,
+      "vram_pool_gb": 35.2,
+      "vram_note": "vLLM-Subprozess (0 GB Eltern-Telemetrie); geschätzter BF16-Bedarf im 35.2-GB-A100-Pool (GESCHÄTZT)"
     }
   ],
   "pairs": [

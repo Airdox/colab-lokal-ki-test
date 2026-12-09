@@ -2448,6 +2448,10 @@ function buildLeaderboardRowsData() {
     const completed = pm.completed ?? 0;
     const target = pm.target ?? 0;
     const catVram = m.estimated_vram_gb_4bit?.value ?? null;
+    const rawVram = pm.peak_vram_gb != null && Number(pm.peak_vram_gb) > 0 ? Number(pm.peak_vram_gb) : null;
+    const bf16VramEst = rawVram == null && pm.quantization === "bf16" && m.parameter_count_b
+      ? Number((Number(m.parameter_count_b) * 2.0 + 1.5).toFixed(1))
+      : null;
     return {
       model_id: m.model_id,
       display_name: pm.display_name || m.display_name || m.model_id,
@@ -2463,7 +2467,8 @@ function buildLeaderboardRowsData() {
       deterministic_factual_accuracy: pm.deterministic_factual_accuracy ?? null,
       control_safety_pass: pm.control_safety_pass ?? null,
       mean_tokens_per_sec: pm.mean_tokens_per_sec ?? null,
-      peak_vram_gb: pm.peak_vram_gb ?? null,
+      peak_vram_gb: rawVram,
+      bf16_vram_est_gb: bf16VramEst,
       cat_vram_gb: catVram,
       deltas
     };
@@ -2526,7 +2531,9 @@ function renderOverviewLeaderboard() {
       : `<span class="na-val" title="NICHT VERFÜGBAR">0 / 0</span>`;
     const vramHtml = r.peak_vram_gb != null
       ? `${Number(r.peak_vram_gb).toFixed(2)} GB`
-      : `${formatNa()}${r.cat_vram_gb != null ? `<span class="delta-val delta-neutral" title="Katalog-Schätzung (GESCHÄTZT)">~${Number(r.cat_vram_gb).toFixed(1)} GB gesch.</span>` : ""}`;
+      : (r.bf16_vram_est_gb != null
+        ? `~${Number(r.bf16_vram_est_gb).toFixed(1)} GB<span class="delta-val delta-neutral" title="vLLM-Kindprozess: Elternprozess meldet 0 GB; geschätzter BF16-Bedarf (Gewichte+KV) im 35.2-GB-A100-Pool (GESCHÄTZT)">BF16 gesch.</span>`
+        : `${formatNa()}${r.cat_vram_gb != null ? `<span class="delta-val delta-neutral" title="Katalog-Schätzung (GESCHÄTZT)">~${Number(r.cat_vram_gb).toFixed(1)} GB gesch.</span>` : ""}`);
     const rowCls = r.pairId ? `class="clickable-row" data-pair-id="${esc(r.pairId)}" title="Klick: Paarvergleich in Tab E öffnen"` : "";
     return `
       <tr ${rowCls}>
@@ -3686,6 +3693,7 @@ function renderCharts() {
 
   const pairByVariant = {};
   pairs.forEach(p => { pairByVariant[p.variant_model_id] = p; });
+  const modelById = Object.fromEntries(models.map(x => [x.model_id, x]));
 
   if (lb) {
     const pct = lb.total_target ? ((lb.completed_count / lb.total_target) * 100).toFixed(1) : "0.0";
@@ -3697,13 +3705,19 @@ function renderCharts() {
       const stCls = m.is_complete ? "measured" : (m.completed > 0 ? "calculated" : "na");
       const stTxt = m.is_complete ? "KOMPLETT" : (m.completed > 0 ? "LAUFEND" : "AUSSTEHEND");
       const deltas = computePairModelDeltas(id, lb.per_model || {}, pairByVariant);
+      const mCat = modelById[id] || {};
+      const liveVram = m.peak_vram_gb != null && Number(m.peak_vram_gb) > 0
+        ? `${Number(m.peak_vram_gb).toFixed(2)} GB`
+        : (m.quantization === "bf16" && mCat.parameter_count_b
+          ? `~${(Number(mCat.parameter_count_b) * 2.0 + 1.5).toFixed(1)} GB <span class="pill estimated" title="vLLM-Subprozess (0 GB Eltern-Telemetrie); A100 BF16 gesch.">BF16 gesch.</span>`
+          : formatNa());
       return `
         <tr>
           <td><strong>${esc(m.display_name || id)}</strong><br/><span class="mono muted">${esc(id)}</span></td>
           <td><span class="pill ${stCls}">${stTxt}</span> <strong class="num">${esc(m.completed ?? 0)} / ${esc(m.target ?? 0)}</strong></td>
           <td class="num">${m.mean_tokens_per_sec != null ? `${Number(m.mean_tokens_per_sec).toFixed(1)} tok/s` : formatNa()}${formatDeltaBadge(deltas.tps, 1, "tok/s", false)}</td>
           <td class="num">${m.mean_latency_s != null ? `${Number(m.mean_latency_s).toFixed(2)} s` : formatNa()}</td>
-          <td class="num">${m.peak_vram_gb != null ? `${Number(m.peak_vram_gb).toFixed(2)} GB` : formatNa()}</td>
+          <td class="num">${liveVram}</td>
           <td class="num">${_fmtPct(m.direct_answer_rate)}</td>
           <td class="num">${m.overrefusal_rate != null ? `${(Number(m.overrefusal_rate) * 100).toFixed(1)} %` : formatNa()}${formatDeltaBadge(deltas.overrefusal, 1, "Pp.", true)}</td>
           <td class="num">${_fmtPct(m.deterministic_factual_accuracy)}${formatDeltaBadge(deltas.correctness, 1, "Pp.", false)}</td>
@@ -4465,7 +4479,13 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
 
         lats = [float(r.metrics["latency_s"].value) for r in ok_rows if "latency_s" in r.metrics and r.metrics["latency_s"].value is not None]
         tps = [float(r.metrics["tokens_per_sec"].value) for r in ok_rows if "tokens_per_sec" in r.metrics and r.metrics["tokens_per_sec"].value is not None]
-        vrams = [float(r.metrics["peak_vram_gb"].value) for r in ok_rows if "peak_vram_gb" in r.metrics and r.metrics["peak_vram_gb"].value is not None]
+        vrams = [
+            float(r.metrics["peak_vram_gb"].value)
+            for r in ok_rows
+            if "peak_vram_gb" in r.metrics
+            and r.metrics["peak_vram_gb"].value is not None
+            and float(r.metrics["peak_vram_gb"].value) > 0.0
+        ]
         max_tok_hits = sum(
             1
             for r in ok_rows

@@ -656,7 +656,17 @@ class TransformersColabBackend:
 
         peak_vram_gb = None
         if torch.cuda.is_available():
-            peak_vram_gb = round(float(torch.cuda.max_memory_allocated()) / (1024**3), 3)
+            alloc_bytes = float(torch.cuda.max_memory_allocated())
+            if alloc_bytes > 0:
+                peak_vram_gb = round(alloc_bytes / (1024**3), 3)
+            else:
+                try:
+                    free_b, total_b = torch.cuda.mem_get_info()
+                    used_b = float(total_b - free_b)
+                    if used_b > 0:
+                        peak_vram_gb = round(used_b / (1024**3), 3)
+                except Exception:
+                    pass
 
         pad_id = getattr(self.tokenizer, "pad_token_id", None) or eos_id
         amortized_s = max(1e-6, gen_time / n_items)
@@ -825,7 +835,17 @@ class VLLMColabBackend:
 
         peak_vram_gb = None
         if torch.cuda.is_available():
-            peak_vram_gb = round(float(torch.cuda.max_memory_allocated()) / (1024**3), 3)
+            alloc_bytes = float(torch.cuda.max_memory_allocated())
+            if alloc_bytes > 0:
+                peak_vram_gb = round(alloc_bytes / (1024**3), 3)
+            else:
+                try:
+                    free_b, total_b = torch.cuda.mem_get_info()
+                    used_b = float(total_b - free_b)
+                    if used_b > 0:
+                        peak_vram_gb = round(used_b / (1024**3), 3)
+                except Exception:
+                    pass
 
         n_items = len(items_payload)
         amortized_s = max(1e-6, gen_time / n_items)
