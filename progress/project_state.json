@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "project_name": "AIRDOX AI Model Research & Benchmark Lab",
-  "snapshot_exported_utc": "2026-12-02T05:59:59Z",
-  "last_updated_utc": "2026-12-02T05:59:59Z",
+  "snapshot_exported_utc": "2026-12-09T01:33:33Z",
+  "last_updated_utc": "2026-12-09T01:33:33Z",
   "is_live_connected": false,
   "sync_mode_note": "NICHT SYNCHRONISIERT: P6.2-Neubewertung, QA, P7.1-Freigabe und Notebookkorrektur sind lokal und noch nicht gegen Google Drive zurueckgelesen.",
   "current_milestone": "M7 – P6.2-Neubewertung und freigegebener P7.1-Hauptlauf",
@@ -1204,14 +1204,16 @@
           "owner_agent": "Local Runtime Engineer",
           "priority": "hoch",
           "weight": 1.0,
-          "status": "Bewusst zurückgestellt",
-          "checked": false,
+          "status": "Bestanden",
+          "checked": true,
           "is_critical_gate": false,
           "requires_user_approval": true,
           "acceptance_criterion": "Getrennte CPU-Performance- und Stabilitätsdaten für lokale Modelle auf Drive gespeichert.",
-          "evidence_paths": [],
-          "qa_verified_by": null,
-          "qa_verified_at_utc": null,
+          "evidence_paths": [
+            "approvals/decisions_log.jsonl"
+          ],
+          "qa_verified_by": "User / Orchestrator (Dashboard)",
+          "qa_verified_at_utc": "2026-12-09T01:33:33Z",
           "depends_on": [
             "P4.2",
             "P5.2"
@@ -1279,9 +1281,9 @@
               "P8.4"
             ]
           },
-          "started_at_utc": null,
-          "completed_at_utc": null,
-          "updated_at_utc": "2026-12-01T08:27:10Z"
+          "started_at_utc": "2026-12-09T01:33:33Z",
+          "completed_at_utc": "2026-12-09T01:33:33Z",
+          "updated_at_utc": "2026-12-09T01:33:33Z"
         }
       ]
     },
@@ -1757,13 +1759,13 @@
     "data_status": "GEMESSEN"
   },
   "progress_summary": {
-    "overall_percent": 69.4,
+    "overall_percent": 73.4,
     "capped_by_open_gates": true,
     "open_critical_tasks_count": 6,
     "total_subtasks_count": 33,
-    "passed_subtasks_count": 25,
+    "passed_subtasks_count": 26,
     "blocked_subtasks_count": 0,
-    "awaiting_user_approval_count": 2,
+    "awaiting_user_approval_count": 1,
     "calculation_formula": "Gewichteter Durchschnitt über aktive Phasen/Unteraufgaben (Bestanden=1.0, Zur Prüfung=0.5, In Arbeit=0.25, Offen/Blockiert/Fehlgeschlagen=0.0; Bewusst zurückgestellt aus Nenner ausgenommen; bei offenen kritischen Gates max. 95.0%)."
   }
 }

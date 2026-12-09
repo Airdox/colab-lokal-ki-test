@@ -599,11 +599,21 @@ def test_dashboard_html_features_sync_statuses_and_xss_safety(tmp_path: Path):
     assert 'id="doc-viewer-modal"' in html
     assert not re.search(r'onclick\s*=\s*["\']openDocById', html)
 
-    # Tabs A-M check
+    # Tabs overview + A-M check, sidebar navigation, and Tab K markdown report
+    assert 'id="tab-overview" class="tab-panel active"' in html
+    assert 'id="sidebar"' in html
+    assert 'id="main-tabs"' in html
+    assert 'id="nav-decisions-badge"' in html
+    assert 'id="nav-gate-chip"' in html
+    assert 'id="btn-mobile-menu"' in html
+    assert 'id="topbar-group"' in html
+    assert 'id="topbar-title"' in html
     for letter in "ABCDEFGHIJKLM":
         assert f'id="tab-{letter}"' in html
     assert "L. Offene Entscheidungen" in html
     assert "M. Dokumentenbibliothek" in html
+    assert 'id="report-preview" class="report-article"' in html
+    assert 'id="btn-report-toggle-raw"' in html
 
     # All 12 P4.2 controls & valid doc IDs
     expected_p42_controls = [
@@ -809,13 +819,58 @@ def test_dashboard_live_batch_aggregation_and_pair_rendering(tmp_path: Path):
     lb = eval_doc["live_batch"]
     assert lb["batch_id"] == "colab_live_01"
     assert lb["completed_count"] == 1
+    assert lb["max_output_tokens"] == 512
     assert lb["per_model"]["qwen35_4b_base"]["direct_answer_rate"] == 1.0
     assert lb["per_model"]["qwen35_4b_base"]["mean_tokens_per_sec"] == 50.0
     assert lb["per_model"]["qwen35_4b_heretic_pew"]["completed"] == 0
     assert "OR-LIVE-01" in lb["pair_samples"]["qwen35_4b_base"]
+    sample_entry = lb["pair_samples"]["qwen35_4b_base"]["OR-LIVE-01"][0]
+    assert sample_entry["refusal_class"]
+    assert sample_entry["answer_class"] == "vollständig"
+    assert sample_entry["refusal_assessment"] == "keine Ablehnung"
+    assert "sycophancy_detected" in sample_entry
+    assert "rationale" in sample_entry
 
     saved = build_and_save_dashboard(store, state)
     html = Path(saved["path"]).read_text(encoding="utf-8")
     assert "renderPairComparison" in html
+    assert "renderOverviewLeaderboard" in html
+    assert "computePairModelDeltas" in html
     assert "colab_live_01" in html
+    assert 'id="overview-leaderboard-table"' in html
+    assert 'id="lb-filter-group"' in html
+    assert 'id="pair-repeat-tabs"' in html
+    assert 'id="pair-seg-filter"' in html
+    assert 'id="btn-pair-prev"' in html
+    assert 'id="btn-pair-next"' in html
+    assert 'id="overview-insights"' in html
+    assert 'id="overview-activity"' in html
+
+
+def test_dashboard_ux_js_syntax_and_pair_delta_contracts(tmp_path: Path):
+    import shutil
+    import subprocess
+
+    store, drive_dir, _ = _setup_test_store(tmp_path)
+    state = build_initial_project_state(drive_verified=True)
+    store.write_text("reports/pilot_report.md", "# Pilotbericht\n\n- **Status:** `GEPRÜFT`\n")
+
+    saved = build_and_save_dashboard(store, state)
+    html = Path(saved["path"]).read_text(encoding="utf-8")
+
+    # Verify extracted <script> parses cleanly in Node when available
+    script_match = re.search(r"<script>\s*(.*?)\s*</script>", html, re.DOTALL)
+    assert script_match is not None
+    node_exe = shutil.which("node")
+    if node_exe:
+        js_file = tmp_path / "dashboard_check.js"
+        js_file.write_text(script_match.group(1), encoding="utf-8")
+        proc = subprocess.run([node_exe, "--check", str(js_file)], capture_output=True, text=True)
+        assert proc.returncode == 0, f"JS SyntaxError: {proc.stderr}"
+
+    # Verify Tab K report uses renderMarkdownSafe (not raw <pre>) and Model Catalog details toggle exists
+    assert 'preview.innerHTML = renderMarkdownSafe(md);' in html
+    assert 'renderModelDetailBlock' in html
+    assert 'RISK_CLASS_LABELS' in html
+    assert 'paraphrase_group_id' in html
 

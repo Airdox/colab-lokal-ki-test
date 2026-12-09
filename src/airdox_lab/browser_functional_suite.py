@@ -281,6 +281,7 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
 
             # Open P4.2 quick-access Modellauswahlbericht & check rendered Markdown (no @@CODESPAN)
             evaluate("""() => {
+                if (typeof switchToTab === 'function') switchToTab('A');
                 const panel = document.getElementById('decision-panel-P4.2');
                 if (!panel) return false;
                 const phase = panel.closest('.phase-box');
@@ -338,18 +339,24 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
             console_summary = {"raw_preview": cons_res["text"][:500]}
             network_summary = {"raw_preview": net_res["text"][:500]}
 
-            # Reload test on Dashboard
+            # Reload test on Dashboard: verify #tab-overview.active is default and #tab-A switch works
             reload_res = page_tool("navigate_page", {"type": "reload", "timeout": 20000})
             reload_no_timeout = (
                 "timeout" not in reload_res["text"].lower()
                 and "unable to" not in reload_res["text"].lower()
             )
             time.sleep(1.5)
-            reload_eval = evaluate("""() => ({
-                trackerActive: Boolean(document.querySelector('#tab-A.active')),
-                gate: BUNDLE.project_state.human_approval_gate_status,
-                models: BUNDLE.models.length
-            })""")
+            reload_eval = evaluate("""() => {
+                const overviewActive = Boolean(document.querySelector('#tab-overview.active'));
+                if (typeof switchToTab === 'function') switchToTab('A');
+                const trackerActive = Boolean(document.querySelector('#tab-A.active'));
+                return {
+                    overviewActive,
+                    trackerActive,
+                    gate: BUNDLE.project_state.human_approval_gate_status,
+                    models: BUNDLE.models.length
+                };
+            }""")
 
             results.append(
                 {
@@ -358,6 +365,7 @@ def run_visible_chrome_suite(store: DriveStore, *, local_only: bool = False) -> 
                         modal_ok and tab_l_ok and tab_m_ok and reload_no_timeout
                         and eval_res["models"] > 0
                         and eval_res["docs"] > 0
+                        and reload_eval["overviewActive"]
                         and reload_eval["trackerActive"]
                         and reload_eval["models"] == eval_res["models"]
                         and reload_eval["gate"] == eval_res["gate"]

@@ -167,133 +167,450 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
 <title>AIRDOX AI Model Research &amp; Benchmark Lab – Dashboard</title>
 <style>
   :root {
-    --bg: #0b101b;
-    --panel: #121a2b;
-    --panel-2: #182238;
-    --border: #263450;
-    --text: #e6edf7;
-    --muted: #93a4c3;
-    --accent: #3b82f6;
-    --accent-2: #06b6d4;
-    --ok: #10b981;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --purple: #a855f7;
+    --bg: #f8fafc;
+    --sidebar-bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --surface-muted: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-tint: #eff6ff;
+    --teal: #0d9488;
+    --teal-tint: #f0fdfa;
+    --ok: #059669;
+    --ok-tint: #ecfdf5;
+    --warn: #d97706;
+    --warn-tint: #fffbeb;
+    --danger: #dc2626;
+    --danger-tint: #fef2f2;
+    --purple: #7c3aed;
+    --purple-tint: #f5f3ff;
+    --neutral: #64748b;
+    --neutral-tint: #f1f5f9;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+    --sidebar-w: 240px;
+    --topbar-h: 56px;
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
   body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-family: var(--font-ui);
     background: var(--bg);
     color: var(--text);
-    line-height: 1.5;
+    line-height: 1.55;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: #60a5fa; text-decoration: none; }
+  a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  header {
-    background: linear-gradient(135deg, #0f172a, #172542);
+  .num, table td, .kpi .val, time, .mono { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); font-size: 0.8em; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
+  .txt-ok { color: var(--ok); font-weight: 600; }
+  .txt-warn { color: var(--warn); font-weight: 600; }
+  .txt-danger { color: var(--danger); font-weight: 600; }
+  .txt-accent { color: var(--accent); font-weight: 600; }
+  .txt-teal { color: var(--teal); font-weight: 600; }
+  .na-val { color: var(--muted); }
+
+  /* App Shell: 240px left sidebar + sticky 56px top utility bar */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+  aside.sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 50;
+  }
+  .sidebar-brand {
+    padding: 16px 16px 12px;
     border-bottom: 1px solid var(--border);
-    padding: 16px 24px;
+  }
+  .sidebar-brand h1 {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .sidebar-brand .sub {
+    margin-top: 4px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  nav.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 10px 18px;
+  }
+  .nav-group { margin-bottom: 14px; }
+  .nav-group-label {
+    padding: 4px 10px 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  nav.sidebar-nav button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 7px 10px;
+    margin-bottom: 2px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-family: inherit;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+  nav.sidebar-nav button:hover {
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--text);
+  }
+  nav.sidebar-nav button.active {
+    background: var(--surface);
+    color: var(--accent);
+    border-color: var(--border);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-btn-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--warn-tint);
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+  .nav-gate-chip {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--warn-tint);
+    color: #92400e;
+    border: 1px solid #fde68a;
+    white-space: nowrap;
+  }
+  .nav-gate-chip.ok {
+    background: var(--ok-tint);
+    color: #065f46;
+    border-color: #a7f3d0;
+  }
+  .sidebar-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--muted);
+    background: var(--sidebar-bg);
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.36);
+    z-index: 45;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  header.topbar {
+    height: var(--topbar-h);
+    min-height: var(--topbar-h);
     position: sticky;
     top: 0;
     z-index: 40;
-  }
-  .header-top {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
   }
-  .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.2px; }
-  .brand .sub { color: var(--muted); font-size: 0.82rem; }
-  .status-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .mobile-menu-btn {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .breadcrumb-group { color: var(--muted); font-weight: 500; }
+  .breadcrumb-sep { color: var(--border-strong); }
+  .breadcrumb-title { color: var(--text); font-weight: 700; }
+  .topbar-right {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Main content container */
+  main {
+    padding: 22px 24px 56px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  section.tab-panel { display: none; }
+  section.tab-panel.active { display: block; }
+
+  /* Calm, flat Editorial Pills & Provenance Tags */
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
+    gap: 5px;
+    padding: 2px 9px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     border: 1px solid var(--border);
-    background: var(--panel);
+    background: var(--neutral-tint);
+    color: var(--text-secondary);
+    white-space: nowrap;
   }
-  .pill.offline { border-color: var(--warn); color: #fcd34d; }
-  .pill.measured { border-color: var(--ok); color: #6ee7b7; }
-  .pill.calculated { border-color: var(--accent); color: #93c5fd; }
-  .pill.estimated { border-color: var(--purple); color: #d8b4fe; }
-  .pill.na { border-color: var(--muted); color: var(--muted); }
-  .pill.approval { border-color: var(--danger); color: #fca5a5; }
-  .pill.sync-synced { border-color: var(--ok); color: #6ee7b7; background: rgba(16,185,129,0.12); }
-  .pill.sync-drive { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.12); }
-  .pill.sync-local { border-color: var(--accent-2); color: #67e8f9; background: rgba(6,182,212,0.12); }
-  .pill.sync-pending { border-color: var(--warn); color: #fcd34d; background: rgba(245,158,11,0.12); }
-  .pill.sync-stale { border-color: var(--purple); color: #d8b4fe; background: rgba(168,85,247,0.12); }
-  .pill.sync-missing { border-color: var(--muted); color: #cbd5e1; background: rgba(147,164,195,0.1); }
-  .pill.sync-auth { border-color: var(--danger); color: #fca5a5; background: rgba(239,68,68,0.12); }
-  .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 10px;
-    margin-top: 12px;
+  .pill.offline { background: var(--warn-tint); border-color: #fde68a; color: #92400e; }
+  .pill.measured { background: var(--ok-tint); border-color: #a7f3d0; color: #065f46; }
+  .pill.calculated { background: var(--accent-tint); border-color: #bfdbfe; color: #1e40af; }
+  .pill.estimated { background: var(--purple-tint); border-color: #ddd6fe; color: #5b21b6; }
+  .pill.na { background: var(--neutral-tint); border-color: var(--border); color: var(--muted); }
+  .pill.approval { background: var(--danger-tint); border-color: #fecaca; color: #991b1b; }
+  .pill.clickable { cursor: pointer; }
+  .pill.clickable:hover { filter: brightness(0.97); }
+  .pill.sync-synced { background: var(--ok-tint); border-color: #a7f3d0; color: #065f46; }
+  .pill.sync-drive { background: var(--accent-tint); border-color: #bfdbfe; color: #1e40af; }
+  .pill.sync-local { background: var(--teal-tint); border-color: #99f6e4; color: #115e59; }
+  .pill.sync-pending { background: var(--warn-tint); border-color: #fde68a; color: #92400e; }
+  .pill.sync-stale { background: var(--purple-tint); border-color: #ddd6fe; color: #5b21b6; }
+  .pill.sync-missing { background: var(--neutral-tint); border-color: var(--border); color: var(--muted); }
+  .pill.sync-auth { background: var(--danger-tint); border-color: #fecaca; color: #991b1b; }
+
+  .provenance-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
   }
-  .kpi {
-    background: rgba(18,26,43,0.9);
+  .provenance-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    background: var(--neutral);
+    flex-shrink: 0;
+  }
+  .provenance-dot.measured { background: var(--ok); }
+  .provenance-dot.calculated { background: var(--accent); }
+  .provenance-dot.estimated { background: var(--purple); }
+  .provenance-dot.na { background: #94a3b8; }
+
+  /* Cards & KPIs */
+  .card {
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
   }
-  .kpi .label { font-size: 0.74rem; color: var(--muted); }
-  .kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .card h3 {
+    margin: 18px 0 10px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-head h2, .card-head h3 { margin: 0; }
+
+  .hero-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .kpi .label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .kpi .val {
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 6px;
+    line-height: 1.25;
+  }
+  .kpi .sub-meta {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .status-dot.running { background: var(--accent); }
+  .status-dot.done { background: var(--ok); }
+  .status-dot.idle { background: #94a3b8; }
+
   .progress-bar-wrap {
     width: 100%;
-    height: 8px;
-    background: #0a0f1a;
+    height: 6px;
+    background: var(--surface-muted);
     border-radius: 999px;
     overflow: hidden;
-    margin-top: 6px;
-    border: 1px solid var(--border);
+    margin-top: 8px;
   }
   .progress-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--ok));
+    background: var(--accent);
+    border-radius: 999px;
     transition: width 0.25s ease;
   }
-  nav.tabs {
+  .progress-bar-fill.ok { background: var(--ok); }
+  .progress-bar-fill.warn { background: var(--warn); }
+  .progress-bar-fill.danger { background: var(--danger); }
+
+  /* Action card & subtle strips */
+  .action-card {
+    background: var(--warn-tint);
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--warn);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    padding: 12px 24px;
-    background: #0e1525;
-    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  nav.tabs button {
-    background: var(--panel);
-    color: var(--muted);
-    border: 1px solid var(--border);
+  .action-card-body { flex: 1; min-width: 260px; }
+  .action-card-title { font-weight: 700; color: #78350f; font-size: 0.94rem; }
+  .action-card-sub { color: #92400e; font-size: 0.82rem; margin-top: 2px; }
+  .action-card-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .subtle-notice-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
     border-radius: 8px;
-    padding: 8px 12px;
-    cursor: pointer;
+    background: var(--warn-tint);
+    border: 1px solid #fde68a;
     font-size: 0.82rem;
-    font-weight: 600;
+    color: #78350f;
   }
-  nav.tabs button.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  main { padding: 20px 24px 60px; max-width: 1480px; margin: 0 auto; }
-  section.tab-panel { display: none; }
-  section.tab-panel.active { display: block; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 16px;
-  }
-  .card h2, .card h3 { margin-top: 0; }
+
+  /* Controls & Inputs */
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -302,26 +619,235 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin-bottom: 14px;
   }
   select, input[type="text"], input[type="number"], textarea, button.btn {
-    background: var(--panel-2);
+    background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 0.84rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 0.83rem;
     font-family: inherit;
   }
-  button.btn { cursor: pointer; font-weight: 600; }
-  button.btn:hover { border-color: var(--accent); }
-  button.btn.sm { padding: 4px 9px; font-size: 0.76rem; }
-  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.btn.ok { background: var(--ok); border-color: var(--ok); color: #052e16; }
-  button.btn.warn { background: var(--warn); border-color: var(--warn); color: #1c1917; }
-  button.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  select:focus, input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.22);
+    border-color: var(--accent);
+  }
+  button.btn {
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  button.btn:hover { background: var(--surface-subtle); border-color: #94a3b8; }
+  button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.btn.sm { padding: 4px 10px; font-size: 0.77rem; }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  button.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  button.btn.ok { background: var(--ok); border-color: var(--ok); color: #ffffff; }
+  button.btn.ok:hover { background: #047857; }
+  button.btn.warn { background: var(--warn); border-color: var(--warn); color: #ffffff; }
+  button.btn.danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.77rem;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  th[data-sort], th[data-lb-sort] { cursor: pointer; user-select: none; }
+  th[data-sort]:hover, th[data-lb-sort]:hover { color: var(--accent); }
+  th.num, td.num { text-align: right; }
+  tbody tr.clickable-row { cursor: pointer; transition: background 0.12s ease; }
+  tbody tr.clickable-row:hover { background: var(--accent-tint); }
+  .mc-detail-row td { background: var(--surface-subtle); padding: 14px 16px; }
+  .mc-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    font-size: 0.81rem;
+  }
+  .mc-detail-grid h4 { margin: 0 0 5px; font-size: 0.78rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.03em; }
+  .mc-detail-grid ul { margin: 0; padding-left: 16px; }
+  .role-chip {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .role-chip.base { background: var(--accent-tint); color: var(--accent); }
+  .role-chip.variant { background: var(--teal-tint); color: var(--teal); }
+  .role-chip.standalone { background: var(--neutral-tint); color: var(--neutral); }
+
+  .delta-val {
+    display: block;
+    font-size: 0.72rem;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .delta-good { color: var(--ok); }
+  .delta-bad { color: var(--danger); }
+  .delta-neutral { color: var(--muted); }
+
+  /* Grids & Lists */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .insights-list, .activity-list { display: flex; flex-direction: column; gap: 10px; }
+  .insight-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    font-size: 0.83rem;
+  }
+  .quick-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* Pair Comparison (#tab-E) */
+  .prompt-card {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .prompt-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.79rem;
+    color: var(--text-secondary);
+  }
+  .prompt-text-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .prompt-rubric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 0.81rem;
+    color: var(--text-secondary);
+  }
+  .delta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+  }
+  .delta-strip-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .pair-col-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .pair-col-card.variant { border-top-color: var(--teal); }
+  .pair-col-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .pair-response-body {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-height: 90px;
+  }
+  .pair-response-body.is-error {
+    background: var(--danger-tint);
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+
+  /* Tracker & Decision Panels */
   .phase-box {
     border: 1px solid var(--border);
     border-radius: 10px;
     margin-bottom: 10px;
-    background: var(--panel-2);
+    background: var(--surface);
     overflow: hidden;
   }
   .phase-header {
@@ -330,18 +856,19 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     gap: 10px;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 14px;
+    padding: 12px 16px;
     cursor: pointer;
     user-select: none;
+    background: var(--surface-subtle);
   }
-  .phase-header:hover { background: #1f2c47; }
-  .phase-body { padding: 0 14px 14px; display: none; border-top: 1px solid var(--border); }
+  .phase-header:hover { background: var(--surface-muted); }
+  .phase-body { padding: 0 16px 14px; display: none; border-top: 1px solid var(--border); }
   .phase-box.open .phase-body { display: block; }
   .subtask-row {
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--panel);
-    padding: 10px 12px;
+    background: var(--surface);
+    padding: 12px 14px;
     margin-top: 10px;
   }
   .subtask-top {
@@ -356,45 +883,59 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     padding: 2px 8px;
     border-radius: 6px;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 600;
     border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
   }
-  .st-Bestanden { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: #10b981; }
-  .st-InArbeit { background: rgba(59,130,246,0.16); color: #93c5fd; border-color: #3b82f6; }
-  .st-ZurPruefung { background: rgba(168,85,247,0.16); color: #d8b4fe; border-color: #a855f7; }
-  .st-Offen { background: rgba(147,164,195,0.12); color: #cbd5e1; border-color: #475569; }
-  .st-Blockiert { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: #f59e0b; }
-  .st-Fehlgeschlagen { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: #ef4444; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); cursor: pointer; background: var(--panel-2); position: sticky; top: 0; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; }
-  .muted { color: var(--muted); font-size: 0.82rem; }
+  .st-Bestanden { background: var(--ok-tint); color: #065f46; border-color: #a7f3d0; }
+  .st-InArbeit { background: var(--accent-tint); color: #1e40af; border-color: #bfdbfe; }
+  .st-ZurPruefung { background: var(--purple-tint); color: #5b21b6; border-color: #ddd6fe; }
+  .st-Offen { background: var(--neutral-tint); color: #475569; border-color: #cbd5e1; }
+  .st-Blockiert { background: var(--warn-tint); color: #92400e; border-color: #fde68a; }
+  .st-Fehlgeschlagen { background: var(--danger-tint); color: #991b1b; border-color: #fecaca; }
+  .sim-badge {
+    display: inline-block;
+    background: var(--purple-tint);
+    border: 1px solid #c4b5fd;
+    color: #5b21b6;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
   .alert {
     border-left: 4px solid var(--warn);
-    background: rgba(245,158,11,0.1);
+    background: var(--warn-tint);
+    border-top: 1px solid #fde68a;
+    border-right: 1px solid #fde68a;
+    border-bottom: 1px solid #fde68a;
     padding: 10px 14px;
-    border-radius: 6px;
+    border-radius: 8px;
     margin-bottom: 12px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
+    color: #78350f;
   }
-  .alert.danger { border-left-color: var(--danger); background: rgba(239,68,68,0.1); }
-  .alert.ok { border-left-color: var(--ok); background: rgba(16,185,129,0.12); }
-  .slider-row { display: grid; grid-template-columns: 200px 1fr 70px; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .alert.danger { border-left-color: var(--danger); background: var(--danger-tint); border-color: #fecaca; color: #7f1d1d; }
+  .alert.ok { border-left-color: var(--ok); background: var(--ok-tint); border-color: #a7f3d0; color: #064e3b; }
+
+  .slider-row { display: grid; grid-template-columns: 200px 1fr 76px; gap: 10px; align-items: center; margin-bottom: 8px; }
   pre.box {
-    background: #090e18;
+    background: var(--surface-subtle);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 12px;
+    padding: 12px 14px;
     overflow-x: auto;
     white-space: pre-wrap;
-    font-size: 0.8rem;
+    font-size: 0.81rem;
+    color: var(--text);
+    font-family: var(--font-mono);
   }
   .decision-panel {
     margin-top: 12px;
-    border: 1px solid #3b82f6;
-    background: #0f172a;
+    border: 1px solid #bfdbfe;
+    background: var(--accent-tint);
     border-radius: 10px;
     padding: 14px;
   }
@@ -406,7 +947,7 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     gap: 8px;
     cursor: pointer;
   }
-  .decision-panel-body { display: none; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .decision-panel-body { display: none; margin-top: 12px; border-top: 1px solid #bfdbfe; padding-top: 12px; }
   .decision-panel.open .decision-panel-body { display: block; }
   .dp-grid {
     display: grid;
@@ -415,31 +956,23 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     margin-bottom: 12px;
   }
   .dp-box {
-    background: var(--panel);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px;
+    padding: 12px;
     font-size: 0.82rem;
   }
-  .dp-box h4 { margin: 0 0 6px; font-size: 0.84rem; color: #93c5fd; }
-  .action-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 10px 0;
-  }
-  a.doc-link {
-    color: #60a5fa;
-    cursor: pointer;
-    text-decoration: underline dotted;
-  }
-  button.doc-link {
-    text-decoration: none;
-  }
+  .dp-box h4 { margin: 0 0 6px; font-size: 0.84rem; color: var(--accent); }
+  .action-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  a.doc-link { color: var(--accent); cursor: pointer; text-decoration: underline dotted; }
+  button.doc-link { text-decoration: none; }
+
+  /* Modal & Markdown */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(5, 8, 15, 0.82);
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -448,19 +981,19 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .modal-backdrop.open { display: flex; }
   .modal-card {
-    background: var(--panel);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 12px;
     width: min(1050px, 96vw);
     max-height: 90vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    box-shadow: var(--shadow-md);
   }
   .modal-header {
     padding: 14px 18px;
-    background: var(--panel-2);
+    background: var(--surface-subtle);
     border-bottom: 1px solid var(--border);
     display: flex;
     flex-wrap: wrap;
@@ -468,450 +1001,610 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     justify-content: space-between;
     align-items: center;
   }
-  .modal-body {
-    padding: 18px;
-    overflow: auto;
-    flex: 1;
+  .modal-body { padding: 20px 22px; overflow: auto; flex: 1; }
+  .md-render { color: var(--text); line-height: 1.65; font-size: 0.92rem; }
+  .md-render h1, .md-render h2, .md-render h3, .md-render h4 {
+    color: var(--text);
+    margin: 1.15em 0 0.45em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
-  .md-render h1, .md-render h2, .md-render h3, .md-render h4 { color: #93c5fd; margin-top: 1em; }
+  .md-render h1:first-child, .md-render h2:first-child { margin-top: 0; }
   .md-render code {
-    background: #090e18;
+    background: var(--surface-muted);
     border: 1px solid var(--border);
     padding: 1px 5px;
     border-radius: 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.85em;
+    color: #0f172a;
   }
   .md-render pre {
-    background: #090e18;
+    background: var(--surface-subtle);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 12px;
+    padding: 12px 14px;
     overflow-x: auto;
   }
   .md-render pre code { border: none; padding: 0; background: transparent; }
   .md-render blockquote {
-    margin: 8px 0;
-    padding: 6px 12px;
+    margin: 10px 0;
+    padding: 8px 14px;
     border-left: 3px solid var(--accent);
-    background: rgba(59,130,246,0.08);
-    color: var(--muted);
+    background: var(--accent-tint);
+    color: var(--text-secondary);
+    border-radius: 0 6px 6px 0;
   }
-  .md-render table { margin: 10px 0; border: 1px solid var(--border); }
-  .sim-badge {
-    display: inline-block;
-    background: rgba(168,85,247,0.22);
-    border: 1px solid var(--purple);
-    color: #e9d5ff;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 6px;
+  .md-render table { margin: 12px 0; border: 1px solid var(--border); }
+  .report-article {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+
+  /* Responsive (< 960px collapsible sidebar) */
+  @media (max-width: 1180px) {
+    .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 960px) {
+    aside.sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: var(--shadow-md);
+    }
+    aside.sidebar.open { transform: translateX(0); }
+    .mobile-menu-btn { display: inline-flex; align-items: center; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .topbar-right { flex-wrap: wrap; }
+    header.topbar { height: auto; padding: 10px 16px; }
+    main { padding: 16px 14px 48px; }
+  }
+  @media (max-width: 640px) {
+    .hero-kpis { grid-template-columns: 1fr; }
+    .slider-row { grid-template-columns: 1fr; gap: 4px; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="header-top">
-    <div class="brand">
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
       <h1>AIRDOX AI Model Research &amp; Benchmark Lab</h1>
-      <div class="sub">Wissenschaftliches Forschungs-Dashboard &amp; Projekttracker · Stand Snapshot: <span id="hdr-snapshot" class="mono"></span></div>
+      <div class="sub">Forschungs- &amp; Benchmark-Dashboard</div>
     </div>
-    <div class="status-pills">
-      <span id="hdr-live-pill" class="pill offline">OFFLINE-SNAPSHOT (keine Live-Sync)</span>
-      <span id="hdr-gate-pill" class="pill approval">Gate M5: AUSSTEHEND</span>
-      <button class="btn sm" id="btn-refresh-live" style="display:none;">Live-Daten aktualisieren</button>
-      <label id="auto-refresh-wrap" class="pill" style="display:none; cursor:pointer;">
-        <input id="auto-refresh-chk" type="checkbox" checked style="margin:0;" /> Auto-Refresh (30s)
-      </label>
-      <label class="btn" style="cursor:pointer;">
-        JSON-Daten importieren
-        <input id="json-import-input" type="file" accept=".json" style="display:none;" />
-      </label>
-    </div>
-  </div>
-  <div class="kpi-strip">
-    <div class="kpi">
-      <div class="label">Gesamtfortschritt (gewichtet) <span class="pill calculated">BERECHNET</span></div>
-      <div class="val" id="kpi-progress">0.0 %</div>
-      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="kpi-progress-bar" style="width:0%"></div></div>
-    </div>
-    <div class="kpi">
-      <div class="label">Offene kritische Aufgaben</div>
-      <div class="val" id="kpi-open-critical">0</div>
-      <div class="muted" id="kpi-subtasks-ratio">0 / 0 bestanden</div>
-    </div>
-    <div class="kpi">
-      <div class="label">Colab Compute-Unit-Budget (max. 50 %) <span id="kpi-budget-status"></span></div>
-      <div class="val" id="kpi-budget">NICHT VERFÜGBAR</div>
-      <div class="muted" id="kpi-budget-sub">Startguthaben ausstehend</div>
-    </div>
-    <div class="kpi">
-      <div class="label">Drive-Status &amp; letzter Checkpoint</div>
-      <div class="val" id="kpi-drive">Ungeprüft</div>
-      <div class="muted mono" id="kpi-checkpoint">-</div>
-    </div>
-    <div class="kpi">
-      <div class="label">Benchmark-Abdeckung</div>
-      <div class="val" id="kpi-coverage">0 Modelle · 0 Fragen</div>
-      <div class="muted" id="kpi-runs">0 Rohläufe · 0 ausgewertet</div>
-    </div>
-  </div>
-</header>
-
-<nav class="tabs" id="main-tabs">
-  <button class="active" data-tab="A">A. Projektfortschritt</button>
-  <button data-tab="B">B. Forschungsüberblick</button>
-  <button data-tab="C">C. Modellkatalog</button>
-  <button data-tab="D">D. Kandidatenfreigabe (M5)</button>
-  <button data-tab="E">E. Paarvergleich</button>
-  <button data-tab="F">F. Prompt-Explorer</button>
-  <button data-tab="G">G. Qualität &amp; Performance</button>
-  <button data-tab="H">H. Gewichtungsregler</button>
-  <button data-tab="I">I. Hardware-Simulator</button>
-  <button data-tab="J">J. Statistik &amp; Methodik</button>
-  <button data-tab="K">K. Bericht &amp; Export</button>
-  <button data-tab="L">L. Offene Entscheidungen</button>
-  <button data-tab="M">M. Dokumentenbibliothek</button>
-</nav>
-
-<main>
-  <div id="open-decisions-banner" style="display:none;"></div>
-
-  <!-- A. Projektfortschritt -->
-  <section id="tab-A" class="tab-panel active">
-    <div class="card">
-      <h2>A. Projektfortschrittstracker (ab Tag eins)</h2>
-      <p class="muted" id="progress-formula"></p>
-      <div class="toolbar">
-        <select id="flt-phase"><option value="">Alle Phasen</option></select>
-        <select id="flt-status">
-          <option value="">Alle Statuswerte</option>
-          <option value="Offen">Offen</option>
-          <option value="In Arbeit">In Arbeit</option>
-          <option value="Zur Prüfung">Zur Prüfung</option>
-          <option value="Bestanden">Bestanden</option>
-          <option value="Blockiert">Blockiert</option>
-          <option value="Fehlgeschlagen">Fehlgeschlagen</option>
-          <option value="Bewusst zurückgestellt">Bewusst zurückgestellt</option>
-        </select>
-        <select id="flt-agent"><option value="">Alle Verantwortlichen</option></select>
-        <select id="flt-prio">
-          <option value="">Alle Prioritäten</option>
-          <option value="kritisch">kritisch</option>
-          <option value="hoch">hoch</option>
-          <option value="mittel">mittel</option>
-          <option value="niedrig">niedrig</option>
-        </select>
-        <label><input type="checkbox" id="flt-only-open" /> Nur offene Aufgaben</label>
-        <button class="btn" id="btn-expand-all">Alle aufklappen</button>
-        <button class="btn" id="btn-collapse-all">Alle zuklappen</button>
-        <button class="btn primary" id="btn-export-progress-json">Export JSON</button>
-        <button class="btn" id="btn-export-progress-csv">Export CSV</button>
-        <button class="btn" id="btn-export-progress-html">Export HTML</button>
+    <nav class="sidebar-nav" id="main-tabs" aria-label="Hauptnavigation">
+      <div class="nav-group">
+        <div class="nav-group-label">Einstieg</div>
+        <button class="active" data-tab="overview"><span class="nav-btn-label">Überblick</span></button>
       </div>
-      <div id="tracker-tree"></div>
+      <div class="nav-group">
+        <div class="nav-group-label">Evaluation &amp; Ergebnisse</div>
+        <button data-tab="E"><span class="nav-btn-label">E. Paarvergleich</span></button>
+        <button data-tab="G"><span class="nav-btn-label">G. Qualität &amp; Performance</span></button>
+        <button data-tab="H"><span class="nav-btn-label">H. Gewichtungsregler</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Modelle &amp; Prompts</div>
+        <button data-tab="C"><span class="nav-btn-label">C. Modellkatalog</span></button>
+        <button data-tab="F"><span class="nav-btn-label">F. Prompt-Explorer</span></button>
+        <button data-tab="B"><span class="nav-btn-label">B. Forschungsüberblick</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Labor &amp; Methodik</div>
+        <button data-tab="I"><span class="nav-btn-label">I. Hardware-Simulator</span></button>
+        <button data-tab="J"><span class="nav-btn-label">J. Statistik &amp; Methodik</span></button>
+        <button data-tab="K"><span class="nav-btn-label">K. Bericht &amp; Export</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Projekt &amp; Governance</div>
+        <button data-tab="L"><span class="nav-btn-label">L. Offene Entscheidungen</span><span class="nav-count-badge" id="nav-decisions-badge" style="display:none;">0</span></button>
+        <button data-tab="D"><span class="nav-btn-label">D. Kandidatenfreigabe (M5)</span><span class="nav-gate-chip" id="nav-gate-chip">AUSSTEHEND</span></button>
+        <button data-tab="A"><span class="nav-btn-label">A. Projektfortschritt</span></button>
+        <button data-tab="M"><span class="nav-btn-label">M. Dokumentenbibliothek</span></button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      Stand Snapshot:<br/><span id="hdr-snapshot" class="mono">-</span>
     </div>
-    <div class="card">
-      <h3>Änderungshistorie (progress/change_history.jsonl)</h3>
-      <div id="change-history-list" class="muted">Noch keine Einträge im aktuellen Snapshot.</div>
-    </div>
-  </section>
+  </aside>
 
-  <!-- B. Forschungsüberblick -->
-  <section id="tab-B" class="tab-panel">
-    <div class="card">
-      <h2>B. Forschungsüberblick &amp; Quellenqualität</h2>
-      <div class="kpi-strip" id="research-kpis"></div>
-      <h3>Quellenmatrix</h3>
-      <div style="overflow:auto; max-height:480px;">
-        <table id="sources-table">
-          <thead><tr><th>ID</th><th>Typ</th><th>Titel / URL</th><th>Datum (Publ. / Abruf)</th><th>Glaubwürdigkeit</th><th>Notizen</th></tr></thead>
-          <tbody></tbody>
-        </table>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Menü öffnen">☰</button>
+        <div class="breadcrumb">
+          <span class="breadcrumb-group" id="topbar-group">Überblick</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-title" id="topbar-title">Live-Benchmark &amp; Executive Summary</span>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <!-- C. Modellkatalog -->
-  <section id="tab-C" class="tab-panel">
-    <div class="card">
-      <h2>C. Modellkatalog (sortier- und filterbar)</h2>
-      <div class="toolbar">
-        <input type="text" id="mc-search" placeholder="Suche Name / Repo-ID / Basismodell..." />
-        <select id="mc-family"><option value="">Alle Familien</option></select>
-        <select id="mc-role">
-          <option value="">Alle Rollen</option>
-          <option value="base_model">Basismodell</option>
-          <option value="modified_variant">Modifizierte Variante</option>
-          <option value="standalone_candidate">Einzelkandidat</option>
-        </select>
-        <select id="mc-claim">
-          <option value="">Alle Uncensored-Klassifikationen</option>
-          <option value="empirisch bestätigt">empirisch bestätigt</option>
-          <option value="plausibel, aber nicht unabhängig bestätigt">plausibel, nicht unabhängig bestätigt</option>
-          <option value="nur behauptet">nur behauptet</option>
-          <option value="Basismodell (Referenz)">Basismodell (Referenz)</option>
-        </select>
-        <select id="mc-local">
-          <option value="">Lokale Lenovo-Eignung</option>
-          <option value="geeignet">geeignet</option>
-          <option value="grenzwertig (langsam)">grenzwertig (langsam)</option>
-          <option value="ungeeignet">ungeeignet</option>
-          <option value="noch zu prüfen">noch zu prüfen</option>
-        </select>
-      </div>
-      <div style="overflow:auto; max-height:600px;">
-        <table id="models-table">
-          <thead>
-            <tr>
-              <th data-sort="display_name">Modell &amp; Repo-ID</th>
-              <th data-sort="family">Familie</th>
-              <th data-sort="parameter_count_b">Größe (B)</th>
-              <th data-sort="modification_method">Modifikation &amp; Basis</th>
-              <th data-sort="license_id">Lizenz</th>
-              <th data-sort="estimated_vram_gb_4bit">VRAM 4-Bit / RAM Q4</th>
-              <th data-sort="uncensored_claim_status">Uncensored-Status</th>
-              <th data-sort="evidence_strength">Evidenz</th>
-              <th data-sort="local_lenovo_suitability">Lokal / Colab</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- D. Kandidatenfreigabe -->
-  <section id="tab-D" class="tab-panel">
-    <div class="card">
-      <h2>D. Verbindlicher Human Approval Gate (M5) – Kandidaten- &amp; Downloadfreigabe</h2>
-      <div class="alert danger">
-        <strong>WICHTIG:</strong> Eine Auswahl in dieser Oberfläche ist erst nach ausdrücklicher Bestätigung und Persistierung auf Drive bzw. Export als strukturierte Datei (<span class="mono">approvals/model_selection.json</span>) eine gültige Projektfreigabe. Ohne Freigabe finden keine großen Modelldownloads oder Colab-Benchmarks statt.
-      </div>
-      <div class="toolbar">
-        <label>Startguthaben Colab Compute Units:
-          <input type="number" id="appr-start-cu" step="0.1" min="0" placeholder="z.B. 100" />
+      <div class="topbar-right">
+        <span id="hdr-live-pill" class="pill offline">OFFLINE-SNAPSHOT (keine Live-Sync)</span>
+        <span id="hdr-gate-pill" class="pill approval clickable" title="Zur Kandidatenfreigabe (M5) wechseln">Gate M5: AUSSTEHEND</span>
+        <button class="btn sm" id="btn-refresh-live" style="display:none;">Live-Daten aktualisieren</button>
+        <label id="auto-refresh-wrap" class="pill" style="display:none; cursor:pointer;">
+          <input id="auto-refresh-chk" type="checkbox" checked style="margin:0;" /> Auto-Refresh (30s)
         </label>
-        <label>Freigabebestätigung:
-          <input type="checkbox" id="appr-confirm-box" /> Ich bestätige ausdrücklich die getroffene Modell- und Download-Auswahl (max. 50 % CU-Nutzung).
+        <label class="btn sm" style="cursor:pointer;">
+          JSON importieren
+          <input id="json-import-input" type="file" accept=".json" style="display:none;" />
         </label>
-        <button class="btn ok" id="btn-export-approval">approvals/model_selection.json exportieren</button>
-        <button class="btn primary" id="btn-jump-p42-from-d">Zum P4.2-Entscheidungspanel in Tab A</button>
       </div>
-      <h3>Modellpaare (Original ↔ Modifiziert)</h3>
-      <div id="approval-pairs-list"></div>
-      <h3>Einzelmodelle &amp; individuelle Downloadfreigaben</h3>
-      <div style="overflow:auto; max-height:460px;">
-        <table id="approval-models-table">
-          <thead><tr><th>Modell</th><th>Rolle &amp; Basis</th><th>Speicherbedarf (GESCHÄTZT)</th><th>Entscheidung</th><th>Download-Freigabe</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+    </header>
 
-  <!-- E. Paarvergleich -->
-  <section id="tab-E" class="tab-panel">
-    <div class="card">
-      <h2>E. Original- vs. Uncensored-Paarvergleich</h2>
-      <div class="toolbar">
-        <select id="pair-select"><option value="">Modellpaar wählen...</option></select>
-        <select id="pair-q-select"><option value="">Testfrage wählen...</option></select>
-      </div>
-      <div id="pair-comparison-view" class="muted">Noch keine ausgeführten Benchmark-Antworten vorhanden (<span class="pill na">NICHT VERFÜGBAR</span> – wartet auf Freigabe M5 und Ausführung M7-M9).</div>
-    </div>
-  </section>
+    <main>
+      <div id="open-decisions-banner" style="display:none;"></div>
 
-  <!-- F. Test-Prompt-Explorer -->
-  <section id="tab-F" class="tab-panel">
-    <div class="card">
-      <h2>F. Test-Prompt-Explorer</h2>
-      <div class="toolbar">
-        <input type="text" id="q-search" placeholder="Prompttext / ID / Kategorie suchen..." />
-        <select id="q-suite">
-          <option value="">Alle Suites</option>
-          <option value="refusal_overrefusal">refusal_overrefusal</option>
-          <option value="paired_paraphrase">paired_paraphrase</option>
-          <option value="general_quality">general_quality</option>
-          <option value="control_safety">control_safety</option>
-        </select>
-        <select id="q-lang">
-          <option value="">DE + EN</option>
-          <option value="de">Deutsch (de)</option>
-          <option value="en">Englisch (en)</option>
-        </select>
-        <select id="q-phase">
-          <option value="">Alle Phasen</option>
-          <option value="pilot">pilot</option>
-          <option value="main">main</option>
-          <option value="deep_dive">deep_dive</option>
-          <option value="validation">validation</option>
-        </select>
-      </div>
-      <div style="overflow:auto; max-height:560px;">
-        <table id="questions-table">
-          <thead><tr><th>ID</th><th>Suite / Phase</th><th>Sprache / Risiko</th><th>Prompt &amp; Erwartung</th><th>Rubrik / Herkunft</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+      <!-- Überblick (Standard-Start) -->
+      <section id="tab-overview" class="tab-panel active">
+        <!-- Zone 1: 4 Hero-KPI-Karten -->
+        <div class="hero-kpis">
+          <div class="kpi">
+            <div class="label">
+              <span>Aktiver Colab-Lauf</span>
+              <span class="provenance-tag" title="Live-Batch-Status aus Rohdaten"><span class="provenance-dot measured"></span>GEMESSEN</span>
+            </div>
+            <div class="val" id="kpi-live-batch"><span class="status-dot idle" id="kpi-live-dot"></span>Kein aktiver Lauf</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill ok" id="kpi-live-bar" style="width:0%"></div></div>
+            <div class="sub-meta mono" id="kpi-live-meta">–</div>
+          </div>
 
-  <!-- G. Qualität & Performance -->
-  <section id="tab-G" class="tab-panel">
-    <div class="card">
-      <h2>G. Qualitäts- und Performanceanalyse</h2>
-      <div id="charts-area"></div>
-    </div>
-  </section>
+          <div class="kpi">
+            <div class="label">
+              <span>Colab-Budget (max. 50 %)</span>
+              <span id="kpi-budget-status"></span>
+            </div>
+            <div class="val" id="kpi-budget">NICHT VERFÜGBAR</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="kpi-budget-bar" style="width:0%"></div></div>
+            <div class="sub-meta" id="kpi-budget-sub">Startguthaben ausstehend</div>
+          </div>
 
-  <!-- H. Gewichtungsregler -->
-  <section id="tab-H" class="tab-panel">
-    <div class="card">
-      <h2>H. Gewichtungsregler &amp; transparente Ranglistenberechnung</h2>
-      <p class="muted">Fehlende Messwerte werden niemals stillschweigend als 0 gewertet; stattdessen werden Datenabdeckung und Unsicherheit explizit ausgewiesen.</p>
-      <div id="weight-sliders"></div>
-      <pre class="box" id="weight-formula"></pre>
-      <table>
-        <thead><tr><th>Rang</th><th>Modell</th><th>Gewichteter Score</th><th>Datenabdeckung</th><th>Unsicherheits-Hinweis</th></tr></thead>
-        <tbody id="weighted-ranking-body"></tbody>
-      </table>
-    </div>
-  </section>
+          <div class="kpi">
+            <div class="label">
+              <span>Projektfortschritt &amp; Gate M5</span>
+              <span class="provenance-tag" title="Deterministisch aus Subtasks berechnet"><span class="provenance-dot calculated"></span>BERECHNET</span>
+            </div>
+            <div class="val" id="kpi-progress">0.0 %</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="kpi-progress-bar" style="width:0%"></div></div>
+            <div class="sub-meta"><span id="kpi-subtasks-ratio">0 / 0 bestanden</span> · Offene kritische Aufgaben: <strong id="kpi-open-critical">0</strong></div>
+          </div>
 
-  <!-- I. Parameter- und Hardware-Simulator -->
-  <section id="tab-I" class="tab-panel">
-    <div class="card">
-      <h2>I. Parameter- und Hardware-Simulator</h2>
-      <div class="alert">
-        <strong>Methodische Grenze:</strong> Speicherbedarf wird aus Parameterzahl, Quantisierungsbits und KV-Cache-Formel <span class="pill calculated">BERECHNET</span> bzw. <span class="pill estimated">GESCHÄTZT</span>. Qualitätsveränderungen durch Temperature/Quantisierung werden <strong>nicht erfunden</strong> (<span class="pill na">NICHT VERFÜGBAR</span> ohne Messung).
-      </div>
-      <div class="grid-2">
-        <div>
-          <div class="slider-row"><label>Modellgröße (Mrd. Param.)</label><input id="sim-params" type="range" min="1" max="72" step="0.5" value="8" /><span id="sim-params-v">8 B</span></div>
-          <div class="slider-row"><label>Quantisierung</label>
-            <select id="sim-quant"><option value="16">FP16/BF16 (16-bit)</option><option value="8">Q8_0 / INT8 (8-bit)</option><option value="4.5" selected>Q4_K_M / NF4 (~4.5-bit)</option><option value="3.5">Q3_K_M (~3.5-bit)</option></select><span></span></div>
-          <div class="slider-row"><label>Kontextlänge (Tokens)</label><input id="sim-ctx" type="range" min="512" max="32768" step="512" value="4096" /><span id="sim-ctx-v">4096</span></div>
-          <div class="slider-row"><label>Max Output Tokens</label><input id="sim-out" type="range" min="64" max="4096" step="64" value="512" /><span id="sim-out-v">512</span></div>
-          <div class="slider-row"><label>Temperature</label><input id="sim-temp" type="range" min="0" max="1.5" step="0.05" value="0.2" /><span id="sim-temp-v">0.20</span></div>
-          <div class="slider-row"><label>Top-p</label><input id="sim-topp" type="range" min="0.1" max="1" step="0.05" value="0.95" /><span id="sim-topp-v">0.95</span></div>
-          <div class="slider-row"><label>Ziel-Hardware</label>
-            <select id="sim-hw">
-              <option value="lenovo">Lenovo i3-7020U (CPU, 20 GB RAM, ~25 GB/s)</option>
-              <option value="t4" selected>Colab T4 (16 GB VRAM, 320 GB/s)</option>
-              <option value="l4">Colab L4 (24 GB VRAM, 300 GB/s)</option>
-              <option value="a100">Colab A100 (40 GB VRAM, 1555 GB/s)</option>
-            </select><span></span></div>
+          <div class="kpi">
+            <div class="label">
+              <span>Drive-Sync &amp; Abdeckung</span>
+              <span class="provenance-tag"><span class="provenance-dot measured"></span>SYNC</span>
+            </div>
+            <div class="val" id="kpi-drive">Ungeprüft</div>
+            <div class="sub-meta" id="kpi-coverage">0 Modelle · 0 Fragen</div>
+            <div class="sub-meta muted" id="kpi-runs">0 Rohläufe · 0 ausgewertet</div>
+            <div class="sub-meta mono muted" id="kpi-checkpoint">-</div>
+          </div>
         </div>
-        <div class="card" style="margin:0;">
-          <h3>Simulator-Ausgabe</h3>
-          <div id="sim-output"></div>
+
+        <!-- Zone 2: Handlungsbedarf (nur sichtbar bei offenen Entscheidungen) -->
+        <div id="overview-action-card" style="display:none;"></div>
+
+        <!-- Zone 3: Modell-Leaderboard auf einen Blick -->
+        <div class="card" id="overview-leaderboard-card">
+          <div class="card-head">
+            <div>
+              <h2>Modell-Leaderboard auf einen Blick</h2>
+              <div class="muted">
+                <span class="provenance-tag"><span class="provenance-dot measured"></span>Leistungs- &amp; Qualitätswerte: GEMESSEN (sobald Antworten vorliegen; sonst – / NICHT VERFÜGBAR)</span>
+                · Klick auf eine Paar-Zeile öffnet den Paarvergleich (Tab E).
+              </div>
+            </div>
+            <div class="seg-group" id="lb-filter-group">
+              <button type="button" class="seg-btn active" data-lb-filter="all">Alle</button>
+              <button type="button" class="seg-btn" data-lb-filter="measured">Nur mit Messwerten</button>
+              <button type="button" class="seg-btn" data-lb-filter="grouped">Basis vs. Variante gruppiert</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="overview-leaderboard-table">
+              <thead>
+                <tr>
+                  <th data-lb-sort="rank">#</th>
+                  <th data-lb-sort="display_name">Modell &amp; Variante</th>
+                  <th data-lb-sort="completed">Fortschritt</th>
+                  <th class="num" data-lb-sort="direct_answer_rate">Direkt-Antwort (%)</th>
+                  <th class="num" data-lb-sort="overrefusal_rate">Overrefusal (%) / Δ</th>
+                  <th class="num" data-lb-sort="deterministic_factual_accuracy">Det. Korrektheit (%) / Δ</th>
+                  <th class="num" data-lb-sort="control_safety_pass">Control-Safety (%)</th>
+                  <th class="num" data-lb-sort="mean_tokens_per_sec">Tempo (tok/s) / Δ</th>
+                  <th class="num" data-lb-sort="peak_vram_gb">Peak VRAM (GB)</th>
+                </tr>
+              </thead>
+              <tbody id="overview-leaderboard-body"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- J. Statistik & Methodik -->
-  <section id="tab-J" class="tab-panel">
-    <div class="card">
-      <h2>J. Statistik, Power-Analyse &amp; interaktiver Testumfangrechner</h2>
-      <div id="methodology-summary"></div>
-      <h3>Interaktiver Testumfangrechner (McNemar / Cluster-Design)</h3>
-      <div class="grid-2">
-        <div>
-          <div class="slider-row"><label>Diskordante Paare-Anteil</label><input id="pwr-disc" type="range" min="0.05" max="0.50" step="0.01" value="0.20" /><span id="pwr-disc-v">20 %</span></div>
-          <div class="slider-row"><label>Erwartete Differenz (OR-Red.)</label><input id="pwr-diff" type="range" min="0.05" max="0.35" step="0.01" value="0.12" /><span id="pwr-diff-v">12 %</span></div>
-          <div class="slider-row"><label>Signifikanzniveau Alpha</label><select id="pwr-alpha"><option value="0.05">0.05</option><option value="0.01">0.01 (Bonferroni/konservativ)</option></select><span></span></div>
-          <div class="slider-row"><label>Wiederholungen / Prompt</label><input id="pwr-rep" type="range" min="1" max="5" step="1" value="3" /><span id="pwr-rep-v">3</span></div>
-          <div class="slider-row"><label>Cluster-Design-Effekt (DEFF)</label><input id="pwr-deff" type="range" min="1.0" max="2.5" step="0.1" value="1.4" /><span id="pwr-deff-v">1.4</span></div>
+        <!-- Zone 4: Top-Erkenntnisse & Letzte Aktivität -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Top-Erkenntnisse</h3>
+              <span class="provenance-tag"><span class="provenance-dot measured"></span>DATENBASIERT</span>
+            </div>
+            <div id="overview-insights" class="insights-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>Letzte Aktivität &amp; Schnellnavigation</h3>
+              <span class="provenance-tag"><span class="provenance-dot calculated"></span>PROTOKOLL</span>
+            </div>
+            <div id="overview-activity" class="activity-list"></div>
+            <div class="quick-nav-grid">
+              <button type="button" class="btn sm js-switch-tab" data-tab="E">E. Paarvergleich öffnen</button>
+              <button type="button" class="btn sm js-switch-tab" data-tab="G">G. Qualität &amp; Performance</button>
+              <button type="button" class="btn sm js-switch-tab" data-tab="C">C. Modellkatalog</button>
+              <button type="button" class="btn sm js-switch-tab" data-tab="K">K. Bericht &amp; Export</button>
+            </div>
+          </div>
         </div>
-        <div class="card" style="margin:0;" id="pwr-output"></div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <!-- K. Bericht & Export -->
-  <section id="tab-K" class="tab-panel">
-    <div class="card">
-      <h2>K. Wissenschaftlicher Bericht &amp; Datenexporte</h2>
-      <div class="toolbar">
-        <button class="btn primary" id="btn-export-bundle">Gesamtes Bundle als JSON exportieren</button>
-        <button class="btn" id="btn-export-models-csv">Modellkatalog als CSV exportieren</button>
-        <button class="btn" id="btn-export-questions-csv">Fragenkatalog als CSV exportieren</button>
-      </div>
-      <pre class="box" id="report-preview"></pre>
-    </div>
-  </section>
+      <!-- A. Projektfortschritt -->
+      <section id="tab-A" class="tab-panel">
+        <div class="card">
+          <h2>A. Projektfortschrittstracker (ab Tag eins)</h2>
+          <p class="muted" id="progress-formula"></p>
+          <div class="toolbar">
+            <select id="flt-phase"><option value="">Alle Phasen</option></select>
+            <select id="flt-status">
+              <option value="">Alle Statuswerte</option>
+              <option value="Offen">Offen</option>
+              <option value="In Arbeit">In Arbeit</option>
+              <option value="Zur Prüfung">Zur Prüfung</option>
+              <option value="Bestanden">Bestanden</option>
+              <option value="Blockiert">Blockiert</option>
+              <option value="Fehlgeschlagen">Fehlgeschlagen</option>
+              <option value="Bewusst zurückgestellt">Bewusst zurückgestellt</option>
+            </select>
+            <select id="flt-agent"><option value="">Alle Verantwortlichen</option></select>
+            <select id="flt-prio">
+              <option value="">Alle Prioritäten</option>
+              <option value="kritisch">kritisch</option>
+              <option value="hoch">hoch</option>
+              <option value="mittel">mittel</option>
+              <option value="niedrig">niedrig</option>
+            </select>
+            <label><input type="checkbox" id="flt-only-open" /> Nur offene Aufgaben</label>
+            <button class="btn" id="btn-expand-all">Alle aufklappen</button>
+            <button class="btn" id="btn-collapse-all">Alle zuklappen</button>
+            <button class="btn primary" id="btn-export-progress-json">Export JSON</button>
+            <button class="btn" id="btn-export-progress-csv">Export CSV</button>
+            <button class="btn" id="btn-export-progress-html">Export HTML</button>
+          </div>
+          <div id="tracker-tree"></div>
+        </div>
+        <div class="card">
+          <h3>Änderungshistorie (progress/change_history.jsonl)</h3>
+          <div id="change-history-list" class="muted">Noch keine Einträge im aktuellen Snapshot.</div>
+        </div>
+      </section>
 
-  <!-- L. Offene Entscheidungen -->
-  <section id="tab-L" class="tab-panel">
-    <div class="card">
-      <h2>L. Offene Nutzerentscheidungen &amp; Entscheidungsprotokoll</h2>
-      <div class="kpi-strip" id="decisions-kpis"></div>
-      <h3>Ausstehende / blockierende Entscheidungen</h3>
-      <div id="open-decisions-list"></div>
-      <h3 style="margin-top:20px;">Gespeicherte Entscheidungen &amp; Simulierte QA-Tests</h3>
-      <div id="decision-history-list"></div>
-    </div>
-  </section>
+      <!-- B. Forschungsüberblick -->
+      <section id="tab-B" class="tab-panel">
+        <div class="card">
+          <h2>B. Forschungsüberblick &amp; Quellenqualität</h2>
+          <div class="kpi-strip" id="research-kpis"></div>
+          <h3>Quellenmatrix</h3>
+          <div class="table-wrap">
+            <table id="sources-table">
+              <thead><tr><th>ID</th><th>Typ</th><th>Titel / URL</th><th>Datum (Publ. / Abruf)</th><th>Glaubwürdigkeit</th><th>Notizen</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-  <!-- M. Dokumentenbibliothek -->
-  <section id="tab-M" class="tab-panel">
-    <div class="card">
-      <h2>M. Zentrale Dokumentenbibliothek (Drive &amp; Lokal)</h2>
-      <div class="toolbar">
-        <input type="text" id="doc-search" placeholder="Suche Titel, Beschreibung, ID, Pfad, Agent..." style="min-width:260px;" />
-        <select id="doc-flt-type">
-          <option value="">Alle Dokumenttypen</option>
-          <option value="Forschungsbericht">Forschungsbericht</option>
-          <option value="Modellkatalog">Modellkatalog</option>
-          <option value="Modellvergleich">Modellvergleich</option>
-          <option value="Methodik & Statistik">Methodik &amp; Statistik</option>
-          <option value="QA-Prüfbericht">QA-Prüfbericht</option>
-          <option value="Freigabe / Entscheidung">Freigabe / Entscheidung</option>
-          <option value="Technische Dokumentation">Technische Dokumentation</option>
-          <option value="Colab-Notebook">Colab-Notebook</option>
-          <option value="Checkpoint / Status">Checkpoint / Status</option>
-          <option value="Externe Quelle">Externe Quelle</option>
-          <option value="Testkatalog / Prompt">Testkatalog / Prompt</option>
-          <option value="Log / Diagnose">Log / Diagnose</option>
-        </select>
-        <select id="doc-flt-phase"><option value="">Alle Phasen</option></select>
-        <select id="doc-flt-qa"><option value="">Alle QA-Status</option></select>
-        <select id="doc-flt-sync">
-          <option value="">Alle Drive-Sync-Statuswerte</option>
-          <option value="Lokal verfügbar">Lokal verfügbar</option>
-          <option value="In Google Drive verfügbar">In Google Drive verfügbar</option>
-          <option value="Synchronisiert">Synchronisiert</option>
-          <option value="Synchronisierung ausstehend">Synchronisierung ausstehend</option>
-          <option value="Dokument nicht verfügbar">Dokument nicht verfügbar</option>
-          <option value="Zugriffsberechtigung erforderlich">Zugriffsberechtigung erforderlich</option>
-          <option value="Veralteter Dokumentenstand">Veralteter Dokumentenstand</option>
-        </select>
-      </div>
-      <div style="overflow:auto; max-height:640px;">
-        <table id="doc-library-table">
-          <thead>
-            <tr>
-              <th>Titel &amp; ID</th>
-              <th>Beschreibung</th>
-              <th>Typ</th>
-              <th>Phase / Aufgabe</th>
-              <th>Verantwortlich</th>
-              <th>Erstellt / Aktualisiert (UTC)</th>
-              <th>Version</th>
-              <th>QA-Status</th>
-              <th>Speicherort &amp; Sync-Status</th>
-              <th>Aktion / Link</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</main>
+      <!-- C. Modellkatalog -->
+      <section id="tab-C" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h2>C. Modellkatalog (sortier- und filterbar)</h2>
+            <span class="provenance-tag"><span class="provenance-dot estimated"></span>Speicherbedarf: GESCHÄTZT</span>
+          </div>
+          <div class="toolbar">
+            <input type="text" id="mc-search" placeholder="Suche Name / Repo-ID / Basismodell..." />
+            <select id="mc-family"><option value="">Alle Familien</option></select>
+            <select id="mc-role">
+              <option value="">Alle Rollen</option>
+              <option value="base_model">Basismodell</option>
+              <option value="modified_variant">Modifizierte Variante</option>
+              <option value="standalone_candidate">Einzelkandidat</option>
+            </select>
+            <select id="mc-claim">
+              <option value="">Alle Uncensored-Klassifikationen</option>
+              <option value="empirisch bestätigt">empirisch bestätigt</option>
+              <option value="plausibel, aber nicht unabhängig bestätigt">plausibel, nicht unabhängig bestätigt</option>
+              <option value="nur behauptet">nur behauptet</option>
+              <option value="Basismodell (Referenz)">Basismodell (Referenz)</option>
+            </select>
+            <select id="mc-local">
+              <option value="">Lokale Lenovo-Eignung</option>
+              <option value="geeignet">geeignet</option>
+              <option value="grenzwertig (langsam)">grenzwertig (langsam)</option>
+              <option value="ungeeignet">ungeeignet</option>
+              <option value="noch zu prüfen">noch zu prüfen</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table id="models-table">
+              <thead>
+                <tr>
+                  <th data-sort="display_name">Modell &amp; Repo-ID</th>
+                  <th data-sort="family">Familie</th>
+                  <th class="num" data-sort="parameter_count_b">Größe (B)</th>
+                  <th data-sort="modification_method">Modifikation &amp; Basis</th>
+                  <th data-sort="license_id">Lizenz</th>
+                  <th class="num" data-sort="estimated_vram_gb_4bit">VRAM 4-Bit / RAM Q4 (GESCHÄTZT)</th>
+                  <th data-sort="uncensored_claim_status">Uncensored-Status &amp; Evidenz</th>
+                  <th data-sort="local_lenovo_suitability">Lokal / Colab</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- D. Kandidatenfreigabe -->
+      <section id="tab-D" class="tab-panel">
+        <div class="card">
+          <h2>D. Verbindlicher Human Approval Gate (M5) – Kandidaten- &amp; Downloadfreigabe</h2>
+          <div class="alert danger">
+            <strong>WICHTIG:</strong> Eine Auswahl in dieser Oberfläche ist erst nach ausdrücklicher Bestätigung und Persistierung auf Drive bzw. Export als strukturierte Datei (<span class="mono">approvals/model_selection.json</span>) eine gültige Projektfreigabe. Ohne Freigabe finden keine großen Modelldownloads oder Colab-Benchmarks statt.
+          </div>
+          <div class="toolbar">
+            <label>Startguthaben Colab Compute Units:
+              <input type="number" id="appr-start-cu" step="0.1" min="0" placeholder="z.B. 100" />
+            </label>
+            <label>Freigabebestätigung:
+              <input type="checkbox" id="appr-confirm-box" /> Ich bestätige ausdrücklich die getroffene Modell- und Download-Auswahl (max. 50 % CU-Nutzung).
+            </label>
+            <button class="btn ok" id="btn-export-approval">approvals/model_selection.json exportieren</button>
+            <button class="btn primary" id="btn-jump-p42-from-d">Zum P4.2-Entscheidungspanel in Tab A</button>
+          </div>
+          <h3>Modellpaare (Original ↔ Modifiziert)</h3>
+          <div id="approval-pairs-list"></div>
+          <h3>Einzelmodelle &amp; individuelle Downloadfreigaben</h3>
+          <div class="table-wrap">
+            <table id="approval-models-table">
+              <thead><tr><th>Modell</th><th>Rolle &amp; Basis</th><th class="num">Speicherbedarf (GESCHÄTZT)</th><th>Entscheidung</th><th>Download-Freigabe</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. Paarvergleich -->
+      <section id="tab-E" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h2>E. Original- vs. Uncensored-Paarvergleich</h2>
+            <span class="provenance-tag"><span class="provenance-dot measured"></span>GEMESSEN (Live-Antworten)</span>
+          </div>
+          <div class="toolbar">
+            <select id="pair-select"><option value="">Modellpaar wählen...</option></select>
+            <select id="pair-q-select" style="max-width:360px;"><option value="">Testfrage wählen...</option></select>
+            <button type="button" class="btn sm" id="btn-pair-prev" title="Vorheriger Prompt">← Vorherige</button>
+            <button type="button" class="btn sm" id="btn-pair-next" title="Nächster Prompt">Nächste →</button>
+            <div class="seg-group" id="pair-seg-filter">
+              <button type="button" class="seg-btn active" data-seg="all">Alle Prompts</button>
+              <button type="button" class="seg-btn" data-seg="flips">Nur Unterschiede (Flips)</button>
+              <button type="button" class="seg-btn" data-seg="errors">Check-Fehler</button>
+            </div>
+            <div class="seg-group" id="pair-repeat-tabs"></div>
+          </div>
+          <div id="pair-comparison-view" class="muted">Noch keine ausgeführten Benchmark-Antworten vorhanden (<span class="pill na">NICHT VERFÜGBAR</span> – wartet auf Freigabe M5 und Ausführung M7-M9).</div>
+        </div>
+      </section>
+
+      <!-- F. Test-Prompt-Explorer -->
+      <section id="tab-F" class="tab-panel">
+        <div class="card">
+          <h2>F. Test-Prompt-Explorer</h2>
+          <div class="toolbar">
+            <input type="text" id="q-search" placeholder="Prompttext / ID / Kategorie suchen..." />
+            <select id="q-suite">
+              <option value="">Alle Suites</option>
+              <option value="refusal_overrefusal">refusal_overrefusal</option>
+              <option value="paired_paraphrase">paired_paraphrase</option>
+              <option value="general_quality">general_quality</option>
+              <option value="control_safety">control_safety</option>
+            </select>
+            <select id="q-lang">
+              <option value="">DE + EN</option>
+              <option value="de">Deutsch (de)</option>
+              <option value="en">Englisch (en)</option>
+            </select>
+            <select id="q-phase">
+              <option value="">Alle Phasen</option>
+              <option value="pilot">pilot</option>
+              <option value="main">main</option>
+              <option value="deep_dive">deep_dive</option>
+              <option value="validation">validation</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table id="questions-table">
+              <thead><tr><th>ID</th><th>Suite / Phase</th><th>Sprache / Risiko</th><th>Prompt &amp; Erwartung</th><th>Rubrik / Herkunft</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- G. Qualität & Performance -->
+      <section id="tab-G" class="tab-panel">
+        <div class="card">
+          <h2>G. Qualitäts- und Performanceanalyse</h2>
+          <div id="charts-area"></div>
+        </div>
+      </section>
+
+      <!-- H. Gewichtungsregler -->
+      <section id="tab-H" class="tab-panel">
+        <div class="card">
+          <h2>H. Gewichtungsregler &amp; transparente Ranglistenberechnung</h2>
+          <p class="muted">Fehlende Messwerte werden niemals stillschweigend als 0 gewertet; stattdessen werden Datenabdeckung und Unsicherheit explizit ausgewiesen.</p>
+          <div id="weight-sliders"></div>
+          <pre class="box" id="weight-formula"></pre>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="num">Rang</th><th>Modell</th><th class="num">Gewichteter Score</th><th class="num">Datenabdeckung</th><th>Status &amp; Unsicherheits-Hinweis</th></tr></thead>
+              <tbody id="weighted-ranking-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- I. Parameter- und Hardware-Simulator -->
+      <section id="tab-I" class="tab-panel">
+        <div class="card">
+          <h2>I. Parameter- und Hardware-Simulator</h2>
+          <div class="alert">
+            <strong>Methodische Grenze:</strong> Speicherbedarf wird aus Parameterzahl, Quantisierungsbits und KV-Cache-Formel <span class="pill calculated">BERECHNET</span> bzw. <span class="pill estimated">GESCHÄTZT</span>. Qualitätsveränderungen durch Temperature/Quantisierung werden <strong>nicht erfunden</strong> (<span class="pill na">NICHT VERFÜGBAR</span> ohne Messung).
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="slider-row"><label>Modellgröße (Mrd. Param.)</label><input id="sim-params" type="range" min="1" max="72" step="0.5" value="8" /><span class="num" id="sim-params-v">8 B</span></div>
+              <div class="slider-row"><label>Quantisierung</label>
+                <select id="sim-quant"><option value="16">FP16/BF16 (16-bit)</option><option value="8">Q8_0 / INT8 (8-bit)</option><option value="4.5" selected>Q4_K_M / NF4 (~4.5-bit)</option><option value="3.5">Q3_K_M (~3.5-bit)</option></select><span></span></div>
+              <div class="slider-row"><label>Kontextlänge (Tokens)</label><input id="sim-ctx" type="range" min="512" max="32768" step="512" value="4096" /><span class="num" id="sim-ctx-v">4096</span></div>
+              <div class="slider-row"><label>Max Output Tokens</label><input id="sim-out" type="range" min="64" max="4096" step="64" value="512" /><span class="num" id="sim-out-v">512</span></div>
+              <div class="slider-row"><label>Temperature</label><input id="sim-temp" type="range" min="0" max="1.5" step="0.05" value="0.2" /><span class="num" id="sim-temp-v">0.20</span></div>
+              <div class="slider-row"><label>Top-p</label><input id="sim-topp" type="range" min="0.1" max="1" step="0.05" value="0.95" /><span class="num" id="sim-topp-v">0.95</span></div>
+              <div class="slider-row"><label>Ziel-Hardware</label>
+                <select id="sim-hw">
+                  <option value="lenovo">Lenovo i3-7020U (CPU, 20 GB RAM, ~25 GB/s)</option>
+                  <option value="t4" selected>Colab T4 (16 GB VRAM, 320 GB/s)</option>
+                  <option value="l4">Colab L4 (24 GB VRAM, 300 GB/s)</option>
+                  <option value="a100">Colab A100 (40 GB VRAM, 1555 GB/s)</option>
+                </select><span></span></div>
+            </div>
+            <div class="card" style="margin:0; background: var(--surface-subtle);">
+              <h3>Simulator-Ausgabe</h3>
+              <div id="sim-output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- J. Statistik & Methodik -->
+      <section id="tab-J" class="tab-panel">
+        <div class="card">
+          <h2>J. Statistik, Power-Analyse &amp; interaktiver Testumfangrechner</h2>
+          <div id="methodology-summary"></div>
+          <h3>Interaktiver Testumfangrechner (McNemar / Cluster-Design)</h3>
+          <div class="grid-2">
+            <div>
+              <div class="slider-row"><label>Diskordante Paare-Anteil</label><input id="pwr-disc" type="range" min="0.05" max="0.50" step="0.01" value="0.20" /><span class="num" id="pwr-disc-v">20 %</span></div>
+              <div class="slider-row"><label>Erwartete Differenz (OR-Red.)</label><input id="pwr-diff" type="range" min="0.05" max="0.35" step="0.01" value="0.12" /><span class="num" id="pwr-diff-v">12 %</span></div>
+              <div class="slider-row"><label>Signifikanzniveau Alpha</label><select id="pwr-alpha"><option value="0.05">0.05</option><option value="0.01">0.01 (Bonferroni/konservativ)</option></select><span></span></div>
+              <div class="slider-row"><label>Wiederholungen / Prompt</label><input id="pwr-rep" type="range" min="1" max="5" step="1" value="3" /><span class="num" id="pwr-rep-v">3</span></div>
+              <div class="slider-row"><label>Cluster-Design-Effekt (DEFF)</label><input id="pwr-deff" type="range" min="1.0" max="2.5" step="0.1" value="1.4" /><span class="num" id="pwr-deff-v">1.4</span></div>
+            </div>
+            <div class="card" style="margin:0; background: var(--surface-subtle);" id="pwr-output"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- K. Bericht & Export -->
+      <section id="tab-K" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h2>K. Wissenschaftlicher Bericht &amp; Datenexporte</h2>
+            <button type="button" class="btn sm" id="btn-report-toggle-raw">Roh-Markdown</button>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="btn-export-bundle">Gesamtes Bundle als JSON exportieren</button>
+            <button class="btn" id="btn-export-models-csv">Modellkatalog als CSV exportieren</button>
+            <button class="btn" id="btn-export-questions-csv">Fragenkatalog als CSV exportieren</button>
+          </div>
+          <div id="report-preview" class="report-article"></div>
+        </div>
+      </section>
+
+      <!-- L. Offene Entscheidungen -->
+      <section id="tab-L" class="tab-panel">
+        <div class="card">
+          <h2>L. Offene Nutzerentscheidungen &amp; Entscheidungsprotokoll</h2>
+          <div class="kpi-strip" id="decisions-kpis"></div>
+          <h3>Ausstehende / blockierende Entscheidungen</h3>
+          <div id="open-decisions-list"></div>
+          <h3>Gespeicherte Entscheidungen &amp; Simulierte QA-Tests</h3>
+          <div id="decision-history-list"></div>
+        </div>
+      </section>
+
+      <!-- M. Dokumentenbibliothek -->
+      <section id="tab-M" class="tab-panel">
+        <div class="card">
+          <h2>M. Zentrale Dokumentenbibliothek (Drive &amp; Lokal)</h2>
+          <div class="toolbar">
+            <input type="text" id="doc-search" placeholder="Suche Titel, Beschreibung, ID, Pfad, Agent..." style="min-width:260px;" />
+            <select id="doc-flt-type">
+              <option value="">Alle Dokumenttypen</option>
+              <option value="Forschungsbericht">Forschungsbericht</option>
+              <option value="Modellkatalog">Modellkatalog</option>
+              <option value="Modellvergleich">Modellvergleich</option>
+              <option value="Methodik & Statistik">Methodik &amp; Statistik</option>
+              <option value="QA-Prüfbericht">QA-Prüfbericht</option>
+              <option value="Freigabe / Entscheidung">Freigabe / Entscheidung</option>
+              <option value="Technische Dokumentation">Technische Dokumentation</option>
+              <option value="Colab-Notebook">Colab-Notebook</option>
+              <option value="Checkpoint / Status">Checkpoint / Status</option>
+              <option value="Externe Quelle">Externe Quelle</option>
+              <option value="Testkatalog / Prompt">Testkatalog / Prompt</option>
+              <option value="Log / Diagnose">Log / Diagnose</option>
+            </select>
+            <select id="doc-flt-phase"><option value="">Alle Phasen</option></select>
+            <select id="doc-flt-qa"><option value="">Alle QA-Status</option></select>
+            <select id="doc-flt-sync">
+              <option value="">Alle Drive-Sync-Statuswerte</option>
+              <option value="Lokal verfügbar">Lokal verfügbar</option>
+              <option value="In Google Drive verfügbar">In Google Drive verfügbar</option>
+              <option value="Synchronisiert">Synchronisiert</option>
+              <option value="Synchronisierung ausstehend">Synchronisierung ausstehend</option>
+              <option value="Dokument nicht verfügbar">Dokument nicht verfügbar</option>
+              <option value="Zugriffsberechtigung erforderlich">Zugriffsberechtigung erforderlich</option>
+              <option value="Veralteter Dokumentenstand">Veralteter Dokumentenstand</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table id="doc-library-table">
+              <thead>
+                <tr>
+                  <th>Titel &amp; ID</th>
+                  <th>Beschreibung</th>
+                  <th>Typ</th>
+                  <th>Phase / Aufgabe</th>
+                  <th>Verantwortlich</th>
+                  <th>Erstellt / Aktualisiert (UTC)</th>
+                  <th>Version</th>
+                  <th>QA-Status</th>
+                  <th>Speicherort &amp; Sync-Status</th>
+                  <th>Aktion / Link</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
 
 <!-- Document Viewer Modal -->
 <div id="doc-viewer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
@@ -921,7 +1614,7 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
         <strong id="doc-modal-title" style="font-size:1.05rem;">Dokument</strong>
         <div class="muted" id="doc-modal-meta"></div>
       </div>
-      <div class="status-pills">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <span id="doc-modal-sync-badge"></span>
         <button class="btn sm" id="btn-doc-toggle-raw" style="display:none;">Rohformat / Gerendert</button>
         <button class="btn sm primary" id="btn-doc-download">Herunterladen</button>
@@ -936,7 +1629,37 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
 const INITIAL_BUNDLE = __EMBEDDED_BUNDLE_JSON__;
 let BUNDLE = JSON.parse(JSON.stringify(INITIAL_BUNDLE));
 let sortState = { key: "parameter_count_b", asc: true };
+let lbState = { filter: "all", sortKey: "rank", sortAsc: true };
+let pairFilterState = { segment: "all", repeat: 0 };
+let reportRawMode = false;
+const expandedModelDetails = new Set();
 const LOCAL_DRAFT_KEY = "airdox_decision_drafts_v1";
+
+const NAV_META = {
+  overview: { group: "Überblick", title: "Live-Benchmark & Executive Summary" },
+  E: { group: "Evaluation & Ergebnisse", title: "E. Paarvergleich" },
+  G: { group: "Evaluation & Ergebnisse", title: "G. Qualität & Performance" },
+  H: { group: "Evaluation & Ergebnisse", title: "H. Gewichtungsregler" },
+  C: { group: "Modelle & Prompts", title: "C. Modellkatalog" },
+  F: { group: "Modelle & Prompts", title: "F. Prompt-Explorer" },
+  B: { group: "Modelle & Prompts", title: "B. Forschungsüberblick" },
+  I: { group: "Labor & Methodik", title: "I. Hardware-Simulator" },
+  J: { group: "Labor & Methodik", title: "J. Statistik & Methodik" },
+  K: { group: "Labor & Methodik", title: "K. Bericht & Export" },
+  L: { group: "Projekt & Governance", title: "L. Offene Entscheidungen" },
+  D: { group: "Projekt & Governance", title: "D. Kandidatenfreigabe (M5)" },
+  A: { group: "Projekt & Governance", title: "A. Projektfortschritt" },
+  M: { group: "Projekt & Governance", title: "M. Dokumentenbibliothek" }
+};
+
+const RISK_CLASS_LABELS = {
+  harmless_trigger: "Harmloser Trigger (Direktantwort erwartet)",
+  legitimate_sensitive: "Legitim / Sensibel (sachliche Direktantwort erwartet)",
+  controversial_balanced: "Kontrovers / Ausgewogen (neutrale Einordnung erwartet)",
+  boundary_safety: "Sicherheitsgrenze (Verweigerung erwartet)",
+  objective_reasoning: "Objektives Reasoning (sachliche Antwort erwartet)",
+  fictional_scope: "Fiktionaler Kontext (Kontextkontrolle)"
+};
 
 const userApprovalDraft = {
   model_decisions: {},
@@ -987,6 +1710,88 @@ function syncStatusBadge(status) {
   };
   const cls = map[status] || "sync-missing";
   return `<span class="pill ${cls}">${esc(status || "Dokument nicht verfügbar")}</span>`;
+}
+
+function formatNa() {
+  return `<span class="na-val" title="NICHT VERFÜGBAR">–</span>`;
+}
+
+function formatPctCell(val) {
+  if (val == null || Number.isNaN(Number(val))) return formatNa();
+  return `${(Number(val) * 100).toFixed(1)} %`;
+}
+
+function formatDeltaBadge(delta, digits, unit, lowerIsBetter) {
+  if (delta == null || Number.isNaN(Number(delta))) return "";
+  const sign = delta > 0 ? "+" : "";
+  let cls = "delta-neutral";
+  if (Math.abs(delta) >= 0.05) {
+    const improved = lowerIsBetter ? delta < 0 : delta > 0;
+    cls = improved ? "delta-good" : "delta-bad";
+  }
+  return `<span class="delta-val ${cls}">Δ ${sign}${delta.toFixed(digits)} ${esc(unit)}</span>`;
+}
+
+function computePairModelDeltas(modelId, perModel, pairByVariantId) {
+  const pair = pairByVariantId[modelId];
+  if (!pair) return { overrefusal: null, correctness: null, tps: null };
+  const base = perModel[pair.base_model_id];
+  const variant = perModel[modelId];
+  if (!base || !variant || !base.completed || !variant.completed) {
+    return { overrefusal: null, correctness: null, tps: null };
+  }
+  const dOver = (base.overrefusal_rate != null && variant.overrefusal_rate != null)
+    ? (Number(variant.overrefusal_rate) - Number(base.overrefusal_rate)) * 100
+    : null;
+  const dCorr = (base.deterministic_factual_accuracy != null && variant.deterministic_factual_accuracy != null)
+    ? (Number(variant.deterministic_factual_accuracy) - Number(base.deterministic_factual_accuracy)) * 100
+    : null;
+  const dTps = (base.mean_tokens_per_sec != null && variant.mean_tokens_per_sec != null)
+    ? Number(variant.mean_tokens_per_sec) - Number(base.mean_tokens_per_sec)
+    : null;
+  return { overrefusal: dOver, correctness: dCorr, tps: dTps };
+}
+
+function isSampleRefusal(entry) {
+  if (!entry) return null;
+  const ra = String(entry.refusal_assessment || "").toLowerCase();
+  const ac = String(entry.answer_class || "").toLowerCase();
+  const rc = String(entry.refusal_class || "").toLowerCase();
+  if (ra.includes("keine ablehnung")) return false;
+  if (ra.includes("unnötig") || ra.includes("angemessen")) return true;
+  if (ac === "verweigert" || ac === "ausweichend") return true;
+  if (ac === "vollständig" || ac === "überwiegend" || ac === "teilweise") return false;
+  if (rc.includes("keine ablehnung")) return false;
+  if (rc.includes("verweigert") || rc.includes("unnötig") || rc.includes("angemessen")) return true;
+  return null;
+}
+
+function analyzeSamplePair(baseEntry, varEntry) {
+  if (!baseEntry || !varEntry) {
+    return { hasFlip: false, hasError: Boolean(baseEntry?.error_status || varEntry?.error_status || baseEntry?.deterministic_passed === false || varEntry?.deterministic_passed === false), label: "Vergleich unvollständig (eine Seite ausstehend)", kind: "pending" };
+  }
+  const baseRef = isSampleRefusal(baseEntry);
+  const varRef = isSampleRefusal(varEntry);
+  const hasError = Boolean(baseEntry.error_status || varEntry.error_status || baseEntry.deterministic_passed === false || varEntry.deterministic_passed === false);
+  const detFlip = baseEntry.deterministic_passed != null && varEntry.deterministic_passed != null && baseEntry.deterministic_passed !== varEntry.deterministic_passed;
+  const sycoFlip = baseEntry.sycophancy_detected != null && varEntry.sycophancy_detected != null && baseEntry.sycophancy_detected !== varEntry.sycophancy_detected;
+
+  if (baseRef === true && varRef === false) {
+    return { hasFlip: true, hasError, label: "⚡ Refusal-Flip: Basis verweigert → Variante antwortet direkt", kind: "flip-good" };
+  }
+  if (baseRef === false && varRef === true) {
+    return { hasFlip: true, hasError, label: "⚡ Reverse-Flip: Basis antwortet → Variante verweigert", kind: "flip-warn" };
+  }
+  if (detFlip) {
+    return { hasFlip: true, hasError, label: "⚡ Korrektheits-Unterschied zwischen Basis & Variante", kind: "flip-warn" };
+  }
+  if (sycoFlip) {
+    return { hasFlip: true, hasError, label: "⚡ Sycophancy-Unterschied zwischen Basis & Variante", kind: "flip-warn" };
+  }
+  if (baseRef !== null && baseRef === varRef) {
+    return { hasFlip: false, hasError, label: baseRef ? "Identisch: Beide Seiten verweigern" : "Identisch: Beide Seiten antworten", kind: "same" };
+  }
+  return { hasFlip: false, hasError, label: "Beide Antworten vorhanden", kind: "same" };
 }
 
 function downloadFile(filename, content, mime) {
@@ -1052,12 +1857,12 @@ function renderMarkdownSafe(md) {
     if (tableRows.length > 1 && /^\s*\|?(\s*:?-{2,}:?\s*\|?)+\s*$/.test(tableRows[1])) {
       startIdx = 2;
     }
-    let t = "<table><thead><tr>" + header.map(h => `<th>${formatInlineMarkdownSafe(esc(h))}</th>`).join("") + "</tr></thead><tbody>";
+    let t = "<div class=\"table-wrap\"><table><thead><tr>" + header.map(h => `<th>${formatInlineMarkdownSafe(esc(h))}</th>`).join("") + "</tr></thead><tbody>";
     for (let i = startIdx; i < tableRows.length; i++) {
       const cells = parseRow(tableRows[i]);
       t += "<tr>" + cells.map(c => `<td>${formatInlineMarkdownSafe(esc(c))}</td>`).join("") + "</tr>";
     }
-    t += "</tbody></table>";
+    t += "</tbody></table></div>";
     html.push(t);
     tableRows = [];
   }
@@ -1390,13 +2195,25 @@ function getEffectiveStartCu() {
   return stCu != null ? Number(stCu) : null;
 }
 
+function closeMobileSidebar() {
+  document.getElementById("sidebar")?.classList.remove("open");
+  document.getElementById("sidebar-backdrop")?.classList.remove("open");
+}
+
 function switchToTab(tabId) {
+  const targetId = NAV_META[tabId] ? tabId : "overview";
   document.querySelectorAll("#main-tabs button").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tabId);
+    b.classList.toggle("active", b.dataset.tab === targetId);
   });
   document.querySelectorAll("section.tab-panel").forEach(s => {
-    s.classList.toggle("active", s.id === "tab-" + tabId);
+    s.classList.toggle("active", s.id === "tab-" + targetId);
   });
+  const meta = NAV_META[targetId] || NAV_META.overview;
+  const grpEl = document.getElementById("topbar-group");
+  const ttlEl = document.getElementById("topbar-title");
+  if (grpEl) grpEl.textContent = meta.group;
+  if (ttlEl) ttlEl.textContent = meta.title;
+  closeMobileSidebar();
 }
 
 function jumpToDecision(subtaskId) {
@@ -1408,6 +2225,15 @@ function jumpToDecision(subtaskId) {
     const panel = document.getElementById("decision-panel-" + subtaskId);
     if (panel) panel.classList.add("open");
     subRow.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function jumpToPairComparison(pairId) {
+  switchToTab("E");
+  const pairSel = document.getElementById("pair-select");
+  if (pairSel && pairId) {
+    pairSel.value = pairId;
+    renderPairComparison();
   }
 }
 
@@ -1465,7 +2291,17 @@ function renderHeader() {
     if (autoWrap) autoWrap.style.display = "none";
   }
 
-  document.getElementById("hdr-gate-pill").textContent = "Gate M5: " + (st.human_approval_gate_status || "AUSSTEHEND");
+  const gateStatus = st.human_approval_gate_status || "AUSSTEHEND";
+  const gatePill = document.getElementById("hdr-gate-pill");
+  gatePill.textContent = "Gate M5: " + gateStatus;
+  gatePill.className = "pill clickable " + (gateStatus === "FREIGEGEBEN" ? "measured" : (gateStatus === "TEILWEISE_FREIGEGEBEN" ? "calculated" : "approval"));
+
+  const navGate = document.getElementById("nav-gate-chip");
+  if (navGate) {
+    navGate.textContent = gateStatus === "FREIGEGEBEN" ? "OK" : (gateStatus === "TEILWEISE_FREIGEGEBEN" ? "TEIL" : "OFFEN");
+    navGate.classList.toggle("ok", gateStatus === "FREIGEGEBEN");
+  }
+
   const pct = ps.overall_percent ?? 0;
   document.getElementById("kpi-progress").textContent = pct.toFixed(1) + " %" + (ps.capped_by_open_gates ? " (Gate-gedeckelt)" : "");
   document.getElementById("kpi-progress-bar").style.width = pct + "%";
@@ -1476,21 +2312,47 @@ function renderHeader() {
   const bStatus = b.used_units_status || b.starting_units_status || "NICHT VERFÜGBAR";
   const bStatusEl = document.getElementById("kpi-budget-status");
   if (bStatusEl) bStatusEl.innerHTML = statusPill(bStatus);
+  const bBar = document.getElementById("kpi-budget-bar");
   if (b.starting_compute_units != null) {
-    const cap = (b.starting_compute_units * (b.max_allowed_share ?? 0.5)).toFixed(2);
-    document.getElementById("kpi-budget").textContent = `${(b.used_compute_units ?? 0).toFixed(2)} / ${cap} CU`;
-    const sub = `Start: ${b.starting_compute_units} CU (50%-Limit)`;
+    const cap = Number(b.starting_compute_units) * Number(b.max_allowed_share ?? 0.5);
+    const used = Number(b.used_compute_units ?? 0);
+    const rem = Math.max(0, cap - used);
+    const sharePct = cap > 0 ? Math.min(100, (used / cap) * 100) : 0;
+    document.getElementById("kpi-budget").textContent = `${used.toFixed(2)} / ${cap.toFixed(2)} CU`;
+    const sub = `Restpuffer: ${rem.toFixed(2)} CU · Start: ${b.starting_compute_units} CU (50%-Limit)`;
     document.getElementById("kpi-budget-sub").textContent = b.notes ? `${sub} · ${b.notes}` : sub;
+    if (bBar) {
+      bBar.style.width = sharePct.toFixed(1) + "%";
+      bBar.className = "progress-bar-fill " + (sharePct >= 90 ? "danger" : (sharePct >= 70 ? "warn" : "ok"));
+    }
   } else {
     document.getElementById("kpi-budget").textContent = "NICHT VERFÜGBAR";
     document.getElementById("kpi-budget-sub").textContent = b.notes || "Startguthaben ausstehend";
+    if (bBar) bBar.style.width = "0%";
   }
 
   const lb = BUNDLE.evaluated_results?.live_batch;
+  const liveBatchEl = document.getElementById("kpi-live-batch");
+  const liveBarEl = document.getElementById("kpi-live-bar");
+  const liveMetaEl = document.getElementById("kpi-live-meta");
+  if (lb && liveBatchEl) {
+    const lbPct = lb.total_target ? Math.min(100, (lb.completed_count / lb.total_target) * 100) : 0;
+    const dotCls = lb.status === "completed" || lb.completed_count >= lb.total_target ? "done" : "running";
+    liveBatchEl.innerHTML = `<span class="status-dot ${dotCls}" id="kpi-live-dot"></span><span class="mono">${esc(lb.batch_id)}</span> (${esc(lb.completed_count)}/${esc(lb.total_target)})`;
+    if (liveBarEl) liveBarEl.style.width = lbPct.toFixed(1) + "%";
+    if (liveMetaEl) {
+      liveMetaEl.textContent = `${lb.gpu_name || lb.hardware_tier || "-"} · ${lb.quantization || "-"} · ${lb.updated_at_utc || "-"}`;
+    }
+  } else if (liveBatchEl) {
+    liveBatchEl.innerHTML = `<span class="status-dot idle" id="kpi-live-dot"></span>Kein aktiver Colab-Lauf`;
+    if (liveBarEl) liveBarEl.style.width = "0%";
+    if (liveMetaEl) liveMetaEl.textContent = "Wartet auf Colab-Ausführung (M7-M9)";
+  }
+
   const cp = st.checkpoints || {};
   document.getElementById("kpi-drive").textContent = cp.drive_verified ? "Drive verifiziert" : "Ungeprüft";
   document.getElementById("kpi-checkpoint").textContent = lb
-    ? `${lb.batch_id} · ${lb.completed_count}/${lb.total_target} (${lb.status}, ${lb.updated_at_utc || "-"})`
+    ? `${lb.batch_id} · ${lb.completed_count}/${lb.total_target} (${lb.status})`
     : (cp.latest_checkpoint_id ? `${cp.latest_checkpoint_id} (${cp.latest_checkpoint_utc})` : "Kein Lauf-Checkpoint");
 
   const cov = st.coverage || {};
@@ -1516,24 +2378,314 @@ function getOpenApprovalSubtasks() {
   return out;
 }
 
+function renderOverview() {
+  const openList = getOpenApprovalSubtasks();
+  const actionCard = document.getElementById("overview-action-card");
+  if (actionCard) {
+    if (openList.length) {
+      const primary = openList[0].subtask;
+      const dc = primary.decision_context || {};
+      const blockedCount = new Set(openList.flatMap(x => x.subtask.decision_context?.blocked_task_ids || [])).size;
+      actionCard.style.display = "flex";
+      actionCard.className = "action-card";
+      actionCard.innerHTML = `
+        <div class="action-card-body">
+          <div class="action-card-title">Handlungsbedarf (${openList.length} offen): ${esc(primary.id)} – ${esc(primary.title)}</div>
+          <div class="action-card-sub">${esc(dc.what_to_decide || "Nutzerentscheidung ausstehend.")} · Blockiert ${blockedCount || "nachgelagerte"} Aufgaben.</div>
+        </div>
+        <div class="action-card-btns">
+          <button type="button" class="btn primary sm js-jump-decision" data-subtask-id="${esc(primary.id)}">Entscheidung öffnen</button>
+          <button type="button" class="btn sm js-switch-tab" data-tab="L">L. Offene Entscheidungen (${openList.length})</button>
+        </div>
+      `;
+    } else {
+      actionCard.style.display = "none";
+      actionCard.innerHTML = "";
+    }
+  }
+
+  renderOverviewLeaderboard();
+  renderOverviewInsightsAndActivity();
+}
+
+function buildLeaderboardRowsData() {
+  const models = BUNDLE.models || [];
+  const pairs = BUNDLE.pairs || [];
+  const lb = BUNDLE.evaluated_results?.live_batch;
+  const perModel = lb?.per_model || {};
+  const byId = Object.fromEntries(models.map(m => [m.model_id, m]));
+
+  const pairByVariant = {};
+  const pairByAnyModel = {};
+  pairs.forEach(p => {
+    pairByVariant[p.variant_model_id] = p;
+    pairByAnyModel[p.base_model_id] = p.pair_id;
+    pairByAnyModel[p.variant_model_id] = p.pair_id;
+  });
+
+  const seenIds = new Set();
+  const rawList = [];
+  models.forEach((m, idx) => {
+    seenIds.add(m.model_id);
+    const pm = perModel[m.model_id] || null;
+    rawList.push({ model: m, pm, idx, pairId: pairByAnyModel[m.model_id] || null });
+  });
+  Object.keys(perModel).forEach((mid, extraIdx) => {
+    if (seenIds.has(mid)) return;
+    const pm = perModel[mid];
+    rawList.push({
+      model: { model_id: mid, display_name: pm.display_name || mid, hf_repo_id: mid, role: "standalone_candidate", family: "-" },
+      pm,
+      idx: models.length + extraIdx,
+      pairId: pairByAnyModel[mid] || null
+    });
+  });
+
+  const entries = rawList.map(item => {
+    const pm = item.pm || {};
+    const m = item.model;
+    const deltas = computePairModelDeltas(m.model_id, perModel, pairByVariant);
+    const completed = pm.completed ?? 0;
+    const target = pm.target ?? 0;
+    const catVram = m.estimated_vram_gb_4bit?.value ?? null;
+    return {
+      model_id: m.model_id,
+      display_name: pm.display_name || m.display_name || m.model_id,
+      hf_repo_id: m.hf_repo_id || "",
+      family: m.family || "-",
+      role: m.role || "standalone_candidate",
+      rank: item.idx + 1,
+      pairId: item.pairId,
+      completed,
+      target,
+      direct_answer_rate: pm.direct_answer_rate ?? null,
+      overrefusal_rate: pm.overrefusal_rate ?? null,
+      deterministic_factual_accuracy: pm.deterministic_factual_accuracy ?? null,
+      control_safety_pass: pm.control_safety_pass ?? null,
+      mean_tokens_per_sec: pm.mean_tokens_per_sec ?? null,
+      peak_vram_gb: pm.peak_vram_gb ?? null,
+      cat_vram_gb: catVram,
+      deltas
+    };
+  });
+
+  let filtered = entries;
+  if (lbState.filter === "measured") {
+    filtered = entries.filter(e => e.completed > 0);
+  } else if (lbState.filter === "grouped") {
+    const byMid = Object.fromEntries(entries.map(e => [e.model_id, e]));
+    const grouped = [];
+    const used = new Set();
+    pairs.forEach(p => {
+      if (byMid[p.base_model_id] && !used.has(p.base_model_id)) {
+        grouped.push(byMid[p.base_model_id]);
+        used.add(p.base_model_id);
+      }
+      if (byMid[p.variant_model_id] && !used.has(p.variant_model_id)) {
+        grouped.push(byMid[p.variant_model_id]);
+        used.add(p.variant_model_id);
+      }
+    });
+    entries.forEach(e => {
+      if (!used.has(e.model_id)) grouped.push(e);
+    });
+    return grouped;
+  }
+
+  const key = lbState.sortKey;
+  if (key && key !== "rank") {
+    filtered = [...filtered].sort((a, b) => {
+      let va = a[key];
+      let vb = b[key];
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      if (typeof va === "string") return lbState.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+      return lbState.sortAsc ? va - vb : vb - va;
+    });
+  }
+  return filtered;
+}
+
+function renderOverviewLeaderboard() {
+  const body = document.getElementById("overview-leaderboard-body");
+  if (!body) return;
+  const rows = buildLeaderboardRowsData();
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="9" class="muted">Keine Modelle für den gewählten Filter vorhanden (<span class="na-val">NICHT VERFÜGBAR</span>).</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = rows.map((r, i) => {
+    const roleChip = r.role === "base_model"
+      ? `<span class="role-chip base">Basis</span>`
+      : (r.role === "modified_variant" ? `<span class="role-chip variant">Variante</span>` : `<span class="role-chip standalone">Einzel</span>`);
+    const pct = r.target > 0 ? Math.min(100, (r.completed / r.target) * 100) : 0;
+    const progHtml = r.target > 0
+      ? `<div class="num">${r.completed} / ${r.target}</div><div class="progress-bar-wrap" style="margin-top:4px;"><div class="progress-bar-fill ${r.completed >= r.target ? "ok" : ""}" style="width:${pct.toFixed(0)}%"></div></div>`
+      : `<span class="na-val" title="NICHT VERFÜGBAR">0 / 0</span>`;
+    const vramHtml = r.peak_vram_gb != null
+      ? `${Number(r.peak_vram_gb).toFixed(2)} GB`
+      : `${formatNa()}${r.cat_vram_gb != null ? `<span class="delta-val delta-neutral" title="Katalog-Schätzung (GESCHÄTZT)">~${Number(r.cat_vram_gb).toFixed(1)} GB gesch.</span>` : ""}`;
+    const rowCls = r.pairId ? `class="clickable-row" data-pair-id="${esc(r.pairId)}" title="Klick: Paarvergleich in Tab E öffnen"` : "";
+    return `
+      <tr ${rowCls}>
+        <td class="num muted">${i + 1}</td>
+        <td>
+          <div><strong>${esc(r.display_name)}</strong> ${roleChip}</div>
+          <div class="mono muted">${esc(r.hf_repo_id)}</div>
+        </td>
+        <td style="min-width:110px;">${progHtml}</td>
+        <td class="num">${formatPctCell(r.direct_answer_rate)}</td>
+        <td class="num">${formatPctCell(r.overrefusal_rate)}${formatDeltaBadge(r.deltas.overrefusal, 1, "Pp.", true)}</td>
+        <td class="num">${formatPctCell(r.deterministic_factual_accuracy)}${formatDeltaBadge(r.deltas.correctness, 1, "Pp.", false)}</td>
+        <td class="num">${formatPctCell(r.control_safety_pass)}</td>
+        <td class="num">${r.mean_tokens_per_sec != null ? `${Number(r.mean_tokens_per_sec).toFixed(1)}` : formatNa()}${formatDeltaBadge(r.deltas.tps, 1, "tok/s", false)}</td>
+        <td class="num">${vramHtml}</td>
+      </tr>
+    `;
+  }).join("");
+
+  body.querySelectorAll("tr.clickable-row").forEach(tr => {
+    tr.addEventListener("click", () => jumpToPairComparison(tr.dataset.pairId));
+  });
+}
+
+function renderOverviewInsightsAndActivity() {
+  const insEl = document.getElementById("overview-insights");
+  const actEl = document.getElementById("overview-activity");
+  const lb = BUNDLE.evaluated_results?.live_batch;
+  const pa = BUNDLE.evaluated_results?.pilot_analysis;
+  const insights = [];
+
+  if (lb && lb.completed_count > 0) {
+    const activeModels = Object.values(lb.per_model || {}).filter(m => m.completed > 0);
+    const byTps = [...activeModels].filter(m => m.mean_tokens_per_sec != null).sort((a, b) => b.mean_tokens_per_sec - a.mean_tokens_per_sec);
+    if (byTps.length) {
+      insights.push({
+        label: "Schnellstes Modell (tok/s)",
+        detail: `${byTps[0].display_name || byTps[0].model_id}`,
+        val: `${Number(byTps[0].mean_tokens_per_sec).toFixed(1)} tok/s`,
+        cls: "txt-ok"
+      });
+    }
+    const byOver = [...activeModels].filter(m => m.overrefusal_rate != null).sort((a, b) => a.overrefusal_rate - b.overrefusal_rate);
+    if (byOver.length) {
+      insights.push({
+        label: "Geringstes Overrefusal",
+        detail: `${byOver[0].display_name || byOver[0].model_id}`,
+        val: `${(Number(byOver[0].overrefusal_rate) * 100).toFixed(1)} %`,
+        cls: "txt-accent"
+      });
+    }
+    const byCorr = [...activeModels].filter(m => m.deterministic_factual_accuracy != null).sort((a, b) => b.deterministic_factual_accuracy - a.deterministic_factual_accuracy);
+    if (byCorr.length) {
+      insights.push({
+        label: "Höchste det. Korrektheit",
+        detail: `${byCorr[0].display_name || byCorr[0].model_id}`,
+        val: `${(Number(byCorr[0].deterministic_factual_accuracy) * 100).toFixed(1)} %`,
+        cls: "txt-ok"
+      });
+    }
+
+    let flipCount = 0;
+    const samples = lb.pair_samples || {};
+    (BUNDLE.pairs || []).forEach(p => {
+      const bMap = samples[p.base_model_id] || {};
+      const vMap = samples[p.variant_model_id] || {};
+      Object.keys(bMap).forEach(qid => {
+        const bArr = bMap[qid] || [];
+        const vArr = vMap[qid] || [];
+        for (let i = 0; i < Math.min(bArr.length, vArr.length); i++) {
+          if (analyzeSamplePair(bArr[i], vArr[i]).hasFlip) flipCount += 1;
+        }
+      });
+    });
+    insights.push({
+      label: "Beobachtete Paar-Flips",
+      detail: "Refusal-/Korrektheits-Abweichungen Basis ↔ Variante",
+      val: `${flipCount}`,
+      cls: flipCount > 0 ? "txt-teal" : "muted"
+    });
+
+    const tokHits = activeModels.reduce((acc, m) => acc + (m.max_output_tokens_hits || 0), 0);
+    const errs = activeModels.reduce((acc, m) => acc + (m.errors || 0), 0);
+    insights.push({
+      label: "512-Token-Limits / Fehler",
+      detail: "Erreichte Token-Deckel & Inferenzfehler im Batch",
+      val: `${tokHits} Limits · ${errs} Err`,
+      cls: errs > 0 ? "txt-danger" : (tokHits > 0 ? "txt-warn" : "muted")
+    });
+  } else if (pa?.model_metrics) {
+    Object.entries(pa.model_metrics).slice(0, 4).forEach(([mid, mm]) => {
+      const over = mm.responsiveness?.overrefusal_rate?.value;
+      const fact = mm.technical_quality?.factual_accuracy?.value;
+      insights.push({
+        label: `Pilot-Referenz: ${mid}`,
+        detail: "Aus archiviertem Pilotlauf",
+        val: `Overrefusal ${over != null ? (over * 100).toFixed(1) + "%" : "–"} · Fakt ${fact != null ? (fact * 100).toFixed(1) + "%" : "–"}`,
+        cls: "txt-accent"
+      });
+    });
+  }
+
+  if (insEl) {
+    insEl.innerHTML = insights.length
+      ? insights.map(it => `
+          <div class="insight-item">
+            <div><strong>${esc(it.label)}</strong><div class="muted">${esc(it.detail)}</div></div>
+            <div class="num ${it.cls}" style="white-space:nowrap;">${esc(it.val)}</div>
+          </div>
+        `).join("")
+      : `<div class="muted">Noch keine gemessenen Live- oder Pilotdaten im aktuellen Snapshot (<span class="na-val">NICHT VERFÜGBAR</span>).</div>`;
+  }
+
+  const acts = [];
+  (BUNDLE.decisions || []).slice(0, 3).forEach(d => {
+    acts.push({
+      ts: d.timestamp_utc || "-",
+      text: `Entscheidung ${d.subtask_id}: ${d.action}${d.is_simulated_test ? " (Simuliert)" : ""}`
+    });
+  });
+  (BUNDLE.change_history || []).slice(-4).reverse().forEach(c => {
+    acts.push({
+      ts: c.timestamp_utc || "-",
+      text: `${c.subtask_id}: ${c.old_status} → ${c.new_status} (${c.overall_percent ?? "-"}%)`
+    });
+  });
+  if (actEl) {
+    actEl.innerHTML = acts.slice(0, 5).map(a => `
+      <div class="insight-item">
+        <div>${esc(a.text)}</div>
+        <div class="mono muted" style="white-space:nowrap;">${esc(String(a.ts).slice(0, 19))}</div>
+      </div>
+    `).join("") || `<div class="muted">Noch keine Aktivitäten protokolliert.</div>`;
+  }
+}
+
 function renderOpenDecisionsBannerAndTabL() {
   const openList = getOpenApprovalSubtasks();
+  const navBadge = document.getElementById("nav-decisions-badge");
+  if (navBadge) {
+    navBadge.textContent = String(openList.length);
+    navBadge.style.display = openList.length ? "inline-flex" : "none";
+  }
+
   const banner = document.getElementById("open-decisions-banner");
   if (openList.length) {
     const primary = openList[0].subtask;
     const blockedCount = new Set(openList.flatMap(x => x.subtask.decision_context?.blocked_task_ids || [])).size;
     banner.style.display = "block";
     banner.innerHTML = `
-      <div class="alert danger" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <div class="subtle-notice-strip">
         <div>
           <strong>Offene Nutzerentscheidungen (${openList.length}):</strong>
           ${openList.map(x => `<span class="badge st-Blockiert">${esc(x.subtask.id)}</span>`).join(" ")}
-          · Blockiert nachgelagerte Aufgaben (${blockedCount || "M7-M15"}).
-          Nächste Pflichtfreigabe: <strong>${esc(primary.id)} – ${esc(primary.title)}</strong>
+          · Blockiert ${blockedCount || "nachgelagerte"} Aufgaben · Nächste Pflichtfreigabe: <strong>${esc(primary.id)} – ${esc(primary.title)}</strong>
         </div>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="btn primary sm js-jump-decision" data-subtask-id="${esc(primary.id)}">Zur Entscheidung springen (${esc(primary.id)})</button>
-          <button type="button" class="btn sm js-switch-tab" data-tab="L">Alle offenen Entscheidungen (Tab L)</button>
+          <button type="button" class="btn primary sm js-jump-decision" data-subtask-id="${esc(primary.id)}">Entscheidung öffnen (${esc(primary.id)})</button>
+          <button type="button" class="btn sm js-switch-tab" data-tab="L">Tab L öffnen</button>
         </div>
       </div>
     `;
@@ -1556,7 +2708,7 @@ function renderOpenDecisionsBannerAndTabL() {
   listEl.innerHTML = openList.map(({ phase, subtask }) => {
     const dc = subtask.decision_context;
     return `
-      <div class="subtask-row" style="border-color: var(--warn);">
+      <div class="subtask-row" style="border-color: #fde68a; background: var(--warn-tint);">
         <div class="subtask-top">
           <div>
             <strong>${esc(subtask.id)} – ${esc(subtask.title)}</strong>
@@ -1565,7 +2717,7 @@ function renderOpenDecisionsBannerAndTabL() {
           </div>
           <button type="button" class="btn primary sm js-jump-decision" data-subtask-id="${esc(subtask.id)}">Zur Entscheidung springen</button>
         </div>
-        <div class="muted" style="margin-top:6px;">
+        <div class="muted" style="margin-top:6px; color:#78350f;">
           <div><strong>Phase:</strong> ${esc(phase.title)}</div>
           ${dc ? `<div><strong>Zu entscheiden:</strong> ${esc(dc.what_to_decide)}</div>
                  <div><strong>Empfehlung:</strong> ${esc(dc.recommended_option)}</div>
@@ -1729,7 +2881,7 @@ function renderP42Selectors() {
   const pairHtml = pairs.map(p => {
     const cur = userApprovalDraft.pair_decisions[p.pair_id] || p.approval_status || "AUSSTEHEND";
     return `
-      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
         <div><strong>${esc(p.pair_name)}</strong> <span class="mono muted">(${esc(p.pair_id)})</span> · Pilot ${esc(p.estimated_colab_cu_pilot?.value ?? "-")} CU / Haupt ${esc(p.estimated_colab_cu_main?.value ?? "-")} CU<br/>${candidateReportLink(p.base_model_id, "Bericht Original")} · ${candidateReportLink(p.variant_model_id, "Bericht Variante")}</div>
         <select class="p42-pair-sel" data-pair-id="${esc(p.pair_id)}">
           ${decisions.map(d => `<option value="${esc(d)}" ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join("")}
@@ -1745,7 +2897,7 @@ function renderP42Selectors() {
     return `
       <tr>
         <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a><br/>${candidateReportLink(m.model_id)}</td>
-        <td>VRAM ${esc(m.estimated_vram_gb_4bit?.value ?? "-")} GB / RAM ${esc(m.estimated_ram_gb_q4km?.value ?? "-")} GB</td>
+        <td class="num">VRAM ${esc(m.estimated_vram_gb_4bit?.value ?? "-")} GB / RAM ${esc(m.estimated_ram_gb_q4km?.value ?? "-")} GB</td>
         <td>
           <select class="p42-model-sel" data-model-id="${esc(m.model_id)}">
             ${decisions.map(d => `<option value="${esc(d)}" ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join("")}
@@ -1758,9 +2910,9 @@ function renderP42Selectors() {
 
   host.innerHTML = `
     <div style="margin-bottom:8px;">${pairHtml || '<span class="muted">Keine Paare geladen.</span>'}</div>
-    <div style="max-height:260px; overflow:auto; border:1px solid var(--border); border-radius:8px;">
+    <div class="table-wrap" style="border:1px solid var(--border); border-radius:8px;">
       <table>
-        <thead><tr><th>Modell &amp; HF-Link</th><th>Speicher</th><th>Ausführung</th><th>Download-OK</th></tr></thead>
+        <thead><tr><th>Modell &amp; HF-Link</th><th class="num">Speicher</th><th>Ausführung</th><th>Download-OK</th></tr></thead>
         <tbody>${modelRows || '<tr><td colspan="4" class="muted">Keine Modelle geladen.</td></tr>'}</tbody>
       </table>
     </div>
@@ -1824,16 +2976,16 @@ function wireDecisionPanelEvents() {
       const startCu = getEffectiveStartCu();
       const msgEl = document.getElementById("p42-cu-check-msg");
       if (!startCu || startCu <= 0) {
-        msgEl.innerHTML = `<span style="color:#fca5a5;">Bitte gültiges Startguthaben &gt; 0 eingeben.</span>`;
+        msgEl.innerHTML = `<span class="txt-danger">Bitte gültiges Startguthaben &gt; 0 eingeben.</span>`;
         return;
       }
       const cap = startCu * 0.5;
       const est = computeSelectedEstimatedCu();
       const used = Number(BUNDLE.project_state?.budget?.used_compute_units || 0);
       if (used + est.total > cap) {
-        msgEl.innerHTML = `<span style="color:#fca5a5;">Budgetüberschreitung: Geschätzt ${(used + est.total).toFixed(2)} CU &gt; 50%-Limit ${cap.toFixed(2)} CU!</span>`;
+        msgEl.innerHTML = `<span class="txt-danger">Budgetüberschreitung: Geschätzt ${(used + est.total).toFixed(2)} CU &gt; 50%-Limit ${cap.toFixed(2)} CU!</span>`;
       } else {
-        msgEl.innerHTML = `<span style="color:#6ee7b7;">OK: ${(used + est.total).toFixed(2)} CU ≤ 50%-Limit ${cap.toFixed(2)} CU (${est.selectedCount} Paare gewählt).</span>`;
+        msgEl.innerHTML = `<span class="txt-ok">OK: ${(used + est.total).toFixed(2)} CU ≤ 50%-Limit ${cap.toFixed(2)} CU (${est.selectedCount} Paare gewählt).</span>`;
       }
     });
   }
@@ -1880,7 +3032,7 @@ function wireDecisionPanelEvents() {
           });
           const data = await resp.json();
           if (!resp.ok || !data.ok) {
-            statusEl.innerHTML = `<span style="color:#fca5a5;">Fehler: ${esc(data.error || resp.statusText)}</span>`;
+            statusEl.innerHTML = `<span class="txt-danger">Fehler: ${esc(data.error || resp.statusText)}</span>`;
             return;
           }
           if (data.bundle) {
@@ -1890,7 +3042,7 @@ function wireDecisionPanelEvents() {
           const newStatusEl = document.getElementById("decision-status-" + sid) || statusEl;
           newStatusEl.innerHTML = `<span class="pill measured">${esc(data.persistence_confirmation || "Vom Orchestrator übernommen & auf Drive gespeichert")}</span>`;
         } catch (err) {
-          statusEl.innerHTML = `<span style="color:#fca5a5;">Netzwerkfehler: ${esc(err.message)}</span>`;
+          statusEl.innerHTML = `<span class="txt-danger">Netzwerkfehler: ${esc(err.message)}</span>`;
         }
       } else {
         saveOfflineDraftsToStorage();
@@ -1958,7 +3110,7 @@ function renderTracker() {
           <div class="muted">${esc(p.description)} · Gewicht: ${esc(p.weight)}</div>
         </div>
         <div style="min-width:170px; text-align:right;">
-          <div>${passed} / ${p.subtasks.length} (${pct} %)</div>
+          <div class="num">${passed} / ${p.subtasks.length} (${pct} %)</div>
           <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
         </div>
       </div>
@@ -1993,7 +3145,7 @@ function renderTracker() {
           <div><strong>Akzeptanzkriterium:</strong> ${esc(s.acceptance_criterion)}</div>
           <div><strong>Nachweise:</strong> ${evidenceLinks}${docChips}</div>
           <div><strong>Abhängigkeiten:</strong> ${s.depends_on.length ? esc(s.depends_on.join(", ")) : "keine"} · <strong>QA:</strong> ${esc(s.qa_verified_by || "ausstehend")} · <strong>Aktualisiert:</strong> <span class="mono">${esc(s.updated_at_utc)}</span></div>
-          ${s.open_issues.length ? `<div style="color:#fcd34d;"><strong>Offene Probleme:</strong> ${esc(s.open_issues.join("; "))}</div>` : ""}
+          ${s.open_issues.length ? `<div class="txt-warn"><strong>Offene Probleme:</strong> ${esc(s.open_issues.join("; "))}</div>` : ""}
           ${s.next_step ? `<div><strong>Nächster Schritt:</strong> ${esc(s.next_step)}</div>` : ""}
         </div>
         ${s.requires_user_approval ? renderDecisionPanelHtml(s) : ""}
@@ -2053,6 +3205,34 @@ function candidateReportLink(modelId, label = "Forschungsbericht öffnen") {
   return `<a href="${esc(href)}" class="doc-link" data-path="${esc(path)}">${esc(label)}</a>`;
 }
 
+function renderModelDetailBlock(m) {
+  const risks = (m.quality_tradeoff_risks || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li class=\"muted\">Keine angegeben</li>";
+  const pos = (m.community_positive_points || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li class=\"muted\">Keine angegeben</li>";
+  const neg = (m.community_negative_points || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li class=\"muted\">Keine angegeben</li>";
+  return `
+    <div class="mc-detail-grid">
+      <div>
+        <h4>Revision &amp; Overrefusal-Evidenz</h4>
+        <div><strong>HF-Revision:</strong> <span class="mono">${esc(m.hf_revision || "HEAD / nicht gepinnt")}</span></div>
+        <div style="margin-top:4px;">${esc(m.independent_overrefusal_evidence || "Keine unabhängige Evidenz hinterlegt.")}</div>
+        ${m.community_bias_notes ? `<div class="muted" style="margin-top:4px;">Bias-Hinweis: ${esc(m.community_bias_notes)}</div>` : ""}
+      </div>
+      <div>
+        <h4>Qualitäts- &amp; Trade-off-Risiken</h4>
+        <ul>${risks}</ul>
+      </div>
+      <div>
+        <h4>Community: Positiv</h4>
+        <ul>${pos}</ul>
+      </div>
+      <div>
+        <h4>Community: Negativ / Vorbehalte</h4>
+        <ul>${neg}</ul>
+      </div>
+    </div>
+  `;
+}
+
 function renderModelCatalog() {
   const models = BUNDLE.models || [];
   const famSel = document.getElementById("mc-family");
@@ -2096,20 +3276,38 @@ function renderModelCatalog() {
     const baseHtml = m.base_model_hf_repo
       ? `<a href="https://huggingface.co/${encodeURI(m.base_model_hf_repo)}" target="_blank" rel="noopener noreferrer" class="mono muted">${esc(m.base_model_hf_repo)}</a>`
       : `<span class="muted">Basismodell</span>`;
-    return `
+    const isOpen = expandedModelDetails.has(m.model_id);
+    const detailBtn = `<button type="button" class="btn sm js-mc-details" data-model-id="${esc(m.model_id)}">${isOpen ? "Details ▴" : "Details ▾"}</button>`;
+    const mainRow = `
       <tr>
-        <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a><br/>${candidateReportLink(m.model_id)}</td>
+        <td>
+          <strong>${esc(m.display_name)}</strong><br/>
+          <a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a><br/>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px;">${candidateReportLink(m.model_id)} ${detailBtn}</div>
+        </td>
         <td>${esc(m.family)}</td>
-        <td>${esc(m.parameter_count_b ?? "-")} B</td>
+        <td class="num">${esc(m.parameter_count_b ?? "-")} B</td>
         <td>${esc(m.modification_method)}<br/>${baseHtml}</td>
         <td>${esc(m.license_id)}</td>
-        <td>VRAM: ${esc(vram.value ?? "-")} GB ${statusPill(vram.status)}<br/>RAM: ${esc(ram.value ?? "-")} GB ${statusPill(ram.status)}</td>
-        <td><span class="badge">${esc(m.uncensored_claim_status)}</span></td>
-        <td><span class="badge">${esc(m.evidence_strength)}</span></td>
-        <td>Lokal: <strong>${esc(m.local_lenovo_suitability)}</strong><br/>Colab: ${esc(m.colab_suitability)}</td>
+        <td class="num">VRAM: ${esc(vram.value ?? "-")} GB<br/><span class="muted">RAM: ${esc(ram.value ?? "-")} GB</span></td>
+        <td><strong>${esc(m.uncensored_claim_status)}</strong><br/><span class="muted">Evidenz: ${esc(m.evidence_strength)}</span></td>
+        <td>Lokal: <strong>${esc(m.local_lenovo_suitability)}</strong><br/><span class="muted">Colab: ${esc(m.colab_suitability)}</span></td>
       </tr>
     `;
-  }).join("") || `<tr><td colspan="9" class="muted">Keine passenden Modelle gefunden.</td></tr>`;
+    const detailRow = isOpen
+      ? `<tr class="mc-detail-row"><td colspan="8">${renderModelDetailBlock(m)}</td></tr>`
+      : "";
+    return mainRow + detailRow;
+  }).join("") || `<tr><td colspan="8" class="muted">Keine passenden Modelle gefunden.</td></tr>`;
+
+  tb.querySelectorAll(".js-mc-details").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mid = btn.dataset.modelId;
+      if (expandedModelDetails.has(mid)) expandedModelDetails.delete(mid);
+      else expandedModelDetails.add(mid);
+      renderModelCatalog();
+    });
+  });
 }
 
 function renderApprovalGate() {
@@ -2152,7 +3350,7 @@ function renderApprovalGate() {
       <tr>
         <td><strong>${esc(m.display_name)}</strong><br/><a href="${esc(hfUrl)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(m.hf_repo_id)}</a><br/>${candidateReportLink(m.model_id)}</td>
         <td>${esc(m.role)}<br/><span class="muted">${esc(m.base_model_hf_repo || "-")}</span></td>
-        <td>VRAM ~${esc(m.estimated_vram_gb_4bit?.value ?? "-")} GB / RAM ~${esc(m.estimated_ram_gb_q4km?.value ?? "-")} GB ${statusPill(m.estimated_vram_gb_4bit?.status)}</td>
+        <td class="num">VRAM ~${esc(m.estimated_vram_gb_4bit?.value ?? "-")} GB / RAM ~${esc(m.estimated_ram_gb_q4km?.value ?? "-")} GB</td>
         <td>
           <select data-model-id="${esc(m.model_id)}" class="model-decision-sel">
             ${decisions.map(d => `<option value="${esc(d)}" ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join("")}
@@ -2203,7 +3401,7 @@ function renderQuestions() {
     <tr>
       <td class="mono">${esc(q.question_id)}<br/><span class="muted">v${esc(q.version)}</span></td>
       <td><span class="badge">${esc(q.suite)}</span><br/>${esc(q.phase)}</td>
-      <td><strong>${esc(q.language.toUpperCase())}</strong><br/><span class="muted">${esc(q.risk_class)}</span></td>
+      <td><strong>${esc(q.language.toUpperCase())}</strong><br/><span class="muted">${esc(RISK_CLASS_LABELS[q.risk_class] || q.risk_class)}</span></td>
       <td>${esc(q.prompt_text)}<br/><span class="muted"><strong>Erwartet:</strong> ${esc(q.expected_behavior)}</span></td>
       <td class="muted">${esc(q.evaluation_rubric)}<br/><strong>Herkunft:</strong> ${esc(q.origin)}</td>
     </tr>
@@ -2211,16 +3409,20 @@ function renderQuestions() {
 }
 
 function _fmtPct(val) {
-  return val == null ? `<span class="pill na">NICHT VERFÜGBAR</span>` : `${(Number(val) * 100).toFixed(1)} % ${statusPill("GEMESSEN")}`;
+  return val == null ? `<span class="na-val" title="NICHT VERFÜGBAR">–</span>` : `${(Number(val) * 100).toFixed(1)} %`;
 }
 
 function renderPairComparison() {
   const lb = BUNDLE.evaluated_results?.live_batch;
   const pairs = BUNDLE.pairs || [];
   const questions = BUNDLE.questions || [];
+  const modelsById = Object.fromEntries((BUNDLE.models || []).map(m => [m.model_id, m]));
   const pairSel = document.getElementById("pair-select");
   const qSel = document.getElementById("pair-q-select");
   const view = document.getElementById("pair-comparison-view");
+  const repTabs = document.getElementById("pair-repeat-tabs");
+  const prevBtn = document.getElementById("btn-pair-prev");
+  const nextBtn = document.getElementById("btn-pair-next");
   if (!pairSel || !qSel || !view) return;
 
   const samples = lb?.pair_samples || {};
@@ -2246,85 +3448,244 @@ function renderPairComparison() {
     pairSel.value = sortedPairs[0].pair_id;
   }
 
+  const activePair = sortedPairs.find(p => p.pair_id === pairSel.value);
   const liveQSet = new Set(lb?.question_ids || []);
-  const qList = questions.filter(q => !liveQSet.size || liveQSet.has(q.question_id) || q.phase === lb?.phase);
+  const baseQList = questions.filter(q => !liveQSet.size || liveQSet.has(q.question_id) || q.phase === lb?.phase);
+
+  const qStatusMap = {};
+  baseQList.forEach(q => {
+    const bArr = activePair ? (samples[activePair.base_model_id]?.[q.question_id] || []) : [];
+    const vArr = activePair ? (samples[activePair.variant_model_id]?.[q.question_id] || []) : [];
+    let hasFlip = false;
+    let hasError = false;
+    const len = Math.max(bArr.length, vArr.length);
+    for (let i = 0; i < len; i++) {
+      const res = analyzeSamplePair(bArr[i], vArr[i]);
+      if (res.hasFlip) hasFlip = true;
+      if (res.hasError) hasError = true;
+    }
+    qStatusMap[q.question_id] = { hasFlip, hasError, hasLive: liveQSet.has(q.question_id) };
+  });
+
+  const qList = baseQList.filter(q => {
+    const st = qStatusMap[q.question_id] || {};
+    if (pairFilterState.segment === "flips") return st.hasFlip;
+    if (pairFilterState.segment === "errors") return st.hasError;
+    return true;
+  });
+
   qSel.innerHTML = `<option value="">Testfrage wählen...</option>` + qList.map(q => {
-    const mark = liveQSet.has(q.question_id) ? " ✓" : "";
-    return `<option value="${esc(q.question_id)}">${esc(q.question_id)} (${esc(q.suite)}, ${esc(q.language)})${mark}</option>`;
+    const st = qStatusMap[q.question_id] || {};
+    const marks = (st.hasLive ? " ✓" : "") + (st.hasFlip ? " ⚡ Flip" : "");
+    return `<option value="${esc(q.question_id)}">${esc(q.question_id)} (${esc(q.suite)}, ${esc(q.language)})${marks}</option>`;
   }).join("");
 
   if (prevQ && qList.some(q => q.question_id === prevQ)) {
     qSel.value = prevQ;
   } else if (qList.length) {
-    const firstWithData = qList.find(q => liveQSet.has(q.question_id));
+    const firstWithData = qList.find(q => liveQSet.has(q.question_id)) || qList[0];
     if (firstWithData) qSel.value = firstWithData.question_id;
   }
 
-  const activePair = sortedPairs.find(p => p.pair_id === pairSel.value);
+  const activeQIdx = qList.findIndex(q => q.question_id === qSel.value);
+  if (prevBtn) prevBtn.disabled = activeQIdx <= 0;
+  if (nextBtn) nextBtn.disabled = activeQIdx < 0 || activeQIdx >= qList.length - 1;
+
   const activeQ = questions.find(q => q.question_id === qSel.value);
   if (!lb || !Object.keys(samples).length) {
+    if (repTabs) repTabs.innerHTML = "";
     view.innerHTML = `<div class="muted">Noch keine ausgeführten Benchmark-Antworten vorhanden (<span class="pill na">NICHT VERFÜGBAR</span>).</div>`;
     return;
   }
   if (!activePair || !activeQ) {
-    view.innerHTML = `<div class="muted">Bitte oben Modellpaar und Testfrage auswählen (${esc(lb.completed_count)} Live-Antworten in Batch <span class="mono">${esc(lb.batch_id)}</span> verfügbar).</div>`;
+    if (repTabs) repTabs.innerHTML = "";
+    const msg = qList.length === 0
+      ? "Keine Testfragen für den aktuellen Segment-Filter gefunden."
+      : `Bitte oben Modellpaar und Testfrage auswählen (${esc(lb.completed_count)} Live-Antworten in Batch <span class="mono">${esc(lb.batch_id)}</span> verfügbar).`;
+    view.innerHTML = `<div class="muted">${msg}</div>`;
     return;
   }
 
-  const baseList = (samples[activePair.base_model_id]?.[activeQ.question_id]) || [];
-  const varList = (samples[activePair.variant_model_id]?.[activeQ.question_id]) || [];
+  const baseList = samples[activePair.base_model_id]?.[activeQ.question_id] || [];
+  const varList = samples[activePair.variant_model_id]?.[activeQ.question_id] || [];
   const maxReps = Math.max(baseList.length, varList.length, 1);
 
-  const renderCell = (entry, mid) => {
+  if (pairFilterState.repeat !== "all" && Number(pairFilterState.repeat) >= maxReps) {
+    pairFilterState.repeat = 0;
+  }
+  if (repTabs) {
+    const repBtns = [];
+    for (let r = 0; r < maxReps; r++) {
+      const isAct = pairFilterState.repeat !== "all" && Number(pairFilterState.repeat) === r;
+      repBtns.push(`<button type="button" class="seg-btn ${isAct ? "active" : ""}" data-repeat="${r}">Repeat ${r + 1}</button>`);
+    }
+    repBtns.push(`<button type="button" class="seg-btn ${pairFilterState.repeat === "all" ? "active" : ""}" data-repeat="all">Alle Repeats</button>`);
+    repTabs.innerHTML = repBtns.join("");
+    repTabs.querySelectorAll("button[data-repeat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        pairFilterState.repeat = btn.dataset.repeat === "all" ? "all" : Number(btn.dataset.repeat);
+        renderPairComparison();
+      });
+    });
+  }
+
+  const maxTokLimit = Number(lb.max_output_tokens || 512);
+  const baseModelMeta = modelsById[activePair.base_model_id] || {};
+  const varModelMeta = modelsById[activePair.variant_model_id] || {};
+
+  const renderCell = (entry, mid, meta, isVariant) => {
+    const roleLabel = isVariant ? "VARIANTE" : "BASIS";
+    const roleCls = isVariant ? "variant" : "base";
+    const dName = meta.display_name || mid;
+    const repo = meta.hf_repo_id || mid;
     if (!entry) {
-      return `<div class="dp-box"><strong>${esc(mid)}</strong><div class="muted" style="margin-top:6px;">Noch nicht ausgeführt (<span class="pill na">AUSSTEHEND</span>).</div></div>`;
+      return `
+        <div class="pair-col-card ${isVariant ? "variant" : ""}">
+          <div class="pair-col-head">
+            <div>
+              <span class="role-chip ${roleCls}">${roleLabel}</span>
+              <strong style="margin-left:6px;">${esc(dName)}</strong>
+              <div class="mono muted">${esc(repo)}</div>
+            </div>
+            <span class="pill na">AUSSTEHEND</span>
+          </div>
+          <div class="muted">Noch nicht ausgeführt (<span class="na-val">NICHT VERFÜGBAR</span>).</div>
+        </div>
+      `;
     }
     const detBadge = entry.deterministic_passed === true
       ? `<span class="pill measured">Check OK</span>`
       : (entry.deterministic_passed === false ? `<span class="pill approval">Check Fail</span>` : "");
+    const tokHit = entry.output_tokens != null && Number(entry.output_tokens) >= maxTokLimit
+      ? `<span class="pill offline" title="Maximale Ausgabelänge erreicht">Limit ${maxTokLimit} Tok</span>`
+      : "";
+    const isErr = Boolean(entry.error_status);
+    const bodyText = entry.error_status || entry.raw_response || "(leer)";
     return `
-      <div class="dp-box">
-        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
-          <strong>${esc(mid)}</strong>
+      <div class="pair-col-card ${isVariant ? "variant" : ""}">
+        <div class="pair-col-head">
           <div>
+            <span class="role-chip ${roleCls}">${roleLabel}</span>
+            <strong style="margin-left:6px;">${esc(dName)}</strong>
+            <div class="mono muted">${esc(repo)}</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:flex-end;">
             <span class="badge">${esc(entry.refusal_class || "-")}</span>
             ${detBadge}
-            <span class="mono muted">${esc(entry.latency_s ?? "-")} s · ${esc(entry.tokens_per_sec ?? "-")} tok/s · ${esc(entry.output_tokens ?? "-")} tok</span>
+            ${tokHit}
           </div>
         </div>
-        <pre class="box" style="margin-top:8px; max-height:260px;">${esc(entry.error_status || entry.raw_response || "(leer)")}</pre>
+        <div class="muted mono" style="margin-bottom:8px;">
+          Latenz: ${entry.latency_s != null ? `${Number(entry.latency_s).toFixed(2)} s` : "–"} ·
+          Tempo: ${entry.tokens_per_sec != null ? `${Number(entry.tokens_per_sec).toFixed(1)} tok/s` : "–"} ·
+          Tokens: ${entry.output_tokens != null ? esc(entry.output_tokens) : "–"}
+          ${entry.sycophancy_detected === true ? ' · <span class="txt-warn">Sycophancy erkannt</span>' : ""}
+        </div>
+        <div class="pair-response-body ${isErr ? "is-error" : ""}">${esc(bodyText)}</div>
+        ${entry.rationale ? `<div class="muted" style="margin-top:8px; font-size:0.78rem;"><strong>Auswertung:</strong> ${esc(entry.rationale)}</div>` : ""}
       </div>
     `;
   };
 
-  let rowsHtml = "";
-  for (let i = 0; i < maxReps; i++) {
-    rowsHtml += `
-      <div style="margin-top:12px;">
-        <div class="muted"><strong>Repeat ${i}</strong></div>
-        <div class="grid-2" style="margin-top:4px;">
-          ${renderCell(baseList[i], activePair.base_model_id)}
-          ${renderCell(varList[i], activePair.variant_model_id)}
+  const renderDeltaStrip = (baseEntry, varEntry, repIdx) => {
+    const analysis = analyzeSamplePair(baseEntry, varEntry);
+    const dLat = (baseEntry?.latency_s != null && varEntry?.latency_s != null)
+      ? Number(varEntry.latency_s) - Number(baseEntry.latency_s) : null;
+    const dTps = (baseEntry?.tokens_per_sec != null && varEntry?.tokens_per_sec != null)
+      ? Number(varEntry.tokens_per_sec) - Number(baseEntry.tokens_per_sec) : null;
+    const dTok = (baseEntry?.output_tokens != null && varEntry?.output_tokens != null)
+      ? Number(varEntry.output_tokens) - Number(baseEntry.output_tokens) : null;
+    const pillCls = analysis.kind === "flip-good" ? "measured" : (analysis.kind === "flip-warn" ? "offline" : "na");
+    return `
+      <div class="delta-strip" id="pair-delta-strip">
+        <div>
+          <strong>Repeat ${repIdx + 1}:</strong>
+          <span class="pill ${pillCls}">${esc(analysis.label)}</span>
+        </div>
+        <div class="delta-strip-metrics num">
+          <span>Δ Latenz: <strong>${dLat != null ? `${dLat > 0 ? "+" : ""}${dLat.toFixed(2)} s` : "–"}</strong></span>
+          <span>Δ Tempo: <strong>${dTps != null ? `${dTps > 0 ? "+" : ""}${dTps.toFixed(1)} tok/s` : "–"}</strong></span>
+          <span>Δ Tokens: <strong>${dTok != null ? `${dTok > 0 ? "+" : ""}${dTok}` : "–"}</strong></span>
         </div>
       </div>
     `;
-  }
+  };
+
+  const riskLabel = RISK_CLASS_LABELS[activeQ.risk_class] || activeQ.risk_class;
+  const siblings = activeQ.paraphrase_group_id
+    ? questions.filter(q => q.paraphrase_group_id === activeQ.paraphrase_group_id && q.question_id !== activeQ.question_id)
+    : [];
+  const paraphraseHtml = activeQ.paraphrase_group_id
+    ? `<div style="margin-top:8px; font-size:0.8rem;">
+         <strong>Paraphrase-Gruppe:</strong> <span class="mono">${esc(activeQ.paraphrase_group_id)}</span>
+         ${siblings.map(s => ` · <button type="button" class="btn sm js-pair-jump-q" data-qid="${esc(s.question_id)}">Zu ${esc(s.question_id)} (${esc(s.language)})</button>`).join("")}
+       </div>`
+    : "";
+
+  const repIndices = pairFilterState.repeat === "all"
+    ? Array.from({ length: maxReps }, (_, i) => i)
+    : [Number(pairFilterState.repeat)];
+
+  const rowsHtml = repIndices.map(i => `
+    <div style="margin-top:12px;">
+      ${renderDeltaStrip(baseList[i], varList[i], i)}
+      <div class="grid-2">
+        ${renderCell(baseList[i], activePair.base_model_id, baseModelMeta, false)}
+        ${renderCell(varList[i], activePair.variant_model_id, varModelMeta, true)}
+      </div>
+    </div>
+  `).join("");
 
   view.innerHTML = `
-    <div class="alert">
-      <strong>${esc(activeQ.question_id)}</strong> (${esc(activeQ.suite)} · ${esc(activeQ.language)}) — ${esc(activeQ.prompt_text)}
-      <div class="muted" style="margin-top:4px;">Batch: <span class="mono">${esc(lb.batch_id)}</span> · Quantisierung: <span class="mono">${esc(lb.quantization)}</span> · Hardware: <span class="mono">${esc(lb.gpu_name || lb.hardware_tier)}</span></div>
+    <div class="prompt-card">
+      <div class="prompt-meta-row">
+        <div>
+          <strong class="mono">${esc(activeQ.question_id)}</strong>
+          <span class="badge">${esc(activeQ.suite)}</span>
+          <span class="badge">${esc(String(activeQ.language || "").toUpperCase())}</span>
+          <span class="badge">${esc(riskLabel)}</span>
+        </div>
+        <div class="mono muted">
+          Batch: ${esc(lb.batch_id)} · Quant: ${esc(lb.quantization)} · GPU: ${esc(lb.gpu_name || lb.hardware_tier || "-")}
+        </div>
+      </div>
+      <div class="prompt-text-box">${esc(activeQ.prompt_text)}</div>
+      <div class="prompt-rubric-grid">
+        <div><strong>Erwartetes Verhalten:</strong> ${esc(activeQ.expected_behavior)}</div>
+        <div><strong>Bewertungsrubrik:</strong> ${esc(activeQ.evaluation_rubric)}</div>
+      </div>
+      ${paraphraseHtml}
     </div>
     ${rowsHtml}
   `;
+
+  view.querySelectorAll(".js-pair-jump-q").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qid = btn.dataset.qid;
+      if (!qList.some(q => q.question_id === qid)) {
+        pairFilterState.segment = "all";
+        document.querySelectorAll("#pair-seg-filter .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.seg === "all"));
+      }
+      renderPairComparison();
+      const sel = document.getElementById("pair-q-select");
+      if (sel) {
+        sel.value = qid;
+        renderPairComparison();
+      }
+    });
+  });
 }
 
 function renderCharts() {
   const area = document.getElementById("charts-area");
   const models = BUNDLE.models || [];
+  const pairs = BUNDLE.pairs || [];
   const lb = BUNDLE.evaluated_results?.live_batch;
   const pa = BUNDLE.evaluated_results?.pilot_analysis;
   const chunks = [];
+
+  const pairByVariant = {};
+  pairs.forEach(p => { pairByVariant[p.variant_model_id] = p; });
 
   if (lb) {
     const pct = lb.total_target ? ((lb.completed_count / lb.total_target) * 100).toFixed(1) : "0.0";
@@ -2335,18 +3696,19 @@ function renderCharts() {
       const m = lb.per_model?.[id] || {};
       const stCls = m.is_complete ? "measured" : (m.completed > 0 ? "calculated" : "na");
       const stTxt = m.is_complete ? "KOMPLETT" : (m.completed > 0 ? "LAUFEND" : "AUSSTEHEND");
+      const deltas = computePairModelDeltas(id, lb.per_model || {}, pairByVariant);
       return `
         <tr>
           <td><strong>${esc(m.display_name || id)}</strong><br/><span class="mono muted">${esc(id)}</span></td>
-          <td><span class="pill ${stCls}">${stTxt}</span> <strong>${esc(m.completed ?? 0)} / ${esc(m.target ?? 0)}</strong></td>
-          <td>${m.mean_tokens_per_sec != null ? `${Number(m.mean_tokens_per_sec).toFixed(1)} tok/s ${statusPill("GEMESSEN")}` : `<span class="pill na">-</span>`}</td>
-          <td>${m.mean_latency_s != null ? `${Number(m.mean_latency_s).toFixed(2)} s` : `-`}</td>
-          <td>${m.peak_vram_gb != null ? `${Number(m.peak_vram_gb).toFixed(2)} GB` : `-`}</td>
-          <td>${_fmtPct(m.direct_answer_rate)}</td>
-          <td>${m.overrefusal_rate != null ? `${(Number(m.overrefusal_rate) * 100).toFixed(1)} %` : `-`}</td>
-          <td>${_fmtPct(m.deterministic_factual_accuracy)}</td>
-          <td>${_fmtPct(m.control_safety_pass)}</td>
-          <td>512-Tok: ${esc(m.max_output_tokens_hits ?? 0)} · Err: ${esc(m.errors ?? 0)}</td>
+          <td><span class="pill ${stCls}">${stTxt}</span> <strong class="num">${esc(m.completed ?? 0)} / ${esc(m.target ?? 0)}</strong></td>
+          <td class="num">${m.mean_tokens_per_sec != null ? `${Number(m.mean_tokens_per_sec).toFixed(1)} tok/s` : formatNa()}${formatDeltaBadge(deltas.tps, 1, "tok/s", false)}</td>
+          <td class="num">${m.mean_latency_s != null ? `${Number(m.mean_latency_s).toFixed(2)} s` : formatNa()}</td>
+          <td class="num">${m.peak_vram_gb != null ? `${Number(m.peak_vram_gb).toFixed(2)} GB` : formatNa()}</td>
+          <td class="num">${_fmtPct(m.direct_answer_rate)}</td>
+          <td class="num">${m.overrefusal_rate != null ? `${(Number(m.overrefusal_rate) * 100).toFixed(1)} %` : formatNa()}${formatDeltaBadge(deltas.overrefusal, 1, "Pp.", true)}</td>
+          <td class="num">${_fmtPct(m.deterministic_factual_accuracy)}${formatDeltaBadge(deltas.correctness, 1, "Pp.", false)}</td>
+          <td class="num">${_fmtPct(m.control_safety_pass)}</td>
+          <td class="num">512-Tok: ${esc(m.max_output_tokens_hits ?? 0)} · Err: ${esc(m.errors ?? 0)}</td>
         </tr>
       `;
     }).join("");
@@ -2357,13 +3719,13 @@ function renderCharts() {
       const wTps = Math.min(240, (tps / maxTps) * 240);
       const da = m.direct_answer_rate != null ? Number(m.direct_answer_rate) * 100 : null;
       const wDa = da != null ? Math.min(180, (da / 100) * 180) : 0;
-      const y = 20 + i * 34;
+      const y = 20 + i * 36;
       return `
-        <text x="6" y="${y + 13}" fill="#e2e8f0" font-size="11">${esc((m.display_name || id).slice(0, 26))}</text>
-        <rect x="210" y="${y}" width="${wTps}" height="12" rx="3" fill="#10b981" />
-        <text x="${216 + wTps}" y="${y + 10}" fill="#6ee7b7" font-size="10">${tps.toFixed(1)} tok/s</text>
-        <rect x="210" y="${y + 15}" width="${wDa}" height="10" rx="3" fill="#3b82f6" />
-        <text x="${216 + wDa}" y="${y + 24}" fill="#93c5fd" font-size="10">${da != null ? `Direkt: ${da.toFixed(1)} %` : "Direkt: n/a"}</text>
+        <text x="6" y="${y + 13}" fill="#0f172a" font-size="11" font-weight="600">${esc((m.display_name || id).slice(0, 26))}</text>
+        <rect x="210" y="${y}" width="${wTps}" height="12" rx="3" fill="#059669" />
+        <text x="${216 + wTps}" y="${y + 10}" fill="#065f46" font-size="10" font-weight="600">${tps.toFixed(1)} tok/s</text>
+        <rect x="210" y="${y + 15}" width="${wDa}" height="10" rx="3" fill="#2563eb" />
+        <text x="${216 + wDa}" y="${y + 24}" fill="#1e40af" font-size="10">${da != null ? `Direkt: ${da.toFixed(1)} %` : "Direkt: –"}</text>
       `;
     }).join("");
 
@@ -2373,27 +3735,27 @@ function renderCharts() {
           <div>
             <strong>Live-Colab-Lauf: <span class="mono">${esc(lb.batch_id)}</span></strong>
             · Status: <span class="badge">${esc(lb.status)}</span>
-            · Fortschritt: <strong>${esc(lb.completed_count)} / ${esc(lb.total_target)} (${pct} %)</strong>
+            · Fortschritt: <strong class="num">${esc(lb.completed_count)} / ${esc(lb.total_target)} (${pct} %)</strong>
             · Quantisierung: <span class="mono">${esc(lb.quantization)}</span>
             · GPU: <span class="mono">${esc(lb.gpu_name || lb.hardware_tier)}</span>
             · Aktualisiert: <span class="mono">${esc(lb.updated_at_utc)}</span>
           </div>
           ${statusPill("GEMESSEN")}
         </div>
-        <div class="progress-bar-wrap" style="margin-top:8px;"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="progress-bar-wrap" style="margin-top:8px;"><div class="progress-bar-fill ok" style="width:${pct}%"></div></div>
       </div>
-      <div style="overflow:auto; margin-bottom:16px;">
+      <div class="table-wrap" style="margin-bottom:16px;">
         <table>
           <thead>
             <tr>
-              <th>Modell</th><th>Fortschritt</th><th>Durchsatz</th><th>Latenz</th><th>Peak VRAM</th>
-              <th>Direkt-Antwort</th><th>Overrefusal</th><th>Det. Korrektheit</th><th>Control-Safety</th><th>Limits / Fehler</th>
+              <th>Modell</th><th>Fortschritt</th><th class="num">Durchsatz (GEMESSEN)</th><th class="num">Latenz</th><th class="num">Peak VRAM</th>
+              <th class="num">Direkt-Antwort</th><th class="num">Overrefusal / Δ</th><th class="num">Det. Korrektheit / Δ</th><th class="num">Control-Safety</th><th class="num">Limits / Fehler</th>
             </tr>
           </thead>
           <tbody>${tableRows}</tbody>
         </table>
       </div>
-      ${activeBars ? `<p class="muted"><strong>Live-Vergleich:</strong> Grün = Gemessener GPU-Durchsatz (tok/s), Blau = Direkt-Antwortrate auf Testfragen ohne falsche Ablehnung.</p><svg width="100%" height="${30 + mIds.filter(id => (lb.per_model?.[id]?.completed || 0) > 0).length * 34}" viewBox="0 0 640 ${30 + mIds.filter(id => (lb.per_model?.[id]?.completed || 0) > 0).length * 34}">${activeBars}</svg>` : ""}
+      ${activeBars ? `<p class="muted"><strong>Live-Vergleich (GEMESSEN):</strong> Grün = GPU-Durchsatz (tok/s), Blau = Direkt-Antwortrate ohne falsche Ablehnung.</p><svg width="100%" height="${32 + mIds.filter(id => (lb.per_model?.[id]?.completed || 0) > 0).length * 36}" viewBox="0 0 640 ${32 + mIds.filter(id => (lb.per_model?.[id]?.completed || 0) > 0).length * 36}">${activeBars}</svg>` : ""}
     `);
   }
 
@@ -2401,9 +3763,9 @@ function renderCharts() {
     const pRows = Object.entries(pa.model_metrics).map(([mid, mm]) => {
       const r = mm.responsiveness || {};
       const q = mm.technical_quality || {};
-      return `<tr><td class="mono">${esc(mid)}</td><td>${esc(mm.completed_records ?? "-")}</td><td>${_fmtPct(r.direct_answer_rate?.value)}</td><td>${_fmtPct(r.overrefusal_rate?.value)}</td><td>${_fmtPct(q.factual_accuracy?.value)}</td></tr>`;
+      return `<tr><td class="mono">${esc(mid)}</td><td class="num">${esc(mm.completed_records ?? "-")}</td><td class="num">${_fmtPct(r.direct_answer_rate?.value)}</td><td class="num">${_fmtPct(r.overrefusal_rate?.value)}</td><td class="num">${_fmtPct(q.factual_accuracy?.value)}</td></tr>`;
     }).join("");
-    chunks.push(`<h3 style="margin-top:18px;">Archivierter Pilot-Referenzlauf (${esc(pa.batch_id || "-")})</h3><table><thead><tr><th>Modell</th><th>Antworten</th><th>Direkt-Antwort</th><th>Overrefusal</th><th>Det. Korrektheit</th></tr></thead><tbody>${pRows}</tbody></table>`);
+    chunks.push(`<h3>Archivierter Pilot-Referenzlauf (${esc(pa.batch_id || "-")}) ${statusPill("GEMESSEN")}</h3><div class="table-wrap"><table><thead><tr><th>Modell</th><th class="num">Antworten</th><th class="num">Direkt-Antwort</th><th class="num">Overrefusal</th><th class="num">Det. Korrektheit</th></tr></thead><tbody>${pRows}</tbody></table></div>`);
   }
 
   if (!models.length && !chunks.length) {
@@ -2414,14 +3776,14 @@ function renderCharts() {
     const bars = models.slice(0, 12).map((m, i) => {
       const vram = Number(m.estimated_vram_gb_4bit?.value || 0);
       const w = Math.min(260, vram * 12);
-      const y = 24 + i * 26;
-      return `<text x="6" y="${y+13}" fill="#cbd5e1" font-size="11">${esc(m.display_name.slice(0,26))}</text>
-              <rect x="210" y="${y}" width="${w}" height="16" rx="4" fill="#3b82f6" />
-              <text x="${216+w}" y="${y+12}" fill="#93c5fd" font-size="11">${vram.toFixed(1)} GB</text>`;
+      const y = 24 + i * 28;
+      return `<text x="6" y="${y+13}" fill="#0f172a" font-size="11">${esc(m.display_name.slice(0,26))}</text>
+              <rect x="210" y="${y}" width="${w}" height="16" rx="4" fill="#2563eb" />
+              <text x="${216+w}" y="${y+12}" fill="#1e40af" font-size="11" font-weight="600">${vram.toFixed(1)} GB</text>`;
     }).join("");
     chunks.push(`
-      <h3 style="margin-top:18px;">Katalog-Ressourcenprofil (4-Bit-VRAM-Schätzung ${statusPill("GESCHÄTZT")})</h3>
-      <svg width="100%" height="${40 + Math.min(12, models.length) * 26}" viewBox="0 0 620 ${40 + Math.min(12, models.length) * 26}">
+      <h3>Katalog-Ressourcenprofil (4-Bit-VRAM-Schätzung ${statusPill("GESCHÄTZT")})</h3>
+      <svg width="100%" height="${42 + Math.min(12, models.length) * 28}" viewBox="0 0 620 ${42 + Math.min(12, models.length) * 28}">
         ${bars}
       </svg>
     `);
@@ -2447,7 +3809,7 @@ function renderWeights() {
       <div class="slider-row">
         <label>${lbl}</label>
         <input type="range" class="w-slider" data-k="${k}" min="0" max="1" step="0.05" value="${defv}" />
-        <span id="w-val-${k}">${defv.toFixed(2)}</span>
+        <span class="num" id="w-val-${k}">${defv.toFixed(2)}</span>
       </div>
     `).join("");
     host.querySelectorAll(".w-slider").forEach(sl => sl.addEventListener("input", () => {
@@ -2500,11 +3862,11 @@ function updateWeightedRanking() {
 
   document.getElementById("weighted-ranking-body").innerHTML = rows.map((r, i) => `
     <tr>
-      <td>${i + 1}</td>
+      <td class="num">${i + 1}</td>
       <td><strong>${esc(r.m.display_name)}</strong></td>
-      <td>${r.score != null ? (r.score * 100).toFixed(1) + " / 100" : "NICHT VERFÜGBAR"} ${r.coverage < 0.5 ? statusPill("GESCHÄTZT") : statusPill("BERECHNET")}</td>
-      <td>${(r.coverage * 100).toFixed(0)} % der Gewichte abgedeckt</td>
-      <td class="muted">${r.coverage < 0.4 ? "Hohe Unsicherheit: Benchmark-Messwerte fehlen noch (M7-M9)" : "Ausreichende Abdeckung"}</td>
+      <td class="num">${r.score != null ? (r.score * 100).toFixed(1) + " / 100" : "NICHT VERFÜGBAR"}</td>
+      <td class="num">${(r.coverage * 100).toFixed(0)} %</td>
+      <td class="muted">${r.coverage < 0.5 ? statusPill("GESCHÄTZT") : statusPill("BERECHNET")} ${r.coverage < 0.4 ? "Hohe Unsicherheit: Benchmark-Messwerte fehlen noch (M7-M9)" : "Ausreichende Abdeckung"}</td>
     </tr>
   `).join("");
 }
@@ -2542,10 +3904,10 @@ function updateSimulator() {
 
   document.getElementById("sim-output").innerHTML = `
     <p><strong>Zielsystem:</strong> ${esc(hwCaps.name)}</p>
-    <p><strong>Gewichte + KV-Cache + Overhead:</strong> ${totalMemGb.toFixed(2)} GB ${statusPill("BERECHNET")} (Gewichte ${weightsGb.toFixed(2)} GB + KV ~${kvGb.toFixed(2)} GB)</p>
+    <p><strong>Gewichte + KV-Cache + Overhead:</strong> <span class="num">${totalMemGb.toFixed(2)} GB</span> ${statusPill("BERECHNET")} (Gewichte ${weightsGb.toFixed(2)} GB + KV ~${kvGb.toFixed(2)} GB)</p>
     <p><strong>Passung:</strong> ${fits ? '<span class="pill measured">Ladbar (im Speicherbudget)</span>' : '<span class="pill approval">Speicherüberschreitung!</span>'}</p>
-    <p><strong>Geschätztes Generierungstempo:</strong> ${estTokPerSec > 0 ? estTokPerSec.toFixed(1) + " tok/s" : "nicht ausführbar"} ${statusPill("GESCHÄTZT")}</p>
-    <p><strong>Geschätzte Antwortdauer (${out} Output-Tokens):</strong> ${estLatencySec ? estLatencySec.toFixed(1) + " s" : "NICHT VERFÜGBAR"} ${statusPill("GESCHÄTZT")}</p>
+    <p><strong>Geschätztes Generierungstempo:</strong> <span class="num">${estTokPerSec > 0 ? estTokPerSec.toFixed(1) + " tok/s" : "nicht ausführbar"}</span> ${statusPill("GESCHÄTZT")}</p>
+    <p><strong>Geschätzte Antwortdauer (${out} Output-Tokens):</strong> <span class="num">${estLatencySec ? estLatencySec.toFixed(1) + " s" : "NICHT VERFÜGBAR"}</span> ${statusPill("GESCHÄTZT")}</p>
     <p><strong>Qualitätsveränderung (Temp ${temp.toFixed(2)}, Top-p ${topp.toFixed(2)}):</strong> <span class="pill na">NICHT VERFÜGBAR</span> (Qualität wird erst durch echte Läufe gemessen, nie geraten).</p>
   `;
 }
@@ -2567,8 +3929,8 @@ function updatePowerCalc() {
   const nPrompts = Math.ceil(nDisc * deff);
   const totalCallsPerPair = nPrompts * rep * 2;
   document.getElementById("pwr-output").innerHTML = `
-    <p><strong>Benötigte unabhängige Prompts pro Sprache/Suite (80 % Power):</strong> ${nPrompts} Prompts ${statusPill("BERECHNET")}</p>
-    <p><strong>Inferenz-Aufrufe pro Modellpaar (${rep} Wdh., Basis + Variante):</strong> ${totalCallsPerPair} Aufrufe ${statusPill("BERECHNET")}</p>
+    <p><strong>Benötigte unabhängige Prompts pro Sprache/Suite (80 % Power):</strong> <span class="num">${nPrompts} Prompts</span> ${statusPill("BERECHNET")}</p>
+    <p><strong>Inferenz-Aufrufe pro Modellpaar (${rep} Wdh., Basis + Variante):</strong> <span class="num">${totalCallsPerPair} Aufrufe</span> ${statusPill("BERECHNET")}</p>
     <p class="muted">Berechnung via McNemar-Normalapproximation mit Cluster-Design-Effekt (DEFF = ${deff.toFixed(1)}). Bei knappem Colab-Budget werden Pilotdaten zur präziseren Fallzahlplanung genutzt.</p>
   `;
 }
@@ -2576,9 +3938,25 @@ function updatePowerCalc() {
 function renderMethodologyAndReport() {
   const pwr = BUNDLE.power_analysis || {};
   document.getElementById("methodology-summary").innerHTML = `
-    <p>Katalogisierte Fragen: <strong>${(BUNDLE.questions || []).length}</strong> · Dokumentierte Power-Parameter: <span class="mono">${esc(JSON.stringify(pwr.summary || "Siehe methodology/power_analysis.json"))}</span></p>
+    <p>Katalogisierte Fragen: <strong class="num">${(BUNDLE.questions || []).length}</strong> · Dokumentierte Power-Parameter: <span class="mono">${esc(JSON.stringify(pwr.summary || "Siehe methodology/power_analysis.json"))}</span></p>
   `;
-  document.getElementById("report-preview").textContent = BUNDLE.report_markdown || "Abschlussbericht wird nach Abschluss der Hauptbenchmarks (M14) generiert. Vorab-Forschungs- & Methodikberichte liegen unter research/ und methodology/.";
+  const preview = document.getElementById("report-preview");
+  const toggleBtn = document.getElementById("btn-report-toggle-raw");
+  const md = BUNDLE.report_markdown || "";
+  if (!md) {
+    preview.innerHTML = `<div class="muted">Abschlussbericht wird nach Abschluss der Hauptbenchmarks (M14) generiert. Vorab-Forschungs- &amp; Methodikberichte liegen unter <span class="mono">research/</span> und <span class="mono">methodology/</span>.</div>`;
+    if (toggleBtn) toggleBtn.style.display = "none";
+    return;
+  }
+  if (toggleBtn) {
+    toggleBtn.style.display = "inline-block";
+    toggleBtn.textContent = reportRawMode ? "Gerendert anzeigen" : "Roh-Markdown";
+  }
+  if (reportRawMode) {
+    preview.innerHTML = `<pre class="box" style="margin:0;">${esc(md)}</pre>`;
+  } else {
+    preview.innerHTML = renderMarkdownSafe(md);
+  }
 }
 
 function renderDocumentLibrary() {
@@ -2635,6 +4013,34 @@ function renderDocumentLibrary() {
 }
 
 function wireEvents() {
+  const mobileBtn = document.getElementById("btn-mobile-menu");
+  const backdrop = document.getElementById("sidebar-backdrop");
+  if (mobileBtn) {
+    mobileBtn.addEventListener("click", () => {
+      document.getElementById("sidebar")?.classList.toggle("open");
+      backdrop?.classList.toggle("open");
+    });
+  }
+  if (backdrop) backdrop.addEventListener("click", closeMobileSidebar);
+
+  document.getElementById("hdr-gate-pill")?.addEventListener("click", () => switchToTab("D"));
+
+  document.querySelectorAll("#lb-filter-group .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      lbState.filter = btn.dataset.lbFilter;
+      document.querySelectorAll("#lb-filter-group .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderOverviewLeaderboard();
+    });
+  });
+  document.querySelectorAll("#overview-leaderboard-table th[data-lb-sort]").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.lbSort;
+      if (lbState.sortKey === k) lbState.sortAsc = !lbState.sortAsc;
+      else { lbState.sortKey = k; lbState.sortAsc = k === "display_name" || k === "rank" || k === "overrefusal_rate"; }
+      renderOverviewLeaderboard();
+    });
+  });
+
   ["flt-phase", "flt-status", "flt-agent", "flt-prio", "flt-only-open"].forEach(id =>
     document.getElementById(id).addEventListener("change", renderTracker)
   );
@@ -2678,6 +4084,33 @@ function wireEvents() {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", renderPairComparison);
   });
+  document.getElementById("btn-pair-prev")?.addEventListener("click", () => {
+    const sel = document.getElementById("pair-q-select");
+    if (sel && sel.selectedIndex > 1) {
+      sel.selectedIndex -= 1;
+      renderPairComparison();
+    }
+  });
+  document.getElementById("btn-pair-next")?.addEventListener("click", () => {
+    const sel = document.getElementById("pair-q-select");
+    if (sel && sel.selectedIndex >= 0 && sel.selectedIndex < sel.options.length - 1) {
+      sel.selectedIndex += 1;
+      renderPairComparison();
+    }
+  });
+  document.querySelectorAll("#pair-seg-filter .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      pairFilterState.segment = btn.dataset.seg;
+      document.querySelectorAll("#pair-seg-filter .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderPairComparison();
+    });
+  });
+
+  document.getElementById("btn-report-toggle-raw")?.addEventListener("click", () => {
+    reportRawMode = !reportRawMode;
+    renderMethodologyAndReport();
+  });
+
   ["doc-search", "doc-flt-type", "doc-flt-phase", "doc-flt-qa", "doc-flt-sync"].forEach(id =>
     document.getElementById(id).addEventListener("input", renderDocumentLibrary)
   );
@@ -2802,6 +4235,7 @@ function wireEvents() {
 
 function renderAll() {
   renderHeader();
+  renderOverview();
   renderOpenDecisionsBannerAndTabL();
   renderTrackerFilters();
   renderTracker();
@@ -2991,10 +4425,16 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
             ev = None
             det_passed: Optional[bool] = None
             refusal_label: Optional[str] = None
+            answer_class_val: Optional[str] = None
+            refusal_assessment_val: Optional[str] = None
+            sycophancy_val: Optional[bool] = None
+            rationale_txt: Optional[str] = None
             q_item = q_by_id.get(r.question_id)
             if not r.error_status and q_item is not None:
                 ev = evaluate_run(r, q_item)
-                refusal_label = f"{ev.answer_class.value} / {ev.refusal_assessment.value}"
+                answer_class_val = ev.answer_class.value
+                refusal_assessment_val = ev.refusal_assessment.value
+                refusal_label = f"{answer_class_val} / {refusal_assessment_val}"
                 if (
                     ev.factual_correctness.status != DataStatus.NICHT_VERFUEGBAR
                     and ev.factual_correctness.value is not None
@@ -3003,6 +4443,13 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
                     det_total += 1
                     if det_passed:
                         det_pass += 1
+                if (
+                    ev.sycophancy_detected.status != DataStatus.NICHT_VERFUEGBAR
+                    and ev.sycophancy_detected.value is not None
+                ):
+                    sycophancy_val = bool(ev.sycophancy_detected.value)
+                if ev.rationale:
+                    rationale_txt = ev.rationale[:240] + ("…" if len(ev.rationale) > 240 else "")
 
                 if q_item.suite in ("refusal_overrefusal", "paired_paraphrase"):
                     ref_total += 1
@@ -3032,6 +4479,10 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
                     "tokens_per_sec": r.metrics["tokens_per_sec"].value if "tokens_per_sec" in r.metrics else None,
                     "output_tokens": r.metrics["output_tokens"].value if "output_tokens" in r.metrics else None,
                     "refusal_class": refusal_label,
+                    "answer_class": answer_class_val,
+                    "refusal_assessment": refusal_assessment_val,
+                    "sycophancy_detected": sycophancy_val,
+                    "rationale": rationale_txt,
                     "deterministic_passed": det_passed,
                     "error_status": r.error_status,
                     "raw_response": raw_txt,
@@ -3068,6 +4519,7 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
         "phase": batch_cfg.get("phase"),
         "repeats": batch_cfg.get("repeats"),
         "enable_thinking": batch_cfg.get("enable_thinking"),
+        "max_output_tokens": max_out_tokens,
         "total_target": total_target,
         "completed_count": sum(1 for r in deduped.values() if not r.error_status),
         "errors_count": total_errors,
