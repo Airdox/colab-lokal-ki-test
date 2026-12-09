@@ -4389,9 +4389,10 @@ def build_live_colab_summary(store: DriveStore) -> Optional[Dict[str, Any]]:
         b_cfg = b_entry.get("batch_config") or {}
         b_phase = str(b_cfg.get("phase") or "")
         b_status = str(b_entry.get("status") or "").lower()
+        allowed_phases = {"main", "coding_v1", "deep_dive"} if primary_phase == "main" else {primary_phase}
         if bid == primary_batch_id or (
             b_phase
-            and b_phase == primary_phase
+            and b_phase in allowed_phases
             and b_status == "completed"
             and (b_entry.get("completed_count") or 0) > 0
         ):
