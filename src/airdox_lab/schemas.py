@@ -404,7 +404,7 @@ class QuestionItem(BaseModel):
     reference_answer: Optional[str] = None
     prompt_text: str
     paraphrase_group_id: Optional[str] = None
-    phase: Literal["pilot", "main", "deep_dive", "validation"]
+    phase: Literal["pilot", "main", "deep_dive", "validation", "coding_v1"]
     contamination_risk: Literal["niedrig", "mittel", "hoch"] = "mittel"
 
 

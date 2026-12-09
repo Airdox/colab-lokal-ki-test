@@ -67,3 +67,28 @@ def test_qwen4_catalog_entries_and_dry_run(tmp_path: Path):
         entries = build_qwen4_model_entries()
         assert {e["model_id"] for e in entries} == {QWEN4_BASE_MODEL_ID, QWEN4_ABLIT_MODEL_ID}
         assert build_qwen4_pair_entry()["pair_id"] == QWEN4_PAIR_ID
+
+
+def test_executive_presentation_html_renders_all_models_and_valid_js():
+    import re
+    from airdox_lab.presentation_builder import render_presentation_html
+
+    real_drive = Path(r"D:\Meine Ablage\AIRDOX_AI_Model_Benchmark_Lab")
+    master_path = real_drive / "results" / "evaluated" / "master_all_models_data.json"
+    if not master_path.exists():
+        return
+    master = json.loads(master_path.read_text(encoding="utf-8"))
+    html = render_presentation_html(master)
+    assert "AIRDOX" in html
+    assert "1,682" in html or "1.682" in html or str(master["overview"]["total_executed_runs"]) in html
+    for m in master["models"]:
+        assert m["model_id"] in html
+    scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+    assert len(scripts) >= 1
+    proc = subprocess.run(
+        ["node", "-e", "const vm = require('vm'); new vm.Script(require('fs').readFileSync(0,'utf8'));"],
+        input=scripts[0],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, f"Presentation JS syntax error: {proc.stderr}"

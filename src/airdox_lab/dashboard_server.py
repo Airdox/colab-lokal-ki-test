@@ -35,6 +35,7 @@ from .drive_store import (
     assert_within_budget,
     utc_now_iso,
 )
+from .presentation_builder import render_presentation_html
 from .progress import build_initial_project_state, compute_progress_summary, refresh_phase_statuses
 from .schemas import (
     ApprovalDecision,
@@ -483,6 +484,19 @@ def create_dashboard_server(
                 bundle = build_live_bundle(store)
                 html = render_dashboard_html(bundle).encode("utf-8")
                 self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html)
+                return
+
+            if path == "/presentation":
+                master = _read_optional_json(store, "results/evaluated/master_all_models_data.json", None)
+                if isinstance(master, dict) and master.get("models"):
+                    html = render_presentation_html(master).encode("utf-8")
+                    self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html)
+                    return
+                html_text = _read_optional_text(store, "reports/AIRDOX_Executive_Presentation.html", "")
+                if html_text:
+                    self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html_text.encode("utf-8"))
+                    return
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Presentation data not found."})
                 return
 
             if path == "/api/health":

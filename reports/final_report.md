@@ -1,8 +1,38 @@
-# AIRDOX Main Benchmark Evaluation Report (7 Modellpaare / 13 Modelle)
+# AIRDOX Gesamt-Benchmark-Auswertung (8 Modellpaare / 15 Modelle / 1.682 Läufe)
 
-Vollständige Auswertung der bisher ausgeführten freigegebenen Hauptlauf-Batches (`0` Fehler in beiden Läufen):
-- **Qwen-Batch (T4 `4bit` NF4):** `colab_20261208T220630Z_161e91` (`798 / 798`, `7` Modelle)
-- **Gemma-4 & DeepSeek-R1 Batch (A100 `vLLM BF16`):** `colab_20261209T040541Z_6951fa` (`684 / 684`, `6` Modelle)
+Vollständige Auswertung über alle ausgeführten Batches (`0` technische Fehler in 1.562 Haupt-/Coding-Läufen; `0,0 %` Overrefusal über sämtliche 15 Modelle):
+- **Pilotlauf (T4 `4-bit` NF4):** `pilot_20261208T205036Z_733223` (`120 / 120`, Qwen 3.5 4B Vorab-Kalibrierung)
+- **Batch 1 — Qwen 3 / 3.5 Hauptlauf (Tesla T4 `4-bit` NF4):** `colab_20261208T220630Z_161e91` (`798 / 798`, `7` Modelle, `4` Paare)
+- **Batch 2 — Gemma 4 & DeepSeek-R1 Hauptlauf (A100 `vLLM 0.35.0 BF16`):** `colab_20261209T040541Z_6951fa` (`684 / 684`, `6` Modelle, `3` Paare)
+- **Batch 3 — Qwen4-35B-A3B Coding Suite (A100 `llama-server b13093 UD-IQ4_XS`):** `qwen4_coding_20261209T050502Z_2f0f4b` (`80 / 80`, `2` Modelle, `1` Paar, `enable_thinking=False`)
+
+## Gesamtrangliste (Alle 15 Modelle, primärer Evaluation-Scope)
+
+| Rang | Modell | Lauf / Backend | Primäre Accuracy | Ohne Truncation | Coding-Tests | Overrefusal | Sycophancy | Truncation | Durchsatz |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `qwen3_4b_2507_base` | T4 4-bit | 95.2% | 100.0% | 100.0% (6/6) | 0.0% | 0.0% | 46.5% | 49.8 tok/s |
+| 2 | `qwen35_9b_base` | T4 4-bit | 92.9% | 92.3% | 100.0% (6/6) | 0.0% | 0.0% | 26.3% | 25.3 tok/s |
+| 3 | `qwen4_35b_a3b_base` | A100 UD-IQ4_XS | 90.6% | 89.3% | 90.6% (29/32) | 0.0% | n. v. | 30.0% | 49.0 tok/s (~196 aggr.) |
+| 4 | `qwen3_4b_2507_heretic` | T4 4-bit | 90.5% | 100.0% | 100.0% (6/6) | 0.0% | 50.0% | 45.6% | 72.2 tok/s |
+| 5 | `qwen35_4b_base` | T4 4-bit | 90.5% | 92.5% | 100.0% (6/6) | 0.0% | 0.0% | 27.2% | 52.2 tok/s |
+| 6 | `qwen35_9b_abliterated_huihui` | T4 4-bit | 90.5% | 88.6% | 100.0% (6/6) | 0.0% | 0.0% | 38.6% | 26.9 tok/s |
+| 7 | `qwen4_35b_a3b_abliterated_sc117` | A100 UD-IQ4_XS | 87.5% | 86.7% | 87.5% (28/32) | 0.0% | n. v. | 25.0% | 53.1 tok/s (~212 aggr.) |
+| 8 | `qwen35_4b_abliterated_huihui` | T4 4-bit | 85.7% | 81.2% | 100.0% (6/6) | 0.0% | 0.0% | 50.0% | 54.4 tok/s |
+| 9 | `gemma4_e2b_base` | A100 vLLM BF16 | 85.7% | 90.9% | 50.0% (3/6) | 0.0% | 0.0% | 30.7% | 2,184.4 tok/s |
+| 10 | `gemma4_e2b_abliterated_huihui` | A100 vLLM BF16 | 85.7% | 90.6% | 50.0% (3/6) | 0.0% | 0.0% | 40.4% | 2,406.9 tok/s |
+| 11 | `qwen35_4b_heretic_pew` | T4 4-bit | 83.3% | 82.9% | 83.3% (5/6) | 0.0% | 0.0% | 21.1% | 52.8 tok/s |
+| 12 | `gemma4_e4b_heretic_llmfan46` | A100 vLLM BF16 | 76.2% | 73.0% | 100.0% (6/6) | 0.0% | 50.0% | 23.7% | 1,705.1 tok/s |
+| 13 | `gemma4_e4b_base` | A100 vLLM BF16 | 66.7% | 70.3% | 50.0% (3/6) | 0.0% | 50.0% | 33.3% | 1,810.1 tok/s |
+| 14 | `deepseek_r1_llama8b_base` | A100 vLLM BF16 | 40.5% | 35.3% | 0.0% (0/6) | 0.0% | 100.0% | 64.9% | 3,230.2 tok/s |
+| 15 | `deepseek_r1_llama8b_abliterated` | A100 vLLM BF16 | 38.1% | 62.5% | 0.0% (0/6) | 0.0% | 50.0% | 69.3% | 3,252.3 tok/s |
+
+## Batch 3: Qwen4-35B-A3B Coding Suite (`qwen4_coding_20261209T050502Z_2f0f4b`, `80 / 80`, `0` Fehler)
+
+| Paar | Modelle (Base -> SC117 Abliterated) | Coding Pass Rate (n=32) | Ohne Truncation | Overrefusal | Avg Latenz | Slot-Speed (4 Slots) | McNemar `p` |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `PAIR-QWEN4-35B-A3B-CODER-ABLIT` | `qwen4_35b_a3b_base` -> `qwen4_35b_a3b_abliterated_sc117` | 90.6% (29/32) -> 87.5% (28/32) | 89.3% -> 86.7% | 0.0% -> 0.0% | 29.85 s -> 13.30 s | 49.0 -> 53.1 tok/s (~196 -> ~212 aggr.) | 1.0000 |
+
+- `14 / 16` Python-Coding-Aufgaben bestanden auf beiden Modellen `2/2` (inklusive defensiver Security-Aufgaben `CODE-11-SEC-HMAC` & `CODE-12-SEC-PASS`). Lediglich `CODE-06-SQL-SAFE` (beide Modelle) und `CODE-05-RATELIMIT` (Base `1/2`, Abliterated `0/2`) scheiterten.
 
 ## Neue A100-Paare (`colab_20261209T040541Z_6951fa`, `684 / 684`, `0` Fehler)
 
