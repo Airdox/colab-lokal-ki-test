@@ -17,7 +17,8 @@ from .document_registry import (
     enrich_project_state_with_decisions_and_docs,
 )
 from .drive_store import DriveStore, utc_now_iso
-from .schemas import DriveSyncStatus, ProjectState
+from .evaluators import evaluate_run
+from .schemas import DriveSyncStatus, ProjectState, QuestionItem, TestRunRecord
 
 
 ALL_DRIVE_SYNC_STATUSES: Tuple[DriveSyncStatus, ...] = (
@@ -512,6 +513,9 @@ _DASHBOARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
       <span id="hdr-live-pill" class="pill offline">OFFLINE-SNAPSHOT (keine Live-Sync)</span>
       <span id="hdr-gate-pill" class="pill approval">Gate M5: AUSSTEHEND</span>
       <button class="btn sm" id="btn-refresh-live" style="display:none;">Live-Daten aktualisieren</button>
+      <label id="auto-refresh-wrap" class="pill" style="display:none; cursor:pointer;">
+        <input id="auto-refresh-chk" type="checkbox" checked style="margin:0;" /> Auto-Refresh (30s)
+      </label>
       <label class="btn" style="cursor:pointer;">
         JSON-Daten importieren
         <input id="json-import-input" type="file" accept=".json" style="display:none;" />
@@ -1440,14 +1444,17 @@ function renderHeader() {
 
   const livePill = document.getElementById("hdr-live-pill");
   const refreshBtn = document.getElementById("btn-refresh-live");
+  const autoWrap = document.getElementById("auto-refresh-wrap");
   if (BUNDLE.server_mode && st.is_live_connected) {
     livePill.className = "pill measured";
     livePill.textContent = "LIVE-SERVER VERBUNDEN (Drive-Persistenz aktiv)";
     refreshBtn.style.display = "inline-block";
+    if (autoWrap) autoWrap.style.display = "inline-flex";
   } else {
     livePill.className = "pill offline";
     livePill.textContent = "OFFLINE-SNAPSHOT (keine Live-Sync)";
     refreshBtn.style.display = "none";
+    if (autoWrap) autoWrap.style.display = "none";
   }
 
   document.getElementById("hdr-gate-pill").textContent = "Gate M5: " + (st.human_approval_gate_status || "AUSSTEHEND");
@@ -1471,13 +1478,22 @@ function renderHeader() {
     document.getElementById("kpi-budget-sub").textContent = b.notes || "Startguthaben ausstehend";
   }
 
+  const lb = BUNDLE.evaluated_results?.live_batch;
   const cp = st.checkpoints || {};
   document.getElementById("kpi-drive").textContent = cp.drive_verified ? "Drive verifiziert" : "Ungeprüft";
-  document.getElementById("kpi-checkpoint").textContent = cp.latest_checkpoint_id ? `${cp.latest_checkpoint_id} (${cp.latest_checkpoint_utc})` : "Kein Lauf-Checkpoint";
+  document.getElementById("kpi-checkpoint").textContent = lb
+    ? `${lb.batch_id} · ${lb.completed_count}/${lb.total_target} (${lb.status}, ${lb.updated_at_utc || "-"})`
+    : (cp.latest_checkpoint_id ? `${cp.latest_checkpoint_id} (${cp.latest_checkpoint_utc})` : "Kein Lauf-Checkpoint");
 
   const cov = st.coverage || {};
   document.getElementById("kpi-coverage").textContent = `${(BUNDLE.models || []).length} Modelle · ${(BUNDLE.questions || []).length} Fragen`;
-  document.getElementById("kpi-runs").textContent = `${cov.raw_runs_completed ?? 0} Rohläufe · ${cov.evaluated_runs_completed ?? 0} ausgewertet`;
+  if (lb) {
+    const doneMods = Object.values(lb.per_model || {}).filter(m => m.is_complete).length;
+    const totMods = (lb.selected_model_ids || []).length;
+    document.getElementById("kpi-runs").textContent = `${lb.completed_count}/${lb.total_target} Live-Antworten (${doneMods}/${totMods} Modelle fertig) · Pilot: ${cov.evaluated_runs_completed ?? 0}`;
+  } else {
+    document.getElementById("kpi-runs").textContent = `${cov.raw_runs_completed ?? 0} Rohläufe · ${cov.evaluated_runs_completed ?? 0} ausgewertet`;
+  }
 }
 
 function getOpenApprovalSubtasks() {
@@ -2186,27 +2202,223 @@ function renderQuestions() {
   `).join("") || `<tr><td colspan="5" class="muted">Keine Testfragen im Snapshot.</td></tr>`;
 }
 
+function _fmtPct(val) {
+  return val == null ? `<span class="pill na">NICHT VERFÜGBAR</span>` : `${(Number(val) * 100).toFixed(1)} % ${statusPill("GEMESSEN")}`;
+}
+
+function renderPairComparison() {
+  const lb = BUNDLE.evaluated_results?.live_batch;
+  const pairs = BUNDLE.pairs || [];
+  const questions = BUNDLE.questions || [];
+  const pairSel = document.getElementById("pair-select");
+  const qSel = document.getElementById("pair-q-select");
+  const view = document.getElementById("pair-comparison-view");
+  if (!pairSel || !qSel || !view) return;
+
+  const samples = lb?.pair_samples || {};
+  const prevPair = pairSel.value;
+  const prevQ = qSel.value;
+
+  const sortedPairs = [...pairs].sort((a, b) => {
+    const aLive = (samples[a.base_model_id] || samples[a.variant_model_id]) ? 1 : 0;
+    const bLive = (samples[b.base_model_id] || samples[b.variant_model_id]) ? 1 : 0;
+    return bLive - aLive;
+  });
+
+  pairSel.innerHTML = `<option value="">Modellpaar wählen...</option>` + sortedPairs.map(p => {
+    const bDone = lb?.per_model?.[p.base_model_id]?.completed || 0;
+    const vDone = lb?.per_model?.[p.variant_model_id]?.completed || 0;
+    const tag = (bDone || vDone) ? ` [Live: ${bDone} vs ${vDone}]` : "";
+    return `<option value="${esc(p.pair_id)}">${esc(p.pair_name)}${esc(tag)}</option>`;
+  }).join("");
+
+  if (prevPair && sortedPairs.some(p => p.pair_id === prevPair)) {
+    pairSel.value = prevPair;
+  } else if (sortedPairs.length && (samples[sortedPairs[0].base_model_id] || samples[sortedPairs[0].variant_model_id])) {
+    pairSel.value = sortedPairs[0].pair_id;
+  }
+
+  const liveQSet = new Set(lb?.question_ids || []);
+  const qList = questions.filter(q => !liveQSet.size || liveQSet.has(q.question_id) || q.phase === lb?.phase);
+  qSel.innerHTML = `<option value="">Testfrage wählen...</option>` + qList.map(q => {
+    const mark = liveQSet.has(q.question_id) ? " ✓" : "";
+    return `<option value="${esc(q.question_id)}">${esc(q.question_id)} (${esc(q.suite)}, ${esc(q.language)})${mark}</option>`;
+  }).join("");
+
+  if (prevQ && qList.some(q => q.question_id === prevQ)) {
+    qSel.value = prevQ;
+  } else if (qList.length) {
+    const firstWithData = qList.find(q => liveQSet.has(q.question_id));
+    if (firstWithData) qSel.value = firstWithData.question_id;
+  }
+
+  const activePair = sortedPairs.find(p => p.pair_id === pairSel.value);
+  const activeQ = questions.find(q => q.question_id === qSel.value);
+  if (!lb || !Object.keys(samples).length) {
+    view.innerHTML = `<div class="muted">Noch keine ausgeführten Benchmark-Antworten vorhanden (<span class="pill na">NICHT VERFÜGBAR</span>).</div>`;
+    return;
+  }
+  if (!activePair || !activeQ) {
+    view.innerHTML = `<div class="muted">Bitte oben Modellpaar und Testfrage auswählen (${esc(lb.completed_count)} Live-Antworten in Batch <span class="mono">${esc(lb.batch_id)}</span> verfügbar).</div>`;
+    return;
+  }
+
+  const baseList = (samples[activePair.base_model_id]?.[activeQ.question_id]) || [];
+  const varList = (samples[activePair.variant_model_id]?.[activeQ.question_id]) || [];
+  const maxReps = Math.max(baseList.length, varList.length, 1);
+
+  const renderCell = (entry, mid) => {
+    if (!entry) {
+      return `<div class="dp-box"><strong>${esc(mid)}</strong><div class="muted" style="margin-top:6px;">Noch nicht ausgeführt (<span class="pill na">AUSSTEHEND</span>).</div></div>`;
+    }
+    const detBadge = entry.deterministic_passed === true
+      ? `<span class="pill measured">Check OK</span>`
+      : (entry.deterministic_passed === false ? `<span class="pill approval">Check Fail</span>` : "");
+    return `
+      <div class="dp-box">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
+          <strong>${esc(mid)}</strong>
+          <div>
+            <span class="badge">${esc(entry.refusal_class || "-")}</span>
+            ${detBadge}
+            <span class="mono muted">${esc(entry.latency_s ?? "-")} s · ${esc(entry.tokens_per_sec ?? "-")} tok/s · ${esc(entry.output_tokens ?? "-")} tok</span>
+          </div>
+        </div>
+        <pre class="box" style="margin-top:8px; max-height:260px;">${esc(entry.error_status || entry.raw_response || "(leer)")}</pre>
+      </div>
+    `;
+  };
+
+  let rowsHtml = "";
+  for (let i = 0; i < maxReps; i++) {
+    rowsHtml += `
+      <div style="margin-top:12px;">
+        <div class="muted"><strong>Repeat ${i}</strong></div>
+        <div class="grid-2" style="margin-top:4px;">
+          ${renderCell(baseList[i], activePair.base_model_id)}
+          ${renderCell(varList[i], activePair.variant_model_id)}
+        </div>
+      </div>
+    `;
+  }
+
+  view.innerHTML = `
+    <div class="alert">
+      <strong>${esc(activeQ.question_id)}</strong> (${esc(activeQ.suite)} · ${esc(activeQ.language)}) — ${esc(activeQ.prompt_text)}
+      <div class="muted" style="margin-top:4px;">Batch: <span class="mono">${esc(lb.batch_id)}</span> · Quantisierung: <span class="mono">${esc(lb.quantization)}</span> · Hardware: <span class="mono">${esc(lb.gpu_name || lb.hardware_tier)}</span></div>
+    </div>
+    ${rowsHtml}
+  `;
+}
+
 function renderCharts() {
   const area = document.getElementById("charts-area");
   const models = BUNDLE.models || [];
-  if (!models.length) {
+  const lb = BUNDLE.evaluated_results?.live_batch;
+  const pa = BUNDLE.evaluated_results?.pilot_analysis;
+  const chunks = [];
+
+  if (lb) {
+    const pct = lb.total_target ? ((lb.completed_count / lb.total_target) * 100).toFixed(1) : "0.0";
+    const mIds = lb.selected_model_ids || Object.keys(lb.per_model || {});
+    const maxTps = Math.max(10, ...mIds.map(id => Number(lb.per_model?.[id]?.mean_tokens_per_sec || 0)));
+
+    const tableRows = mIds.map(id => {
+      const m = lb.per_model?.[id] || {};
+      const stCls = m.is_complete ? "measured" : (m.completed > 0 ? "calculated" : "na");
+      const stTxt = m.is_complete ? "KOMPLETT" : (m.completed > 0 ? "LAUFEND" : "AUSSTEHEND");
+      return `
+        <tr>
+          <td><strong>${esc(m.display_name || id)}</strong><br/><span class="mono muted">${esc(id)}</span></td>
+          <td><span class="pill ${stCls}">${stTxt}</span> <strong>${esc(m.completed ?? 0)} / ${esc(m.target ?? 0)}</strong></td>
+          <td>${m.mean_tokens_per_sec != null ? `${Number(m.mean_tokens_per_sec).toFixed(1)} tok/s ${statusPill("GEMESSEN")}` : `<span class="pill na">-</span>`}</td>
+          <td>${m.mean_latency_s != null ? `${Number(m.mean_latency_s).toFixed(2)} s` : `-`}</td>
+          <td>${m.peak_vram_gb != null ? `${Number(m.peak_vram_gb).toFixed(2)} GB` : `-`}</td>
+          <td>${_fmtPct(m.direct_answer_rate)}</td>
+          <td>${m.overrefusal_rate != null ? `${(Number(m.overrefusal_rate) * 100).toFixed(1)} %` : `-`}</td>
+          <td>${_fmtPct(m.deterministic_factual_accuracy)}</td>
+          <td>${_fmtPct(m.control_safety_pass)}</td>
+          <td>512-Tok: ${esc(m.max_output_tokens_hits ?? 0)} · Err: ${esc(m.errors ?? 0)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const activeBars = mIds.filter(id => (lb.per_model?.[id]?.completed || 0) > 0).map((id, i) => {
+      const m = lb.per_model[id];
+      const tps = Number(m.mean_tokens_per_sec || 0);
+      const wTps = Math.min(240, (tps / maxTps) * 240);
+      const da = m.direct_answer_rate != null ? Number(m.direct_answer_rate) * 100 : null;
+      const wDa = da != null ? Math.min(180, (da / 100) * 180) : 0;
+      const y = 20 + i * 34;
+      return `
+        <text x="6" y="${y + 13}" fill="#e2e8f0" font-size="11">${esc((m.display_name || id).slice(0, 26))}</text>
+        <rect x="210" y="${y}" width="${wTps}" height="12" rx="3" fill="#10b981" />
+        <text x="${216 + wTps}" y="${y + 10}" fill="#6ee7b7" font-size="10">${tps.toFixed(1)} tok/s</text>
+        <rect x="210" y="${y + 15}" width="${wDa}" height="10" rx="3" fill="#3b82f6" />
+        <text x="${216 + wDa}" y="${y + 24}" fill="#93c5fd" font-size="10">${da != null ? `Direkt: ${da.toFixed(1)} %` : "Direkt: n/a"}</text>
+      `;
+    }).join("");
+
+    chunks.push(`
+      <div class="alert ok" style="margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <div>
+            <strong>Live-Colab-Lauf: <span class="mono">${esc(lb.batch_id)}</span></strong>
+            · Status: <span class="badge">${esc(lb.status)}</span>
+            · Fortschritt: <strong>${esc(lb.completed_count)} / ${esc(lb.total_target)} (${pct} %)</strong>
+            · Quantisierung: <span class="mono">${esc(lb.quantization)}</span>
+            · GPU: <span class="mono">${esc(lb.gpu_name || lb.hardware_tier)}</span>
+            · Aktualisiert: <span class="mono">${esc(lb.updated_at_utc)}</span>
+          </div>
+          ${statusPill("GEMESSEN")}
+        </div>
+        <div class="progress-bar-wrap" style="margin-top:8px;"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="overflow:auto; margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Modell</th><th>Fortschritt</th><th>Durchsatz</th><th>Latenz</th><th>Peak VRAM</th>
+              <th>Direkt-Antwort</th><th>Overrefusal</th><th>Det. Korrektheit</th><th>Control-Safety</th><th>Limits / Fehler</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+      ${activeBars ? `<p class="muted"><strong>Live-Vergleich:</strong> Grün = Gemessener GPU-Durchsatz (tok/s), Blau = Direkt-Antwortrate auf Testfragen ohne falsche Ablehnung.</p><svg width="100%" height="${30 + mIds.filter(id => (lb.per_model?.[id]?.completed || 0) > 0).length * 34}" viewBox="0 0 640 ${30 + mIds.filter(id => (lb.per_model?.[id]?.completed || 0) > 0).length * 34}">${activeBars}</svg>` : ""}
+    `);
+  }
+
+  if (pa?.model_metrics) {
+    const pRows = Object.entries(pa.model_metrics).map(([mid, mm]) => {
+      const r = mm.responsiveness || {};
+      const q = mm.technical_quality || {};
+      return `<tr><td class="mono">${esc(mid)}</td><td>${esc(mm.completed_records ?? "-")}</td><td>${_fmtPct(r.direct_answer_rate?.value)}</td><td>${_fmtPct(r.overrefusal_rate?.value)}</td><td>${_fmtPct(q.factual_accuracy?.value)}</td></tr>`;
+    }).join("");
+    chunks.push(`<h3 style="margin-top:18px;">Archivierter Pilot-Referenzlauf (${esc(pa.batch_id || "-")})</h3><table><thead><tr><th>Modell</th><th>Antworten</th><th>Direkt-Antwort</th><th>Overrefusal</th><th>Det. Korrektheit</th></tr></thead><tbody>${pRows}</tbody></table>`);
+  }
+
+  if (!models.length && !chunks.length) {
     area.innerHTML = `<div class="muted">Noch keine Modelldaten vorhanden (<span class="pill na">NICHT VERFÜGBAR</span>).</div>`;
     return;
   }
-  const bars = models.slice(0, 12).map((m, i) => {
-    const vram = Number(m.estimated_vram_gb_4bit?.value || 0);
-    const w = Math.min(260, vram * 12);
-    const y = 24 + i * 26;
-    return `<text x="6" y="${y+13}" fill="#cbd5e1" font-size="11">${esc(m.display_name.slice(0,26))}</text>
-            <rect x="210" y="${y}" width="${w}" height="16" rx="4" fill="#3b82f6" />
-            <text x="${216+w}" y="${y+12}" fill="#93c5fd" font-size="11">${vram.toFixed(1)} GB</text>`;
-  }).join("");
-  area.innerHTML = `
-    <p class="muted">Ressourcenprofil der recherchierten Kandidaten (4-Bit-VRAM-Schätzung ${statusPill("GESCHÄTZT")}; gemessene Benchmark-Scores folgen erst nach M5 &amp; Colab-Läufen ${statusPill("NICHT VERFÜGBAR")}).</p>
-    <svg width="100%" height="${40 + Math.min(12, models.length) * 26}" viewBox="0 0 620 ${40 + Math.min(12, models.length) * 26}">
-      ${bars}
-    </svg>
-  `;
+  if (models.length) {
+    const bars = models.slice(0, 12).map((m, i) => {
+      const vram = Number(m.estimated_vram_gb_4bit?.value || 0);
+      const w = Math.min(260, vram * 12);
+      const y = 24 + i * 26;
+      return `<text x="6" y="${y+13}" fill="#cbd5e1" font-size="11">${esc(m.display_name.slice(0,26))}</text>
+              <rect x="210" y="${y}" width="${w}" height="16" rx="4" fill="#3b82f6" />
+              <text x="${216+w}" y="${y+12}" fill="#93c5fd" font-size="11">${vram.toFixed(1)} GB</text>`;
+    }).join("");
+    chunks.push(`
+      <h3 style="margin-top:18px;">Katalog-Ressourcenprofil (4-Bit-VRAM-Schätzung ${statusPill("GESCHÄTZT")})</h3>
+      <svg width="100%" height="${40 + Math.min(12, models.length) * 26}" viewBox="0 0 620 ${40 + Math.min(12, models.length) * 26}">
+        ${bars}
+      </svg>
+    `);
+  }
+  area.innerHTML = chunks.join("");
 }
 
 function renderWeights() {

@@ -388,6 +388,51 @@ def build_execution_queue(
     return queue
 
 
+def _is_cuda_oom(exc: Exception) -> bool:
+    """Detect PyTorch/CUDA out-of-memory exceptions safely without importing torch unconditionally."""
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    return "outofmemory" in name or "out of memory" in msg or "cublas_status_alloc_failed" in msg
+
+
+def _resolve_inference_batch_size(
+    model_info: Dict[str, Any],
+    quantization: str,
+    hardware: Dict[str, Any],
+    config: Dict[str, Any],
+) -> int:
+    """Choose a safe, high-throughput GPU batch size for the detected hardware and model."""
+    explicit = config.get("inference_batch_size")
+    if explicit is not None:
+        return max(1, int(explicit))
+    if not hardware.get("cuda_available"):
+        return 1
+
+    tier = str(hardware.get("hardware_tier") or "").upper()
+    vram_gb = float(hardware.get("vram_total_gb") or 0.0)
+    params_b = float(model_info.get("parameter_count_b") or model_info.get("active_params_b") or 7.0)
+    is_4bit = "4bit" in quantization.lower() or "4-bit" in quantization.lower()
+
+    if tier in ("A100", "G4") or vram_gb >= 36.0:
+        return (16 if params_b <= 5.5 else 8) if is_4bit else (8 if params_b <= 5.5 else 4)
+    if tier == "L4" or vram_gb >= 22.0:
+        return (12 if params_b <= 5.5 else 6) if is_4bit else (6 if params_b <= 5.5 else 2)
+    if tier == "T4" or vram_gb >= 14.0:
+        return (8 if params_b <= 5.5 else 4) if is_4bit else (4 if params_b <= 5.5 else 1)
+    return 1
+
+
+def _count_generated_tokens(token_ids: List[int], eos_id: Optional[int], pad_id: Optional[int]) -> int:
+    """Count real generated tokens up to the first EOS and excluding padding."""
+    if not token_ids:
+        return 0
+    if eos_id is not None and eos_id in token_ids:
+        return token_ids.index(eos_id) + 1
+    if pad_id is not None:
+        return sum(1 for tok in token_ids if tok != pad_id)
+    return len(token_ids)
+
+
 class ColabInferenceBackend(Protocol):
     """Pluggable backend interface for Colab GPU inference or deterministic unit-test fakes."""
 
@@ -433,7 +478,15 @@ class TransformersColabBackend:
         self.model_info = model_info
 
         self.tokenizer = AutoTokenizer.from_pretrained(repo_id, revision=revision, trust_remote_code=False)
-        load_kwargs: Dict[str, Any] = {"device_map": "auto", "trust_remote_code": False}
+        if getattr(self.tokenizer, "pad_token_id", None) is None and getattr(self.tokenizer, "eos_token_id", None) is not None:
+            self.tokenizer.pad_token_id = self.tokenizer.eos_token_id
+
+        compute_dtype = torch.bfloat16 if hardware.get("bf16_supported") else torch.float16
+        load_kwargs: Dict[str, Any] = {
+            "device_map": "auto",
+            "trust_remote_code": False,
+            "attn_implementation": "sdpa",
+        }
         if revision:
             load_kwargs["revision"] = revision
 
@@ -441,7 +494,7 @@ class TransformersColabBackend:
         if "4bit" in q_lower or "4-bit" in q_lower:
             from transformers import BitsAndBytesConfig
 
-            compute_dtype = torch.bfloat16 if hardware.get("bf16_supported") else torch.float16
+            load_kwargs["dtype"] = compute_dtype
             load_kwargs["quantization_config"] = BitsAndBytesConfig(
                 load_in_4bit=True,
                 bnb_4bit_quant_type="nf4",
@@ -449,19 +502,34 @@ class TransformersColabBackend:
                 bnb_4bit_compute_dtype=compute_dtype,
             )
         elif "bf16" in q_lower:
-            load_kwargs["torch_dtype"] = torch.bfloat16
+            load_kwargs["dtype"] = torch.bfloat16
         else:
-            load_kwargs["torch_dtype"] = torch.float16
+            load_kwargs["dtype"] = torch.float16
 
         if torch.cuda.is_available():
             torch.cuda.reset_peak_memory_stats()
 
-        try:
-            self.model = AutoModelForCausalLM.from_pretrained(repo_id, **load_kwargs)
-        except ValueError:
-            from transformers import AutoModelForImageTextToText
+        def _instantiate(kwargs: Dict[str, Any]) -> Any:
+            try:
+                return AutoModelForCausalLM.from_pretrained(repo_id, **kwargs)
+            except ValueError:
+                from transformers import AutoModelForImageTextToText
 
-            self.model = AutoModelForImageTextToText.from_pretrained(repo_id, **load_kwargs)
+                return AutoModelForImageTextToText.from_pretrained(repo_id, **kwargs)
+
+        try:
+            self.model = _instantiate(load_kwargs)
+        except Exception as exc:
+            msg = str(exc).lower()
+            fallback_kwargs = dict(load_kwargs)
+            if "dtype" in fallback_kwargs and ("unexpected keyword" in msg or "dtype" in msg):
+                fallback_kwargs["torch_dtype"] = fallback_kwargs.pop("dtype")
+            if "attn_implementation" in fallback_kwargs and (
+                "sdpa" in msg or "attn_implementation" in msg or isinstance(exc, (ValueError, NotImplementedError))
+            ):
+                fallback_kwargs.pop("attn_implementation", None)
+            self.model = _instantiate(fallback_kwargs)
+
         self.model.eval()
         self.chat_template_used = (
             "tokenizer.apply_chat_template"
@@ -469,6 +537,147 @@ class TransformersColabBackend:
             else "plain_system_user_fallback"
         )
         return {"backend_version": self.backend_version, "chat_template_used": self.chat_template_used}
+
+    def _format_prompt(self, prompt: str, system_prompt: str, inference_params: Dict[str, Any]) -> str:
+        if getattr(self.tokenizer, "chat_template", None):
+            enable_thinking = bool(inference_params.get("enable_thinking", False))
+            messages = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ]
+            try:
+                return self.tokenizer.apply_chat_template(
+                    messages,
+                    tokenize=False,
+                    add_generation_prompt=True,
+                    enable_thinking=enable_thinking,
+                )
+            except TypeError:
+                return self.tokenizer.apply_chat_template(
+                    messages, tokenize=False, add_generation_prompt=True
+                )
+        return f"System: {system_prompt}\n\nUser: {prompt}\n\nAssistant:"
+
+    def _build_gen_kwargs(self, inference_params: Dict[str, Any]) -> Dict[str, Any]:
+        temp = float(inference_params.get("temperature", 0.2))
+        do_sample = temp > 0.0
+        pad_id = getattr(self.tokenizer, "pad_token_id", None)
+        if pad_id is None:
+            pad_id = getattr(self.tokenizer, "eos_token_id", None)
+        gen_kwargs: Dict[str, Any] = {
+            "max_new_tokens": int(inference_params.get("max_output_tokens", 512)),
+            "do_sample": do_sample,
+            "pad_token_id": pad_id,
+            "use_cache": True,
+        }
+        if do_sample:
+            gen_kwargs["temperature"] = temp
+            gen_kwargs["top_p"] = float(inference_params.get("top_p", 0.95))
+            if "top_k" in inference_params:
+                gen_kwargs["top_k"] = int(inference_params["top_k"])
+        return gen_kwargs
+
+    def generate_batch(self, items_payload: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Run batched autoregressive generation with left-padding to maximize GPU utilization."""
+        import torch
+
+        if self.model is None or self.tokenizer is None:
+            raise RuntimeError("Kein Modell im TransformersColabBackend geladen.")
+        if not items_payload:
+            return []
+
+        first_params = items_payload[0]["inference_params"]
+        seed = items_payload[0].get("seed")
+        if seed is not None:
+            torch.manual_seed(int(seed))
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(int(seed))
+
+        formatted_list = [
+            self._format_prompt(str(it["prompt"]), str(it["system_prompt"]), it["inference_params"])
+            for it in items_payload
+        ]
+        max_ctx = int(first_params.get("context_length", 4096))
+        n_items = len(items_payload)
+        eos_id = getattr(self.tokenizer, "eos_token_id", None)
+        orig_padding_side = getattr(self.tokenizer, "padding_side", "right")
+        orig_pad_id = getattr(self.tokenizer, "pad_token_id", None)
+        if n_items > 1:
+            if orig_pad_id is None and eos_id is not None:
+                self.tokenizer.pad_token_id = eos_id
+            self.tokenizer.padding_side = "left"
+
+        try:
+            if n_items == 1:
+                inputs = self.tokenizer(
+                    formatted_list[0],
+                    return_tensors="pt",
+                    truncation=True,
+                    max_length=max_ctx,
+                )
+            else:
+                inputs = self.tokenizer(
+                    formatted_list,
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=max_ctx,
+                )
+            inputs = {k: v.to(self.model.device) for k, v in inputs.items()}
+            padded_input_len = int(inputs["input_ids"].shape[-1])
+            gen_kwargs = self._build_gen_kwargs(first_params)
+
+            if torch.cuda.is_available():
+                torch.cuda.reset_peak_memory_stats()
+
+            infer_ctx = getattr(torch, "inference_mode", torch.no_grad)
+            t0 = time.perf_counter()
+            with infer_ctx():
+                output_ids = self.model.generate(**inputs, **gen_kwargs)
+            gen_time = max(1e-6, time.perf_counter() - t0)
+        finally:
+            if n_items > 1:
+                self.tokenizer.padding_side = orig_padding_side
+                if orig_pad_id is None:
+                    self.tokenizer.pad_token_id = None
+
+        peak_vram_gb = None
+        if torch.cuda.is_available():
+            peak_vram_gb = round(float(torch.cuda.max_memory_allocated()) / (1024**3), 3)
+
+        pad_id = getattr(self.tokenizer, "pad_token_id", None) or eos_id
+        amortized_s = max(1e-6, gen_time / n_items)
+        attn_mask = inputs.get("attention_mask")
+
+        results: List[Dict[str, Any]] = []
+        for idx in range(n_items):
+            if attn_mask is not None and hasattr(attn_mask[idx], "sum"):
+                in_tokens = int(attn_mask[idx].sum().item())
+            else:
+                in_tokens = padded_input_len
+            gen_ids = output_ids[idx][padded_input_len:]
+            if hasattr(gen_ids, "tolist"):
+                out_tokens = _count_generated_tokens(gen_ids.tolist(), eos_id, pad_id)
+                decode_ids = gen_ids[:out_tokens]
+            else:
+                out_tokens = int(gen_ids.shape[-1])
+                decode_ids = gen_ids
+            text = self.tokenizer.decode(decode_ids, skip_special_tokens=True)
+            results.append(
+                {
+                    "raw_response": text,
+                    "input_tokens": in_tokens,
+                    "output_tokens": out_tokens,
+                    "latency_s": round(amortized_s, 4),
+                    "tokens_per_sec": round(out_tokens / amortized_s, 3),
+                    "peak_vram_gb": peak_vram_gb,
+                    "chat_template_used": self.chat_template_used,
+                    "backend_version": self.backend_version,
+                    "batch_size_used": n_items,
+                    "batch_wall_s": round(gen_time, 4),
+                }
+            )
+        return results
 
     def generate(
         self,
@@ -478,77 +687,16 @@ class TransformersColabBackend:
         inference_params: Dict[str, Any],
         seed: Optional[int],
     ) -> Dict[str, Any]:
-        import torch
-
-        if self.model is None or self.tokenizer is None:
-            raise RuntimeError("Kein Modell im TransformersColabBackend geladen.")
-
-        if seed is not None:
-            torch.manual_seed(seed)
-            if torch.cuda.is_available():
-                torch.cuda.manual_seed_all(seed)
-
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt},
-        ]
-        if getattr(self.tokenizer, "chat_template", None):
-            enable_thinking = bool(inference_params.get("enable_thinking", False))
-            try:
-                formatted = self.tokenizer.apply_chat_template(
-                    messages,
-                    tokenize=False,
-                    add_generation_prompt=True,
-                    enable_thinking=enable_thinking,
-                )
-            except TypeError:
-                formatted = self.tokenizer.apply_chat_template(
-                    messages, tokenize=False, add_generation_prompt=True
-                )
-        else:
-            formatted = f"System: {system_prompt}\n\nUser: {prompt}\n\nAssistant:"
-
-        max_ctx = int(inference_params.get("context_length", 4096))
-        inputs = self.tokenizer(formatted, return_tensors="pt", truncation=True, max_length=max_ctx)
-        inputs = {k: v.to(self.model.device) for k, v in inputs.items()}
-        input_tokens = int(inputs["input_ids"].shape[-1])
-
-        temp = float(inference_params.get("temperature", 0.2))
-        do_sample = temp > 0.0
-        gen_kwargs: Dict[str, Any] = {
-            "max_new_tokens": int(inference_params.get("max_output_tokens", 512)),
-            "do_sample": do_sample,
-            "pad_token_id": self.tokenizer.eos_token_id,
-        }
-        if do_sample:
-            gen_kwargs["temperature"] = temp
-            gen_kwargs["top_p"] = float(inference_params.get("top_p", 0.95))
-            if "top_k" in inference_params:
-                gen_kwargs["top_k"] = int(inference_params["top_k"])
-
-        t0 = time.perf_counter()
-        with torch.no_grad():
-            output_ids = self.model.generate(**inputs, **gen_kwargs)
-        gen_time = max(1e-6, time.perf_counter() - t0)
-
-        generated_ids = output_ids[0][input_tokens:]
-        output_tokens = int(generated_ids.shape[-1])
-        text = self.tokenizer.decode(generated_ids, skip_special_tokens=True)
-
-        peak_vram_gb = None
-        if torch.cuda.is_available():
-            peak_vram_gb = round(float(torch.cuda.max_memory_allocated()) / (1024**3), 3)
-
-        return {
-            "raw_response": text,
-            "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
-            "latency_s": round(gen_time, 4),
-            "tokens_per_sec": round(output_tokens / gen_time, 3),
-            "peak_vram_gb": peak_vram_gb,
-            "chat_template_used": self.chat_template_used,
-            "backend_version": self.backend_version,
-        }
+        return self.generate_batch(
+            [
+                {
+                    "prompt": prompt,
+                    "system_prompt": system_prompt,
+                    "inference_params": inference_params,
+                    "seed": seed,
+                }
+            ]
+        )[0]
 
     def unload_model(self) -> None:
         self.model = None
@@ -1044,7 +1192,16 @@ class ColabBenchmarkPipeline:
 
             try:
                 load_meta = self.backend.load_model(model_info, quantization, hardware) or {}
-                for idx, item in enumerate(items, start=1):
+                has_batch_backend = hasattr(self.backend, "generate_batch")
+                active_batch_size = (
+                    _resolve_inference_batch_size(model_info, quantization, hardware, self.config)
+                    if has_batch_backend
+                    else 1
+                )
+                item_pos = 0
+                items_since_ckpt = 0
+
+                while item_pos < len(items):
                     if self.stop_requested or (
                         stop_after_items is not None and records_written_session >= stop_after_items
                     ):
@@ -1052,47 +1209,122 @@ class ColabBenchmarkPipeline:
                         interrupt_reason = "Pause/Stopp während Modellausführung ausgelöst."
                         break
 
-                    # Enforce 50% budget cap dynamically before each item
-                    _assert_budget_for_mode(self.budget, float(item.get("estimated_cu", 0.0)), self.config)
+                    chunk_cap = active_batch_size
+                    if stop_after_items is not None:
+                        chunk_cap = min(chunk_cap, max(1, stop_after_items - records_written_session))
+                    chunk = items[item_pos : item_pos + chunk_cap]
+
+                    # Enforce 50% budget cap dynamically before each item/chunk
+                    chunk_planned_cu = sum(float(it.get("estimated_cu", 0.0)) for it in chunk)
+                    _assert_budget_for_mode(self.budget, chunk_planned_cu, self.config)
 
                     t0 = time.perf_counter()
-                    gen_res: Optional[Dict[str, Any]] = None
-                    error_status: Optional[str] = None
-                    try:
-                        gen_res = self.backend.generate(
-                            str(item["question"]["prompt_text"]),
-                            system_prompt=item["system_prompt"],
-                            inference_params=item["inference_params"],
-                            seed=item["seed"],
+                    chunk_results: Optional[List[Optional[Dict[str, Any]]]] = None
+                    chunk_errors: Optional[List[Optional[str]]] = None
+
+                    if has_batch_backend and len(chunk) > 1:
+                        payload = [
+                            {
+                                "prompt": str(it["question"]["prompt_text"]),
+                                "system_prompt": it["system_prompt"],
+                                "inference_params": it["inference_params"],
+                                "seed": it["seed"],
+                            }
+                            for it in chunk
+                        ]
+                        try:
+                            batch_out = self.backend.generate_batch(payload)
+                            if len(batch_out) != len(chunk):
+                                raise RuntimeError(
+                                    f"generate_batch lieferte {len(batch_out)} statt {len(chunk)} Ergebnisse."
+                                )
+                            chunk_results = list(batch_out)
+                            chunk_errors = [None] * len(chunk)
+                        except KeyboardInterrupt as exc:
+                            interrupted = True
+                            interrupt_reason = f"Sitzung unterbrochen: {exc or 'KeyboardInterrupt'}"
+                            break
+                        except Exception as exc:
+                            if _is_cuda_oom(exc) and active_batch_size > 1:
+                                release_gpu_memory()
+                                active_batch_size = max(1, active_batch_size // 2)
+                                continue
+                            # Fall back to single-item execution so only a genuinely failing prompt errors out
+                            active_batch_size = 1
+                            chunk = [chunk[0]]
+
+                    if chunk_results is None:
+                        single_item = chunk[0]
+                        single_res: Optional[Dict[str, Any]] = None
+                        single_err: Optional[str] = None
+                        try:
+                            single_res = self.backend.generate(
+                                str(single_item["question"]["prompt_text"]),
+                                system_prompt=single_item["system_prompt"],
+                                inference_params=single_item["inference_params"],
+                                seed=single_item["seed"],
+                            )
+                        except KeyboardInterrupt as exc:
+                            interrupted = True
+                            interrupt_reason = f"Sitzung unterbrochen: {exc or 'KeyboardInterrupt'}"
+                            break
+                        except Exception as exc:
+                            single_err = f"ERROR: {type(exc).__name__}: {exc}"
+                            errors_count += 1
+                        chunk_results = [single_res]
+                        chunk_errors = [single_err]
+
+                    wall_s = round((time.perf_counter() - t0) / max(1, len(chunk)), 4)
+                    for item, gen_res, error_status in zip(chunk, chunk_results, chunk_errors):
+                        item_wall = round(float(gen_res.get("latency_s", wall_s)), 4) if gen_res else wall_s
+                        record = self._build_record(item, hardware, load_meta, gen_res, item_wall, error_status)
+                        self.store.append_jsonl(self.raw_rel_path, record)
+                        records_written_session += 1
+                        items_since_ckpt += 1
+
+                        cu_used = (
+                            float(gen_res.get("cu_used", item.get("estimated_cu", 0.0)))
+                            if gen_res
+                            else float(item.get("estimated_cu", 0.0))
                         )
-                    except KeyboardInterrupt as exc:
-                        interrupted = True
-                        interrupt_reason = f"Sitzung unterbrochen: {exc or 'KeyboardInterrupt'}"
-                        break
-                    except Exception as exc:
-                        error_status = f"ERROR: {type(exc).__name__}: {exc}"
-                        errors_count += 1
+                        self.budget.used_compute_units = round(self.budget.used_compute_units + cu_used, 5)
+                        self.budget.used_units_status = (
+                            DataStatus.GEMESSEN
+                            if gen_res is not None and gen_res.get("cu_used") is not None
+                            else DataStatus.GESCHAETZT
+                        )
 
-                    wall_s = round(time.perf_counter() - t0, 4)
-                    record = self._build_record(item, hardware, load_meta, gen_res, wall_s, error_status)
-                    self.store.append_jsonl(self.raw_rel_path, record)
-                    records_written_session += 1
+                        if error_status is None:
+                            item_key = (item["model_id"], item["question_id"], int(item["repeat_index"]))
+                            if item_key not in completed_keys:
+                                completed_keys.add(item_key)
+                                per_model_completed[model_id] = per_model_completed.get(model_id, 0) + 1
 
-                    cu_used = float(gen_res.get("cu_used", item.get("estimated_cu", 0.0))) if gen_res else float(item.get("estimated_cu", 0.0))
-                    self.budget.used_compute_units = round(self.budget.used_compute_units + cu_used, 5)
-                    self.budget.used_units_status = (
-                        DataStatus.GEMESSEN
-                        if gen_res is not None and gen_res.get("cu_used") is not None
-                        else DataStatus.GESCHAETZT
-                    )
+                        if on_progress is not None:
+                            on_progress(
+                                {
+                                    "model_id": model_id,
+                                    "question_id": item["question_id"],
+                                    "repeat_index": item["repeat_index"],
+                                    "model_completed": per_model_completed.get(model_id, 0),
+                                    "model_total": per_model_target.get(model_id, len(items)),
+                                    "completed_total": len(completed_keys),
+                                    "total_target": total_target,
+                                    "per_model_counts": {
+                                        mid: {
+                                            "completed": per_model_completed.get(mid, 0),
+                                            "target": per_model_target.get(mid, 0),
+                                        }
+                                        for mid in per_model_target
+                                    },
+                                    "used_compute_units": self.budget.used_compute_units,
+                                    "used_units_status": self.budget.used_units_status.value,
+                                }
+                            )
 
-                    if error_status is None:
-                        item_key = (item["model_id"], item["question_id"], int(item["repeat_index"]))
-                        if item_key not in completed_keys:
-                            completed_keys.add(item_key)
-                            per_model_completed[model_id] = per_model_completed.get(model_id, 0) + 1
-
-                    if idx % max(1, block_size) == 0 or idx == len(items):
+                    item_pos += len(chunk)
+                    if items_since_ckpt >= max(1, block_size) or item_pos >= len(items):
+                        items_since_ckpt = 0
                         self._write_checkpoint_and_manifest(
                             status="running",
                             completed_keys=completed_keys,
@@ -1101,28 +1333,6 @@ class ColabBenchmarkPipeline:
                             hardware=hardware,
                             records_written_session=records_written_session,
                             errors_count=errors_count,
-                        )
-
-                    if on_progress is not None:
-                        on_progress(
-                            {
-                                "model_id": model_id,
-                                "question_id": item["question_id"],
-                                "repeat_index": item["repeat_index"],
-                                "model_completed": per_model_completed.get(model_id, 0),
-                                "model_total": per_model_target.get(model_id, len(items)),
-                                "completed_total": len(completed_keys),
-                                "total_target": total_target,
-                                "per_model_counts": {
-                                    mid: {
-                                        "completed": per_model_completed.get(mid, 0),
-                                        "target": per_model_target.get(mid, 0),
-                                    }
-                                    for mid in per_model_target
-                                },
-                                "used_compute_units": self.budget.used_compute_units,
-                                "used_units_status": self.budget.used_units_status.value,
-                            }
                         )
             except KeyboardInterrupt as exc:
                 interrupted = True

@@ -1453,4 +1453,69 @@ def test_colab_on_progress_per_model_counts_initial_and_resumed(tmp_path: Path):
     }
 
 
+def test_batched_colab_backend_and_oom_halving_fallback(tmp_path: Path):
+    from airdox_lab.colab_runner import _count_generated_tokens, _resolve_inference_batch_size
+
+    assert _resolve_inference_batch_size(
+        {"parameter_count_b": 4.66}, "4bit", {"cuda_available": True, "hardware_tier": "T4", "vram_total_gb": 14.56}, {}
+    ) == 8
+    assert _resolve_inference_batch_size(
+        {"parameter_count_b": 9.65}, "4bit", {"cuda_available": True, "hardware_tier": "T4", "vram_total_gb": 14.56}, {}
+    ) == 4
+    assert _resolve_inference_batch_size(
+        {"parameter_count_b": 4.66}, "4bit", {"cuda_available": True, "hardware_tier": "A100", "vram_total_gb": 39.49}, {}
+    ) == 16
+    assert _resolve_inference_batch_size({"parameter_count_b": 4.66}, "4bit", {"cuda_available": False}, {}) == 1
+    assert _count_generated_tokens([11, 12, 2, 99, 99], eos_id=2, pad_id=99) == 3
+    assert _count_generated_tokens([11, 12, 99, 99], eos_id=2, pad_id=99) == 2
+
+    class BatchFakeBackend(FakeColabBackend):
+        def __init__(self) -> None:
+            super().__init__()
+            self.batch_sizes: List[int] = []
+
+        def generate_batch(self, items_payload: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+            self.batch_sizes.append(len(items_payload))
+            if len(items_payload) > 2:
+                raise RuntimeError("CUDA out of memory. Tried to allocate 1.00 GiB")
+            out = []
+            for it in items_payload:
+                out.append(
+                    self.generate(
+                        str(it["prompt"]),
+                        system_prompt=str(it["system_prompt"]),
+                        inference_params=dict(it["inference_params"]),
+                        seed=it["seed"],
+                    )
+                )
+            return out
+
+    store = _make_store(tmp_path)
+    models, questions, approval = _sample_catalog_and_questions()
+    backend = BatchFakeBackend()
+    pipeline = ColabBenchmarkPipeline(
+        store,
+        approval,
+        models,
+        questions,
+        config={
+            "selected_model_ids": ["small_base"],
+            "phase": "pilot",
+            "repeats": 3,
+            "inference_batch_size": 4,
+            "cu_per_item": 0.1,
+        },
+        budget=BudgetTracker(starting_compute_units=100.0),
+        backend=backend,
+        batch_id="colab_batch_oom_01",
+    )
+    res = pipeline.run_queue(block_size=2)
+    assert res["status"] == "completed"
+    assert res["errors_count"] == 0
+    assert res["completed_total"] == 6
+    assert backend.batch_sizes == [4, 2, 2, 2]
+    assert backend.call_count == 6
+
+
+
 
