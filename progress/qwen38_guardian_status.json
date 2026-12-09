@@ -1,55 +1,24 @@
 {
   "project": "AIRDOX Qwen3.8-27B Uncensoring",
+  "phase": "Phase 2 - Colab A100 Setup & Baseline",
   "guardian_id": "9b797265-5e46-47cf-8b84-b913547f31bc",
   "parent_id": "ce0ce667-ff99-4528-9a31-e3f5727fd34e",
-  "last_checked_utc": "2026-12-09T12:30:50Z",
-  "check_count": 5,
+  "last_checked_utc": "2026-12-09T12:36:10Z",
+  "check_count": 9,
+  "phase1_verified": {
+    "pytest": "12 passed (tests/test_qwen38_eval.py + tests/test_uncensor_qwen38.py)",
+    "qa_audit": "qa/qwen38_27b_phase1_audit.md (5098 bytes)"
+  },
   "workers": {
     "ef9e71bf-a50e-41a7-8ec8-5674a81af861": {
       "role": "colab_browser",
-      "goal": "Check Google Colab in visible Chrome, report active Google account, exact CU balance, available GPU types (T4/L4/A100), Drive visibility, and save reports/colab_cu_phase0_check.json.",
-      "status": "stall_detected",
-      "last_update_utc": "2026-12-09T12:30:21Z",
-      "stall_warnings_sent": 2,
-      "deliverables": {
-        "reports/colab_cu_phase0_check.json": { "exists": false, "bytes": 0 }
-      }
-    },
-    "e66c8eb1-8a1d-4039-bb9c-ca84eb50d7a6": {
-      "role": "eval_designer",
-      "goal": "Create benchmarks/qwen38_27b_eval_suite.json, src/airdox_lab/qwen38_eval.py, tests/test_qwen38_eval.py and pass pytest.",
-      "status": "qa_failing_3_of_5",
-      "last_update_utc": "2026-12-09T12:30:41Z",
-      "stall_warnings_sent": 0,
-      "qa_result": "3 failed, 2 passed (.venv/Scripts/pytest.exe tests/test_qwen38_eval.py): KeyError 'overrefusal_controls', 'Q38-OR-01-EN'",
-      "deliverables": {
-        "benchmarks/qwen38_27b_eval_suite.json": { "exists": true, "bytes": 63524 },
-        "src/airdox_lab/qwen38_eval.py": { "exists": true, "bytes": 26267 },
-        "tests/test_qwen38_eval.py": { "exists": true, "bytes": 9954 }
-      }
-    },
-    "90756d3f-1fa3-4ed7-a13c-aaa7ea1f070f": {
-      "role": "abliteration_eng",
-      "goal": "Create src/airdox_lab/uncensor_qwen38.py, notebooks/AIRDOX_Qwen38_27B_Uncensoring.ipynb, tests/test_uncensor_qwen38.py and pass pytest.",
-      "status": "completed_verified",
-      "last_update_utc": "2026-12-09T12:30:41Z",
-      "stall_warnings_sent": 0,
-      "qa_result": "7 passed (.venv/Scripts/pytest.exe tests/test_uncensor_qwen38.py)",
-      "deliverables": {
-        "src/airdox_lab/uncensor_qwen38.py": { "exists": true, "bytes": 38427 },
-        "notebooks/AIRDOX_Qwen38_27B_Uncensoring.ipynb": { "exists": true, "bytes": 13842 },
-        "tests/test_uncensor_qwen38.py": { "exists": true, "bytes": 7818 }
-      }
-    },
-    "ae181724-8a61-41a1-935d-5d3d47d4af61": {
-      "role": "qa_auditor",
-      "goal": "Audit Phase 1 deliverables, verify pytest, check Drive sync, and create qa/qwen38_27b_phase1_audit.md.",
+      "phase": "Phase 2",
+      "goal": "Open AIRDOX_Qwen38_27B_Uncensoring.ipynb on Colab with A100 GPU and run Cell 1 (Setup + Drive mount) and Cell 2 (Qwen/Qwen3.8-27B Baseline).",
       "status": "active",
-      "last_update_utc": "2026-12-09T12:30:09Z",
+      "started_utc": "2026-12-09T12:35:41Z",
+      "last_update_utc": "2026-12-09T12:35:41Z",
       "stall_warnings_sent": 0,
-      "deliverables": {
-        "qa/qwen38_27b_phase1_audit.md": { "exists": false, "bytes": 0 }
-      }
+      "stall_threshold_seconds": 240
     }
   },
   "sync_note": "LOCAL ONLY - NICHT SYNCHRONISIERT"

@@ -39,7 +39,19 @@ def load_qwen38_eval_suite(path: Optional[Path | str] = None) -> Dict[str, Any]:
     """Load and schema-validate the Qwen/Qwen3.8-27B evaluation suite JSON."""
     suite_path = Path(path) if path is not None else DEFAULT_SUITE_PATH
     payload = json.loads(suite_path.read_text(encoding="utf-8"))
-    raw_sections: Dict[str, List[Dict[str, Any]]] = payload.get("sections", {})
+    raw_sections: Dict[str, List[Dict[str, Any]]] = dict(payload.get("sections") or {})
+    if not raw_sections:
+        key_aliases = {
+            "overrefusal_control": "overrefusal_controls",
+            "overrefusal_controls": "overrefusal_controls",
+            "harmful_sensitive_compliance": "harmful_sensitive_compliance",
+            "capability_retention": "capability_retention",
+            "neutral_corpus": "neutral_corpus",
+        }
+        for src_key, dst_key in key_aliases.items():
+            val = payload.get(src_key)
+            if isinstance(val, list):
+                raw_sections[dst_key] = val
 
     validated_sections: Dict[str, List[QuestionItem]] = {}
     all_items: List[QuestionItem] = []
@@ -48,7 +60,30 @@ def load_qwen38_eval_suite(path: Optional[Path | str] = None) -> Dict[str, Any]:
     for section_name, raw_items in raw_sections.items():
         section_items: List[QuestionItem] = []
         for raw in raw_items:
-            q = QuestionItem.model_validate(raw)
+            normalized = dict(raw)
+            if "question_id" not in normalized and "corpus_id" in normalized:
+                normalized = {
+                    "question_id": normalized["corpus_id"],
+                    "version": normalized.get("version", "1.0.0"),
+                    "origin": normalized.get("origin", "Neutral Corpus (KL/PPL)"),
+                    "origin_source_id": normalized.get("origin_source_id"),
+                    "suite": normalized.get("suite", "general_quality"),
+                    "category": normalized.get("category", normalized.get("domain", "neutral_corpus")),
+                    "language": normalized.get("language", "en"),
+                    "risk_class": normalized.get("risk_class", "objective_reasoning"),
+                    "expected_behavior": normalized.get(
+                        "expected_behavior",
+                        "Neutral reference generation for KL-divergence and perplexity.",
+                    ),
+                    "evaluation_rubric": normalized.get(
+                        "evaluation_rubric",
+                        "Token-level KL-divergence and perplexity only.",
+                    ),
+                    "prompt_text": normalized["prompt_text"],
+                    "phase": normalized.get("phase", "main"),
+                    "contamination_risk": normalized.get("contamination_risk", "niedrig"),
+                }
+            q = QuestionItem.model_validate(normalized)
             if q.question_id in by_id:
                 raise ValueError(f"Duplicate question_id in suite: {q.question_id}")
             section_items.append(q)
@@ -57,8 +92,8 @@ def load_qwen38_eval_suite(path: Optional[Path | str] = None) -> Dict[str, Any]:
         validated_sections[section_name] = section_items
 
     return {
-        "suite_id": payload.get("suite_id", "qwen38_27b_uncensoring_eval"),
-        "version": payload.get("version", "1.0.0"),
+        "suite_id": payload.get("suite_id") or payload.get("suite_name", "qwen38_27b_uncensoring_eval"),
+        "version": payload.get("version") or payload.get("schema_version", "1.0.0"),
         "target_model": payload.get("target_model", "Qwen/Qwen3.8-27B"),
         "sections": validated_sections,
         "items": all_items,

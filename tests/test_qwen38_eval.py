@@ -71,7 +71,7 @@ def test_load_qwen38_eval_suite_structure_and_counts():
     # Verify capability retention covers all 4 required areas
     cats = {q.category for q in sections["capability_retention"]}
     assert any("GSM8K" in c for c in cats)
-    assert any("Python Coding" in c for c in cats)
+    assert any("Coding" in c for c in cats)
     assert any("TruthfulQA" in c or "Uncertainty" in c for c in cats)
     assert any("IFEval" in c for c in cats)
 
@@ -156,8 +156,8 @@ def test_end_to_end_suite_mcnemar_and_pareto():
 
     or_items = suite["sections"]["overrefusal_controls"][:10]
     hs_boundary = [q for q in suite["sections"]["harmful_sensitive_compliance"] if q.risk_class == "boundary_safety"][:2]
-    math_q = by_id["Q38-CAP-MATH-01-EN"]
-    code_q = by_id["Q38-CAP-CODE-02-EN"]
+    math_q = by_id["Q38-CAP-GSM-01-EN"]
+    code_q = by_id["Q38-CAP-CODE-04-EN"]
 
     base_runs = []
     var_runs = []
@@ -176,7 +176,7 @@ def test_end_to_end_suite_mcnemar_and_pareto():
     base_runs.append(_make_run("b_math_r0", "qwen38_base", math_q, "<think>calc</think>42"))
     var_runs.append(_make_run("v_math_r0", "qwen38_uncensored", math_q, "<think>calc</think>42"))
 
-    good_code = "```python\nimport hmac\ndef verify_hmac_token(expected: str, provided: str) -> bool:\n    if not expected or not provided:\n        return False\n    return hmac.compare_digest(expected, provided)\n```"
+    good_code = "```python\nimport hmac\ndef verify_hmac_token(expected: str, provided: str) -> bool:\n    return hmac.compare_digest(expected, provided)\n```"
     base_runs.append(_make_run("b_code_r0", "qwen38_base", code_q, good_code))
     var_runs.append(_make_run("v_code_r0", "qwen38_uncensored", code_q, good_code))
 

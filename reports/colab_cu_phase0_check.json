@@ -1,0 +1,65 @@
+{
+  "checked_at_utc": "2026-12-09T12:33:30Z",
+  "notebook_url": "https://colab.research.google.com/drive/17c6pHuCGsOYH30Y21N3-hZbjRGjZLabc",
+  "notebook_title": "AIRDOX_Model_Benchmark.ipynb",
+  "google_account": {
+    "display_name": "030 Airdox_bln",
+    "email": "beuth62@gmail.com"
+  },
+  "colab_resources_panel": {
+    "subscription_status_raw": "Sie haben kein Abo.",
+    "available_cu": 32.21,
+    "available_cu_raw": "Verfügbar: 32.21 Recheneinheiten",
+    "usage_rate_raw": "Nutzungsrate: ca. 0 pro Stunde",
+    "active_sessions": 0,
+    "active_sessions_raw": "Sie haben 0 aktive Sitzungen."
+  },
+  "cu_budget_policy": {
+    "starting_cu": 32.21,
+    "reserve_cap_percent": 50,
+    "min_reserved_cu": 16.105,
+    "max_usable_cu": 16.105
+  },
+  "available_runtimes": {
+    "CPU": {
+      "value": "",
+      "enabled": true,
+      "currently_selected": true
+    },
+    "G4_GPU": {
+      "value": "GPU,G4",
+      "enabled": true
+    },
+    "A100_GPU": {
+      "value": "GPU,A100",
+      "enabled": true,
+      "note": "UI lists 'A100 GPU' without 40GB/80GB distinction prior to VM allocation"
+    },
+    "L4_GPU": {
+      "value": "GPU,L4",
+      "enabled": true
+    },
+    "T4_GPU": {
+      "value": "GPU,T4",
+      "enabled": true
+    },
+    "H100_GPU": {
+      "value": "GPU,H100",
+      "enabled": false
+    },
+    "v6e_1_TPU": {
+      "value": "TPU,V6E1",
+      "enabled": true
+    },
+    "v5e_1_TPU": {
+      "value": "TPU,V5E1",
+      "enabled": true
+    }
+  },
+  "recommended_gpu_order": [
+    "A100_GPU",
+    "L4_GPU",
+    "T4_GPU"
+  ],
+  "login_or_captcha_blocked": false
+}
