@@ -1,30 +1,35 @@
 {
   "project": "AIRDOX Qwen3.8-27B Uncensoring",
-  "phase": "Phase 2 - Colab A100 Setup & Baseline",
+  "phase": "Phase 3 - V1 Abliteration & V2 Optuna TPE",
   "guardian_id": "9b797265-5e46-47cf-8b84-b913547f31bc",
   "parent_id": "ce0ce667-ff99-4528-9a31-e3f5727fd34e",
-  "last_checked_utc": "2026-12-09T12:57:35Z",
-  "check_count": 21,
+  "last_checked_utc": "2026-12-09T13:31:50Z",
+  "check_count": 41,
   "phase1_verified": {
     "pytest": "12 passed (tests/test_qwen38_eval.py + tests/test_uncensor_qwen38.py)",
     "qa_audit": "qa/qwen38_27b_phase1_audit.md (5098 bytes)"
   },
+  "phase2_completed": {
+    "worker": "ef9e71bf-a50e-41a7-8ec8-5674a81af861",
+    "gpu": "A100-SXM4-40GB",
+    "cell1": "PASSED",
+    "cell2_baseline": "PASSED (679.89s, tok_per_s: 6.3, peak_vram_gb: 33.405, 29.00 CU remaining)",
+    "cell3": "Safely interrupted before auto-running"
+  },
   "workers": {
     "ef9e71bf-a50e-41a7-8ec8-5674a81af861": {
       "role": "colab_browser",
-      "phase": "Phase 2",
-      "goal": "Open AIRDOX_Qwen38_27B_Uncensoring.ipynb on Colab with A100 GPU and run Cell 1 (Setup + Drive mount) and Cell 2 (Qwen/Qwen3.8-27B Baseline).",
-      "status": "active_cell2_inference",
-      "started_utc": "2026-12-09T12:35:41Z",
-      "last_update_utc": "2026-12-09T12:57:10Z",
+      "phase": "Phase 3",
+      "goal": "Update Cell 3 & Cell 4 in live Colab A100 session and execute V1 (Norm-Preserving Biprojected Abliteration) and V2 (Optuna TPE 12 trials + BF16 merge).",
+      "status": "active_cell3_v1_shard_writing",
+      "started_utc": "2026-12-09T13:14:42Z",
+      "last_update_utc": "2026-12-09T13:31:34Z",
       "stall_warnings_sent": 0,
-      "stall_threshold_seconds": 240,
+      "stall_threshold_seconds": 300,
       "telemetry": {
-        "gpu": "A100-SXM4-40GB (17.5/40.0 GB VRAM used, 83.47 GB RAM)",
-        "cu_remaining": 31.42,
-        "cu_burn_rate": "~9.59 CU/hr",
-        "cell1": "PASSED (67.5s, Drive mounted cleanly)",
-        "cell2": "RUNNING baseline inference & perplexity/KL reference generation (9m48s elapsed, no errors)"
+        "cu_remaining": 25.81,
+        "cell3_v1": "Writing remaining V1 shards to Drive (~10m elapsed, ~3-4m left at 13:31:34Z)",
+        "cell4_v2": "Pre-updated to use fast local /content/v2_heretic"
       }
     }
   },
