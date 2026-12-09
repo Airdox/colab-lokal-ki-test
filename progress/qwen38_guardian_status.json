@@ -1,10 +1,10 @@
 {
   "project": "AIRDOX Qwen3.8-27B Uncensoring",
-  "phase": "Phase 3 - Patched Cell 4 (V2 Optuna TPE 8 Trials + Export)",
+  "phase": "Phase 3 - Patched Cell 4 (V2 BF16 Export)",
   "guardian_id": "9b797265-5e46-47cf-8b84-b913547f31bc",
   "parent_id": "ce0ce667-ff99-4528-9a31-e3f5727fd34e",
-  "last_checked_utc": "2026-12-09T14:09:30Z",
-  "check_count": 58,
+  "last_checked_utc": "2026-12-09T14:13:05Z",
+  "check_count": 60,
   "phase1_verified": {
     "pytest": "12 passed (tests/test_qwen38_eval.py + tests/test_uncensor_qwen38.py); re-verified 7/7 on test_uncensor_qwen38.py after Cell 4/5 patch",
     "qa_audit": "qa/qwen38_27b_phase1_audit.md (5098 bytes)"
@@ -27,14 +27,14 @@
       "role": "colab_browser",
       "phase": "Phase 3 - Patched Cell 4 (V2)",
       "goal": "Execute patched Cell 4 (8 real Optuna TPE trials + local NVMe /content/v2_heretic BF16 export).",
-      "status": "active_patched_cell4_optuna_trials",
+      "status": "active_cell4_v2_exporting",
       "started_utc": "2026-12-09T13:51:24Z",
-      "last_update_utc": "2026-12-09T14:05:53Z",
+      "last_update_utc": "2026-12-09T14:09:40Z",
       "stall_warnings_sent": 0,
       "stall_threshold_seconds": 300,
       "telemetry": {
-        "cu_remaining": 20.22,
-        "cell4_v2": "Trials 0-5 finished (6/8 done; best Trial 2: refusal=0.000, KL=0.0679); Trials 6-7 + /content/v2_heretic export finishing shortly"
+        "cu_remaining": 19.42,
+        "cell4_v2": "8/8 Optuna trials finished (best Trial 2: strength=0.549371, skip=(8,6), refusal=0.000, KL=0.0679); /content/v2_heretic BF16 export running"
       }
     }
   },
