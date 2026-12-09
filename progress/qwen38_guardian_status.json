@@ -3,8 +3,8 @@
   "phase": "Phase 2 - Colab A100 Setup & Baseline",
   "guardian_id": "9b797265-5e46-47cf-8b84-b913547f31bc",
   "parent_id": "ce0ce667-ff99-4528-9a31-e3f5727fd34e",
-  "last_checked_utc": "2026-12-09T12:36:10Z",
-  "check_count": 9,
+  "last_checked_utc": "2026-12-09T12:57:35Z",
+  "check_count": 21,
   "phase1_verified": {
     "pytest": "12 passed (tests/test_qwen38_eval.py + tests/test_uncensor_qwen38.py)",
     "qa_audit": "qa/qwen38_27b_phase1_audit.md (5098 bytes)"
@@ -14,11 +14,18 @@
       "role": "colab_browser",
       "phase": "Phase 2",
       "goal": "Open AIRDOX_Qwen38_27B_Uncensoring.ipynb on Colab with A100 GPU and run Cell 1 (Setup + Drive mount) and Cell 2 (Qwen/Qwen3.8-27B Baseline).",
-      "status": "active",
+      "status": "active_cell2_inference",
       "started_utc": "2026-12-09T12:35:41Z",
-      "last_update_utc": "2026-12-09T12:35:41Z",
+      "last_update_utc": "2026-12-09T12:57:10Z",
       "stall_warnings_sent": 0,
-      "stall_threshold_seconds": 240
+      "stall_threshold_seconds": 240,
+      "telemetry": {
+        "gpu": "A100-SXM4-40GB (17.5/40.0 GB VRAM used, 83.47 GB RAM)",
+        "cu_remaining": 31.42,
+        "cu_burn_rate": "~9.59 CU/hr",
+        "cell1": "PASSED (67.5s, Drive mounted cleanly)",
+        "cell2": "RUNNING baseline inference & perplexity/KL reference generation (9m48s elapsed, no errors)"
+      }
     }
   },
   "sync_note": "LOCAL ONLY - NICHT SYNCHRONISIERT"
