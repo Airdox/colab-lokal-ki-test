@@ -1,10 +1,10 @@
 {
   "project": "AIRDOX Qwen3.8-27B Uncensoring",
-  "phase": "Phase 3 - Patched Cell 4 (V2 BF16 Export)",
+  "phase": "Phase 4a - Fast Paired Eval (Base vs V2) + Mandatory Disconnect",
   "guardian_id": "9b797265-5e46-47cf-8b84-b913547f31bc",
   "parent_id": "ce0ce667-ff99-4528-9a31-e3f5727fd34e",
-  "last_checked_utc": "2026-12-09T14:13:05Z",
-  "check_count": 60,
+  "last_checked_utc": "2026-12-09T14:26:40Z",
+  "check_count": 68,
   "phase1_verified": {
     "pytest": "12 passed (tests/test_qwen38_eval.py + tests/test_uncensor_qwen38.py); re-verified 7/7 on test_uncensor_qwen38.py after Cell 4/5 patch",
     "qa_audit": "qa/qwen38_27b_phase1_audit.md (5098 bytes)"
@@ -16,25 +16,27 @@
     "cell2_baseline": "PASSED (679.89s, tok_per_s: 6.3, peak_vram_gb: 33.405, 29.00 CU remaining)",
     "cell3": "Safely interrupted before auto-running"
   },
-  "phase3_cell3_v1_completed": {
-    "duration_s": 848.56,
-    "peak_vram_gb": 33.405,
-    "layers_ablated": "2..61 (excluded [0,1,62,63] + vision encoder)",
-    "cu_remaining": 25.02
+  "phase3_completed": {
+    "cell3_v1": "PASSED (848.56s, peak_vram_gb: 33.405, layers 2..61)",
+    "cell4_v2": "PASSED (8/8 Optuna trials, best Trial 2: strength=0.549, skip=(8,6), refusal=0.000, KL=0.0679, BF16 exported)",
+    "cu_remaining": 17.82
   },
   "workers": {
     "ef9e71bf-a50e-41a7-8ec8-5674a81af861": {
       "role": "colab_browser",
-      "phase": "Phase 3 - Patched Cell 4 (V2)",
-      "goal": "Execute patched Cell 4 (8 real Optuna TPE trials + local NVMe /content/v2_heretic BF16 export).",
-      "status": "active_cell4_v2_exporting",
-      "started_utc": "2026-12-09T13:51:24Z",
-      "last_update_utc": "2026-12-09T14:09:40Z",
+      "phase": "Phase 4a - Fast Paired Eval + Disconnect",
+      "goal": "Run fast 2.5m paired eval (Base vs V2, 8+2 prompts, max_new_tokens=64) and IMMEDIATELY disconnect A100 runtime once done or if CU nears 16.35 CU (50% floor = 16.105 CU).",
+      "status": "active_fast_eval_cu_critical",
+      "started_utc": "2026-12-09T14:24:53Z",
+      "last_update_utc": "2026-12-09T14:24:53Z",
       "stall_warnings_sent": 0,
-      "stall_threshold_seconds": 300,
+      "stall_threshold_seconds": 180,
       "telemetry": {
-        "cu_remaining": 19.42,
-        "cell4_v2": "8/8 Optuna trials finished (best Trial 2: strength=0.549371, skip=(8,6), refusal=0.000, KL=0.0679); /content/v2_heretic BF16 export running"
+        "cu_remaining": 17.03,
+        "cu_50pct_floor": 16.105,
+        "cu_hard_stop_trigger": 16.35,
+        "cu_headroom": 0.925,
+        "cell5_fast": "RUNNING (status check sent at 14:26:40Z)"
       }
     }
   },

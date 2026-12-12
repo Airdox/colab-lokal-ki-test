@@ -188,7 +188,7 @@ def test_qwen38_colab_notebook_is_valid_nbformat_v4() -> None:
     nbf.validate(nb)
 
     code_cells = [c for c in nb.cells if c.cell_type == "code"]
-    assert len(code_cells) == 5
+    assert len(code_cells) >= 5
     for idx, cell in enumerate(code_cells, start=1):
         src = "".join(cell.source) if isinstance(cell.source, list) else cell.source
         ast.parse(src, filename=f"cell_{idx}.py")

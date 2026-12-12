@@ -45,6 +45,8 @@ DEFAULT_DRIVE_MODELS_SUBDIR = "models/qwen38_27b_uncensored"
 DEFAULT_TARGET_PROJ_SUFFIXES: Tuple[str, ...] = (
     "self_attn.o_proj.weight",
     "o_proj.weight",
+    "linear_attn.out_proj.weight",
+    "out_proj.weight",
     "mlp.down_proj.weight",
     "down_proj.weight",
 )
